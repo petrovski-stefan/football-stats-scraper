@@ -162,7 +162,7 @@ def build(
         depth,
         FEATURE_SUFFIXES,
         [(field, partial(_timeline, kind=kind)) for field, kind in TIMELINE_FIELDS],
-        lambda prefix, row: _usable_events(detail_df, store, goal_store, prefix, row),
+        partial(_usable_events, detail_df, store, goal_store),
         _rates,
     )
 

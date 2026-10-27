@@ -378,7 +378,7 @@ def test_a_result_is_news_only_after_the_odds_opened(gap: timedelta, change: int
 
 
 def _with_events(
-    match: dict[str, object], comeback: bool = False, goals: int = 2, line: float = 2.5
+    match: dict[str, object], *, comeback: bool = False, goals: int = 2, line: float = 2.5
 ) -> dict[str, object]:
     """The match with its comeback flag, total goals and opening O/U line."""
 

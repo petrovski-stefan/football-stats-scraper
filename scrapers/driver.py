@@ -344,7 +344,7 @@ def _click_schedule_tab(
     driver.execute_script(_CLICK_JS, span)  # type: ignore[no-untyped-call]
 
     WebDriverWait(driver, timeout).until(
-        lambda browser: _has_class(browser.find_element(By.CSS_SELECTOR, selector), active_class)
+        lambda browser: _tab_is_active(browser, selector, active_class)
     )
 
     # Wait for the row list to actually swap.
@@ -421,6 +421,14 @@ def _shows_a_minute(driver: webdriver.Chrome) -> bool:
     minute_cells = driver.find_elements(By.CSS_SELECTOR, LIVE_EVENT_MINUTE)
 
     return any(_MINUTE_RE.match(minute_cell.text.strip()) for minute_cell in minute_cells)
+
+
+def _tab_is_active(driver: webdriver.Chrome, selector: str, active_class: str) -> bool:
+    """Whether the stage or round button that `selector` finds carries `active_class`."""
+
+    tab = driver.find_element(By.CSS_SELECTOR, selector)
+
+    return _has_class(tab, active_class)
 
 
 def _has_class(element: WebElement, name: str) -> bool:

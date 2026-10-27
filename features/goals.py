@@ -32,6 +32,7 @@ What timing buys that the existing half-split features do not:
     `HANDOFF` §9 item 7 proposed as a better "comeback-prone" measure than comeback counts.
 """
 
+from functools import partial
 from typing import Any
 
 import numpy as np
@@ -128,7 +129,7 @@ def build(
         depth,
         FEATURE_SUFFIXES,
         ((TIMELINE_FIELD, _timeline),),
-        lambda prefix, row: _usable_goals(detail_df, store, prefix, row),
+        partial(_usable_goals, detail_df, store),
         _rates,
     )
 

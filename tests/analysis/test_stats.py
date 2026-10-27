@@ -79,6 +79,7 @@ def test_observed_expected_table_has_one_row_per_comparison(
 
 def test_equal_units_show_no_heterogeneity() -> None:
     heterogeneity = stats.heterogeneity(pd.Series([0.5, 0.5, 0.5]), pd.Series([0.01, 0.02, 0.04]))
+
     assert (
         heterogeneity.cochran_q,
         heterogeneity.degrees_of_freedom,

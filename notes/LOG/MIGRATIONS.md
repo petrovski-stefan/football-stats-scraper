@@ -397,3 +397,8 @@ If code or a note cites a module, path or column that doesn't exist, it predates
   - `analysis/stats.py:_rgb` is `_pooled_odds_ratio` now, and it gives a `_PooledOddsRatio` (odds ratio, low, high). This also does the `_rgb` item of group 18 (§3.1). The rule for the whole function (§1) applied: the early return with a conditional expression in a tuple is two guards now, and the ratio has the name `odds_ratio`.
   - **A new test:** `tests/analysis/test_stats.py:test_mantel_haenszel_without_flagged_misses_has_no_odds_ratio` runs the new guard for a denominator of 0.
   - The test fixtures `built` (`tests/ml/test_rows.py`) and `ranked` (`tests/ml/test_score.py`) give the frozen dataclasses `_Built` and `_Ranked`.
+- **Group 21 of the same plan is done** (`CODING_STYLE.md` §4, §6, §12; the user). No change alters what the code does. Proof: the old and new `features/goals.py:build` and `features/events.py:build` give equal tables on the archived EPL 2025-2026 detail file (380 rows; read in memory, nothing written).
+  - `tests/features/test_schedule_multi.py:_with_events`: `comeback`, `goals` and `line` are keyword-only.
+  - `scrapers/driver.py:_click_schedule_tab`: the long lambda calls the new function `_tab_is_active` now.
+  - `features/events.py:build` gives `partial(_usable_events, ...)` to `history.build_frame`, in place of a long lambda. `features/goals.py:build` does the same with `_usable_goals`, so the two builders stay alike.
+  - `tests/analysis/test_stats.py:test_equal_units_show_no_heterogeneity` has a blank line between act and assert.
