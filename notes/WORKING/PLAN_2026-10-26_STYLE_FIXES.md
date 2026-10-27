@@ -6,7 +6,7 @@
 
 **Status: IN PROGRESS.** The user asked for this plan on 2026-10-26, and gives the groups to fix one by one.
 
-**Why:** a strict, read-only check of all `.py` files against `CODING_STYLE.md` found 9 groups of breaches. A second strict check found groups 10–14. A third strict check, on 2026-10-27, found groups 15–21 and one more item of group 3. Groups 2, 3, 10, 15, 16 and 17 break a Must rule (`CODING_STYLE.md` §1). Groups 7, 8, 11, 13, 14 and 18–21 break a Default rule. Groups 1, 4, 5, 6, 7, 8, 9, 11, 12, 13 and 14, the §5 item, and parts of groups 2 and 3 are done (`notes/LOG/MIGRATIONS.md`, 2026-10-26). Groups 19, 20 and 21, one item of group 2 and one item of group 18 are done (`notes/LOG/MIGRATIONS.md`, 2026-10-27).
+**Why:** a strict, read-only check of all `.py` files against `CODING_STYLE.md` found 9 groups of breaches. A second strict check found groups 10–14. A third strict check, on 2026-10-27, found groups 15–21 and one more item of group 3. Groups 2, 3, 10, 15, 16 and 17 break a Must rule (`CODING_STYLE.md` §1). Groups 7, 8, 11, 13, 14 and 18–21 break a Default rule. Groups 1, 4, 5, 6, 7, 8, 9, 11, 12, 13 and 14, the §5 item, and parts of groups 2 and 3 are done (`notes/LOG/MIGRATIONS.md`, 2026-10-26). Groups 17, 19, 20 and 21, one item of group 2 and one item of group 18 are done (`notes/LOG/MIGRATIONS.md`, 2026-10-27).
 
 **Scope:** about 80 % of the breaches are in the old pipeline. The old pipeline is `features/{engine,enrich,events,goals,history,chain}.py`, `scrapers/{detail,detail_parsers,goals,goal_parsers,event_parsers,live_rows,browser_pool}.py`, `domain/{match_detail,goal,event}.py` and `qa/{league,detail,goals,events}.py`. Root `CLAUDE.md` keeps it until the steps P4–P5 of `PLAN_2026-10-05_STAGED_PIPELINE.md`. `CODING_STYLE.md` §1 says: code that nobody changes stays as it is. Thus, fix an old-pipeline item when P4–P5 change its function, or in a clean-up pass of its own.
 
@@ -60,12 +60,7 @@ The strict check of 2026-10-25 found the `_resolve_stages`, `parse_final_table` 
 - **Quarter line:** the rule "a quarter line splits the stake" is calculated 3 times, each time as `round(line * 4) % 2 == 1`: `analysis/methods/yardstick.py:78`, `analysis/schedule/whole_corpus/all/prices.py:58` (`settle`) and `:241` (`quarter_share`). Fix: one helper, which the other two sites call.
 - **Clock:** `analysis/corpus.py:46` (`corpus_line`) uses `date.today()`. That is the date of the local machine, not the Berlin date of `domain/clock.py`. Fix: take the date from `domain/clock.py`.
 - Do a check: `scrapers/parsers.py:232` and `:238` give the tag name `"span"` to `find_all` as a literal. §9 puts the DOM selectors in `scrapers/constants.py`. Is a bare tag name a selector?
-
-### 17. §3.2: one-letter names
-
-- `analysis/stats.py:344` (`holm`): `lambda i: p_values[i]`. A lambda parameter is not one of the three permitted cases.
-- `analysis/stats.py:347`: `for rank, i in enumerate(order)`. Here `rank` is the loop index, and `i` holds a position from `order`. Fix: a name such as `position`.
-- Groups 16 and 17 touch `analysis/`, so `/stats-review` is due after the fix.
+- Group 16 touches `analysis/`, so `/stats-review` is due after the fix.
 
 ---
 
@@ -83,6 +78,6 @@ The strict check of 2026-10-25 found the `_resolve_stages`, `parse_final_table` 
 
 1. Group 10, after the user's decision.
 2. Group 15. Its first three items do not wait for the decision on `split_league_season`.
-3. Groups 16 and 17, then `/stats-review`.
+3. Group 16, then `/stats-review`.
 4. Group 18 (Default rules).
 5. The other open items are in the old pipeline: groups 2 and 3. Fix them with P4–P5, or in a clean-up pass of their own.
