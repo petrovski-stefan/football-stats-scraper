@@ -8,6 +8,7 @@ Adopted 2026-10-22.
 
 - The guide applies to all new and changed Python code, `tests/` included. Its spelling rule (§3.1) applies to every text file of the project.
 - **A function you change meets every Must, as a whole:** fix every breach inside it, and leave everything outside it. A half-renamed function reads worse than either version.
+- **A mechanical pass is the one exception:** a change that only renames or respells words, everywhere at once, and whose proof shows that the old syntax tree with the same renaming equals the new one. It leaves the other breaches of the functions it touches to a change of their own.
 - Code that nobody changes stays as it is. A clean-up pass over a whole package is a change of its own, never part of a feature.
 - **Every rule is a Must, except the rules marked _Guidance_.** A Must holds in every case, unless an exception allows the break:
   - a **kind of exception** that the guide lists beside its rule, such as `df` in a helper that takes any table (§3.2);
@@ -49,7 +50,7 @@ Write for the next person who has to understand, debug or change the code. That 
 - **A `bool` parameter or field reads as a yes/no question:** it starts with `is_`, `has_`, `was_`, `can_`, `should_`, `needs_`, `any_`, `all_` or `both_`. Exceptions: an option flag named after its action (`force`, `list_only`), a config field named after its JSON key (`enabled`), and `Report.check(passed)`. _Guidance:_ a boolean variable or mask reads as a question too: `both_known`.
 - **No `process`, `handle`, `do`, `manage`, `perform`, `helper` or `util` in a function name.** _Guidance:_ a function that does something is named after the action: `scrape_league`, `build`, `write_stage_csv`. A pure function that returns a value may be named after the value: `season_start_year`, `round_positions`.
 - _Guidance:_ A name never promises more than the code does. A flag `is_first_in_round` that is true for only one of several joint-first matches makes a false promise.
-- **American spelling, everywhere:** code, docstrings, comments, printed text, notes and every `CLAUDE.md`: `favorite`, `summarize`, `normalize`, `behavior`, `modeling`. Exceptions: third-party names, data (league and team names), git history, and a real past path or name (the deleted `modelling/` package).
+- **American spelling, everywhere:** code, docstrings, comments, printed text, notes and every `CLAUDE.md`: `favorite`, `summarize`, `normalize`, `behavior`, `modeling`. Exceptions: third-party names, data (league and team names, and the name of a column stored in a CSV file, §3.2), git history, and a real past path or name (the deleted `modelling/` package).
 
 ### 3.2 Short names
 
