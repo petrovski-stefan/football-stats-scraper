@@ -492,7 +492,9 @@ def joint_fields() -> list[str]:
     """The fields of the joint model: all but last season's (one cohort only) and
     `JOINT_LEFT_OUT`."""
 
-    return [f for f in FAMILIES if f not in LAST_SEASON and f not in JOINT_LEFT_OUT]
+    left_out = LAST_SEASON | JOINT_LEFT_OUT
+
+    return [field for field in FAMILIES if field not in left_out]
 
 
 def joint_design(

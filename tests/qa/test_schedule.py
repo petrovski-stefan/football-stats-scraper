@@ -102,7 +102,8 @@ def test_a_team_twice_in_one_round_fails_even_when_round_sizes_hold() -> None:
     issues = _issues(season_df)
 
     assert any("plays twice" in issue for issue in issues)
-    assert not any("rounds without" in issue or "meet unequally" in issue for issue in issues)
+    assert not any("rounds without" in issue for issue in issues)
+    assert not any("meet unequally" in issue for issue in issues)
 
 
 def test_half_time_goals_above_full_time_fail() -> None:

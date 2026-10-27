@@ -176,11 +176,10 @@ def _check_rounds_have_odds(report: Report, league_stage_df: pd.DataFrame, label
     by_round = league_stage_df[cells].notna().any(axis=1).groupby(league_stage_df["s1_round"])
     sizes, priced = by_round.size(), by_round.any()
     rounds = zip(sizes.index.tolist(), sizes.tolist(), priced.tolist(), strict=True)
-    blank = [
-        int(round_number)
-        for round_number, match_count, odds in rounds
-        if match_count >= BLANK_ROUND_MIN_MATCHES and not odds
-    ]
+    blank = []
+    for round_number, match_count, odds in rounds:
+        if match_count >= BLANK_ROUND_MIN_MATCHES and not odds:
+            blank.append(int(round_number))
 
     report.check(
         not blank, f"{label}{len(blank)} rounds without odds on any match (rounds) {blank}"

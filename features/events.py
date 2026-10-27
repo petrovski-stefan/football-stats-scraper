@@ -289,7 +289,7 @@ def _rates(blocks: list[Events | None]) -> dict[str, float]:
         flat.extend(block)
 
     first_subs = _first_sub_minutes(usable)
-    sub_minutes = [e.minute for e in flat if e.kind == SUBSTITUTION and e.tag == "F"]
+    sub_minutes = [e.minute for e in flat if _has_kind_and_tag(e, SUBSTITUTION, "F")]
 
     return {
         "yellows_for_avg": _count(flat, YELLOW_CARD, "F") / match_count,
@@ -330,7 +330,7 @@ def _first_sub_minutes(usable: list[Events]) -> list[int]:
 
     found = []
     for block in usable:
-        minutes = [e.minute for e in block if e.kind == SUBSTITUTION and e.tag == "F"]
+        minutes = [e.minute for e in block if _has_kind_and_tag(e, SUBSTITUTION, "F")]
         if minutes:
             found.append(min(minutes))
 
@@ -349,7 +349,13 @@ def _share(minutes: list[int], cutoff: int) -> float:
 def _count(flat: Events, kind: str, tag: str) -> float:
     """How many of the events have this kind and this tag."""
 
-    return float(sum(1 for e in flat if e.kind == kind and e.tag == tag))
+    return float(sum(1 for e in flat if _has_kind_and_tag(e, kind, tag)))
+
+
+def _has_kind_and_tag(event: TimedEvent, kind: str, tag: str) -> bool:
+    """Whether the event has this kind and this tag."""
+
+    return event.kind == kind and event.tag == tag
 
 
 def _match_share(usable: list[Events], kind: str, tag: str) -> float:
@@ -357,7 +363,7 @@ def _match_share(usable: list[Events], kind: str, tag: str) -> float:
 
     hits = 0
     for block in usable:
-        if any(event.kind == kind and event.tag == tag for event in block):
+        if any(_has_kind_and_tag(event, kind, tag) for event in block):
             hits += 1
 
     return float(hits / len(usable))

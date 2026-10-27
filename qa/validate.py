@@ -65,11 +65,12 @@ def read_staged(path: str, columns: list[str] | None = None) -> pd.DataFrame:
     """A staged file, all its columns or only `columns`, with its text columns kept as text:
     an empty stage stays ""."""
 
-    head = pd.read_csv(path, nrows=0).columns
-    text = [c for c in STAGE_TEXT_COLUMNS if c in head and (columns is None or c in columns)]
-    staged_df = pd.read_csv(path, usecols=columns, dtype=dict.fromkeys(text, str))
+    header = set(pd.read_csv(path, nrows=0).columns)
+    read_columns = header if columns is None else header & set(columns)
+    text_columns = [c for c in STAGE_TEXT_COLUMNS if c in read_columns]
+    staged_df = pd.read_csv(path, usecols=columns, dtype=dict.fromkeys(text_columns, str))
 
-    return staged_df.fillna(dict.fromkeys(text, ""))
+    return staged_df.fillna(dict.fromkeys(text_columns, ""))
 
 
 def validate_league_season(base_path: str) -> bool:

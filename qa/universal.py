@@ -116,11 +116,8 @@ def check_no_dead_columns(
         return
 
     empty_rate = df.isna().mean()
-    dead = sorted(
-        str(name)
-        for name, rate in empty_rate.items()
-        if rate >= threshold and str(name) not in optional
-    )
+    too_empty = empty_rate[empty_rate >= threshold]
+    dead = sorted(str(name) for name in too_empty.index if str(name) not in optional)
     report.check(
         not dead,
         f"{len(dead)} column(s) >= {threshold:.0%} empty (parser canary): "

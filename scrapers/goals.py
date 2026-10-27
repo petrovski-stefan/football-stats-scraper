@@ -184,7 +184,8 @@ def build_work_list(sections: tuple[str, ...], depth: int) -> dict[str, int | No
 
     goals_done = done_ids(paths.goals_done_path())
     events_done = done_ids(paths.events_done_path())
-    pending = {k: v for k, v in union.items() if k not in goals_done or k not in events_done}
+    done_in_both = goals_done & events_done
+    pending = {k: v for k, v in union.items() if k not in done_in_both}
 
     logger.info(
         "work list: %d corpus + %d referenced = %d unique "

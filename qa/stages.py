@@ -115,11 +115,8 @@ def check_carried(
     report.check(extra.empty, f"{len(extra)} matches not in {source} (stale: rebuild)")
 
     shared = earlier_by_id_df.index.intersection(later_by_id_df.index)
-    names = [
-        column
-        for column in columns
-        if column in earlier_by_id_df.columns and column in later_by_id_df.columns
-    ]
+    shared_columns = set(earlier_by_id_df.columns) & set(later_by_id_df.columns)
+    names = [column for column in columns if column in shared_columns]
     differ = {
         column: int(
             (~_same(earlier_by_id_df.loc[shared, column], later_by_id_df.loc[shared, column])).sum()
