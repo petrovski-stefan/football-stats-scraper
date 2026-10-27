@@ -161,12 +161,13 @@ DETAIL_ORDERED_COLUMNS = [
 # prefixed column block, e.g. home_last1_*, away_last3_*, h2h_last1_* (last1 = most
 # recent). One block per match up to MATCHES_PER_SECTION, padded with None.
 PER_MATCH_SECTIONS = ("home", "away", "h2h")
+# Six history matches per section, set with the first detail scrape on 2026-07-26; no
+# measurement of it is on record.
 MATCHES_PER_SECTION = 6
 PER_MATCH_FIELDS = [
     # The referenced match's own ids, read from the history row's `index` / `name`
     # attributes. Without these a history row is an orphan: it cannot be joined to goal
-    # timings, or to anything else. Added 2026-09-22; detail files scraped before that
-    # date do not carry them.
+    # timings, or to anything else. Detail files scraped before 2026-09-22 do not carry them.
     "match_id",
     "league_id",
     "date",

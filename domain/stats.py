@@ -6,6 +6,8 @@ from dataclasses import dataclass
 
 # The 7+ market: a match with at least this many goals (`notes/REFERENCE/GLOSSARY.md`, "7+").
 SEVEN_PLUS_GOALS = 7
+# The usual over/under line, 2.5 goals: over it means 3 goals or more (a betting convention).
+USUAL_OU_LINE = 2.5
 
 
 def one_x_two(home_goals: int, away_goals: int) -> str:
@@ -28,8 +30,8 @@ def team_result(goals_for: int, goals_against: int) -> str:
     return "D" if goals_for == goals_against else "L"
 
 
-def is_over(total_goals: int, line: float = 2.5) -> bool:
-    """Total goals over the given line (default 2.5)."""
+def is_over(total_goals: int, line: float = USUAL_OU_LINE) -> bool:
+    """Total goals over the given line (by default `USUAL_OU_LINE`)."""
 
     return total_goals > line
 
@@ -95,13 +97,19 @@ def vig_free_1x2(
     any price is missing or zero.
     """
 
-    if not home or not draw or not away:
+    if not home or not draw:
+        return None
+    if not away:
         return None
 
-    inverse = (1 / home, 1 / draw, 1 / away)
-    total = sum(inverse)
+    inverse_home = 1 / home
+    inverse_draw = 1 / draw
+    inverse_away = 1 / away
+    total = inverse_home + inverse_draw + inverse_away
 
-    return VigFreeChances(home=inverse[0] / total, draw=inverse[1] / total, away=inverse[2] / total)
+    return VigFreeChances(
+        home=inverse_home / total, draw=inverse_draw / total, away=inverse_away / total
+    )
 
 
 def two_way_prob(odds_for: float | None, odds_against: float | None) -> float | None:

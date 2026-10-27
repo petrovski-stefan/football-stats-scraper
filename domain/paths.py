@@ -87,11 +87,9 @@ def _stem(base_path: str) -> str:
 
 
 def split_league_season(path: str) -> tuple[str, str]:
-    """The league and season of a `<league>_<season>` file name; the inverse of `schedule_path`.
-
-    Never slice a fixed width instead: a season label has 9 characters or 4. `(stem, "")` when
-    the name carries no season, so a stray file shows oddly in a report and crashes nothing.
-    """
+    """The league and season of a `<league>_<season>` file name; `(stem, "")` when the name
+    carries no season, so a stray file shows oddly in a report and crashes nothing. Never slice
+    a fixed width instead: a season label has 9 characters or 4."""
 
     stem = _stem(path)
     found = _STEM_RE.match(stem)

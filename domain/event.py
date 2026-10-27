@@ -51,10 +51,12 @@ class Event(BaseModel):
 
     kind: Literal["Yellow Card", "Red Card", "Substitution"]
 
-    # The subject: the booked player, or the player coming ON for a substitution.
-    player: str = ""
-    # Only for a substitution: the player coming OFF. Empty otherwise.
-    player_off: str = ""
+    # The subject: the booked player, or the player coming ON for a substitution. None when the
+    # page shows no name.
+    player: str | None = None
+    # Only for a substitution: the player coming OFF. None for a card, or when the page shows
+    # no name.
+    player_off: str | None = None
 
     @property
     def is_first_half(self) -> bool:

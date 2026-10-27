@@ -27,6 +27,18 @@
 1. Read every file for the Musts that only a reader can decide (`/style-check <package>`). Do one package in each session, and tick each file here.
 2. Fix the items until all of them pass. Do the new pipeline and the tests first.
 
+### Read pass
+
+The scan finds its own breaches again on each run, so only the breaches of the read pass are listed here.
+
+- [x] `domain/` (2026-10-27): read and fixed. All 81 items pass (`notes/LOG/MIGRATIONS.md`, 2026-10-27).
+- [ ] `scrapers/`. Found while `domain/` was fixed: `scrapers/live_rows.py:_kind` and `scrapers/event_parsers.py:_players` give `""` for a missing icon label or player name (§9). The models `domain/goal.py:Goal` and `domain/event.py:Event` take None for these now.
+- [ ] `features/`
+- [ ] `analysis/`
+- [ ] `ml/`
+- [ ] `qa/`
+- [ ] `tests/`
+
 ---
 
 ## Method and measurements

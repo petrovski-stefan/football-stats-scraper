@@ -6,10 +6,9 @@ from domain import stats
 
 
 class MatchDetail(BaseModel):
-    """Wide feature row scraped from a match's detail page, joined to the base
-    match by `match_id`. Every section field is nullable — a block may be absent
-    on a given page (e.g. fixtures/strength for some finished matches).
-    """
+    """Wide feature row scraped from a match's detail page, joined to the base match by
+    `match_id`. A section field is None when its block is absent from the page; only the
+    `*_played` counts are never None: the history rows the page showed, 0 for none."""
 
     match_id: str
 

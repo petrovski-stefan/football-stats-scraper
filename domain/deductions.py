@@ -4,14 +4,15 @@ cannot see.
 Stage 3 keeps the points earned on the pitch (option A, the user's decision, 2026-10-07),
 so only the final-table check (`qa/final_table.py`) reads this list: a declared deduction
 does not fail it. The date, cause and source of each entry are in
-`notes/REFERENCE/POINTS_DEDUCTIONS.md`. Later (option C) stage 3 applies each one from its date.
+`notes/REFERENCE/POINTS_DEDUCTIONS.md`.
 
 An entry belongs to one stage, because the page shows each stage's table on its own: an
 Apertura deduction is not in the Clausura table. A league without stage tabs has the one
 stage "League".
 """
 
-# (league id, season, stage, team id) -> the stage's total deduction, negative.
+# (league id, season, stage, team id) -> the stage's total deduction, negative. Each entry's
+# date, cause and public source: `notes/REFERENCE/POINTS_DEDUCTIONS.md`.
 POINTS_DEDUCTIONS: dict[tuple[int, str, str, int], int] = {
     (40, "2024-2025", "League", 163): -4,  # Brescia
     (40, "2024-2025", "League", 9206): -4,  # Cosenza
@@ -40,12 +41,12 @@ PAGE_TOTALS: dict[tuple[int, str, str, int], int] = {}
 
 
 def _stage_entries(
-    table: dict[tuple[int, str, str, int], int], league_id: int, season: str, stage: str
+    deductions: dict[tuple[int, str, str, int], int], league_id: int, season: str, stage: str
 ) -> dict[int, int]:
-    """The entries of `table` for one stage of a league-season, by team id."""
+    """The `deductions` of one stage of a league-season, by team id."""
 
     entries: dict[int, int] = {}
-    for (entry_league_id, entry_season, entry_stage, team_id), points in table.items():
+    for (entry_league_id, entry_season, entry_stage, team_id), points in deductions.items():
         if (entry_league_id, entry_season, entry_stage) == (league_id, season, stage):
             entries[team_id] = points
 

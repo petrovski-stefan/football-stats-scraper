@@ -44,15 +44,15 @@ class Line:
     def add(self, goals_for: int, goals_against: int) -> None:
         """Count one result, from this team's side."""
 
-        result = stats.team_result(goals_for, goals_against)
+        team_result = stats.team_result(goals_for, goals_against)
 
         self.played += 1
         self.goals_for += goals_for
         self.goals_against += goals_against
         self.points += stats.points(goals_for, goals_against)
-        if result == "W":
+        if team_result == "W":
             self.won += 1
-        elif result == "D":
+        elif team_result == "D":
             self.drawn += 1
         else:
             self.lost += 1

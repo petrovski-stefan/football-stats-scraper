@@ -27,14 +27,15 @@ import re
 
 # Matched case-insensitively against the competition name on a history row.
 FRIENDLY_MARKER = "friendly"
-# Earliest year whose pages are trustworthy. Also the first season in the corpus.
+# Earliest year whose pages are trustworthy (measured on 2026-09-22, see the module docstring).
+# Also the first season in the corpus.
 HISTORY_FROM_YEAR = 2023
 
 _YEAR_RE = re.compile(r"^\s*(\d{4})")
 
 
 def is_friendly(league_name: str | None) -> bool:
-    """Whether a competition name marks the match as a friendly."""
+    """Whether a competition name marks the match as a friendly; False for None, no name."""
 
     return FRIENDLY_MARKER in str(league_name or "").lower()
 
@@ -50,7 +51,8 @@ def match_year(date_text: str | None) -> int | None:
 
 
 def in_scope(league_name: str | None, date_text: str | None) -> bool:
-    """Whether a referenced history match is worth fetching and using: no friendly, no old page."""
+    """Whether a referenced history match is worth fetching and using: no friendly, no old page.
+    A name or a date that is None does not take the match out of scope."""
 
     if is_friendly(league_name):
         return False
