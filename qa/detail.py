@@ -32,11 +32,13 @@ def validate(report: Report, detail_df: pd.DataFrame) -> None:
 def _section_columns(detail_df: pd.DataFrame, section: str, field: str) -> list[str]:
     """One section's `field` columns, newest block first; a column the file lacks is left out."""
 
-    return [
-        column
-        for slot in range(1, MATCHES_PER_SECTION + 1)
-        if (column := f"{section}_last{slot}_{field}") in detail_df.columns
-    ]
+    columns = []
+    for slot in range(1, MATCHES_PER_SECTION + 1):
+        column = f"{section}_last{slot}_{field}"
+        if column in detail_df.columns:
+            columns.append(column)
+
+    return columns
 
 
 def _check_history_recency_ordering(report: Report, detail_df: pd.DataFrame) -> None:

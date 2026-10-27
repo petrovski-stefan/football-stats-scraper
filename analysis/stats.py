@@ -9,7 +9,8 @@ import numpy as np
 import pandas as pd
 from scipy.stats import binomtest, chi2, norm
 
-# The 95% interval: its 2.5% and 97.5% quantiles, and the normal z of its upper end.
+# The 95% interval: its level, its 2.5% and 97.5% quantiles, and the normal z of its upper end.
+INTERVAL_LEVEL = 0.95
 INTERVAL_LOW = 0.025
 INTERVAL_HIGH = 0.975
 Z95 = float(norm.ppf(INTERVAL_HIGH))
@@ -54,7 +55,9 @@ def wilson_ci(successes: int, trials: int) -> tuple[float, float]:
     if trials == 0:
         return (0.0, 0.0)
 
-    interval = binomtest(successes, trials).proportion_ci(confidence_level=0.95, method="wilson")
+    interval = binomtest(successes, trials).proportion_ci(
+        confidence_level=INTERVAL_LEVEL, method="wilson"
+    )
 
     return float(interval.low), float(interval.high)
 

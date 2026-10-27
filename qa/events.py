@@ -28,6 +28,9 @@ from qa.report import Report
 # Five per team is the competition limit across the corpus; a concussion substitute can add
 # a sixth (match 2789190, `qa/CLAUDE.md` §3). Seven is a regression, never a fixture.
 MAX_SUBS_PER_SIDE = 6
+# A failure message names this many of the offending items, so that a long list does not
+# bury the message.
+LISTED_IN_MESSAGE = 5
 
 # Generous bands, per match, both teams combined. Deliberately wide: leagues differ a lot
 # (northern European leagues book around 3 a match, southern ones closer to 5), so these
@@ -110,7 +113,7 @@ def _check_sequences(report: Report, events_df: pd.DataFrame) -> None:
         not offenders["subs"],
         f"{len(offenders['subs'])} matches where one side made more than "
         f"{MAX_SUBS_PER_SIDE} substitutions — side detection or dedupe has regressed: "
-        f"{sorted(offenders['subs'])[:5]}",
+        f"{sorted(offenders['subs'])[:LISTED_IN_MESSAGE]}",
     )
 
     subs_df = events_df[events_df["kind"] == SUBSTITUTION]

@@ -680,13 +680,10 @@ def test_no_score_or_odds_of_an_unfinished_match_reaches_a_row_of_a_generated_se
     kickoffs = [start + sum(gaps[: slot + 1], timedelta()) for slot in range(len(gaps))]
 
     rng = random.Random(seed)
-    rows = [
-        {
-            **_match(f"m{i}", kickoffs[slot], (home, away), (0, 0), round_number=number),
-            **_results_and_odds(rng),
-        }
-        for i, ((number, home, away), slot) in enumerate(zip(_FIXTURES, order, strict=True))
-    ]
+    rows = []
+    for i, ((number, home, away), slot) in enumerate(zip(_FIXTURES, order, strict=True)):
+        fixture = _match(f"m{i}", kickoffs[slot], (home, away), (0, 0), round_number=number)
+        rows.append({**fixture, **_results_and_odds(rng)})
 
     assert _leaks(rows, rng) == {}
 

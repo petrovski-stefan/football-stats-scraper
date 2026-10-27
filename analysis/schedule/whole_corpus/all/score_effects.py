@@ -69,13 +69,16 @@ def team_halves(yardstick_df: pd.DataFrame, share: float) -> pd.DataFrame:
 def by_state(team_halves_df: pd.DataFrame) -> pd.DataFrame:
     """Second-half goals O/E per half-time state, in the order of `STATES`."""
 
-    table = [
-        {"state": state, **stats.observed_expected(state_df, "goals_2h", "expected_2h")}
-        for state in STATES
-        if len(state_df := team_halves_df[team_halves_df["state"] == state])
-    ]
+    state_rows = []
+    for state in STATES:
+        state_df = team_halves_df[team_halves_df["state"] == state]
+        if state_df.empty:
+            continue
 
-    return pd.DataFrame(table)
+        observed_expected = stats.observed_expected(state_df, "goals_2h", "expected_2h")
+        state_rows.append({"state": state, **observed_expected})
+
+    return pd.DataFrame(state_rows)
 
 
 def by_state_and_side(team_halves_df: pd.DataFrame) -> pd.DataFrame:

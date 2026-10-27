@@ -291,6 +291,12 @@ def test_parse_final_table_refuses_unexpected_columns() -> None:
     )
 
 
+def test_parse_final_table_reads_nothing_without_a_title_row() -> None:
+    assert (
+        parse_final_table(_table(_standing(1, 19, "First FC", (1, 1, 0, 0, 2, 3)), title="")) == []
+    )
+
+
 @pytest.mark.parametrize(
     ("old", "new"),
     [

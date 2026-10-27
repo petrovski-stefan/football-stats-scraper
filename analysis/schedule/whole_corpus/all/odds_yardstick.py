@@ -27,13 +27,15 @@ GOALS = (
 POOR_FIT = 0.05  # a fit error above this is listed
 POOR_FITS_LISTED = 5  # the worst fits printed, chosen on 2026-10-18
 FIT_ERROR_QUANTILES = (0.5, 0.9, 0.99, 1.0)  # the quantiles printed, chosen on 2026-10-18
+COMEBACK_EVENT = stats.Ratio("is_comeback", "m_cb", "comeback, either side")
+SEVEN_PLUS_EVENT = stats.Ratio("seven", "m_seven", "7+ goals")
 EVENTS = (
-    stats.Ratio("is_comeback", "m_cb", "comeback, either side"),
+    COMEBACK_EVENT,
     stats.Ratio("is_comeback_home", "m_cb_home", "comeback, home side"),
     stats.Ratio("is_comeback_away", "m_cb_away", "comeback, away side"),
     stats.Ratio("ht_decisive", "m_ht_decisive", "decisive half-time (link 1)"),
     stats.Ratio("is_comeback", "m_completion", "completion from the HT score (link 2)"),
-    stats.Ratio("seven", "m_seven", "7+ goals"),
+    SEVEN_PLUS_EVENT,
     stats.Ratio("is00", "m_00", "0-0"),
     stats.Ratio("is11", "m_11", "1-1"),
 )
@@ -272,7 +274,7 @@ def main() -> None:
     proportional_df = yardstick.frame(matches_df, grid, share=share, is_proportional=True)
     report.show(
         "Proportional margin removal in place of Shin",
-        stats.observed_expected_table(proportional_df, EVENTS[:1] + EVENTS[5:6]),
+        stats.observed_expected_table(proportional_df, (COMEBACK_EVENT, SEVEN_PLUS_EVENT)),
     )
 
 

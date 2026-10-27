@@ -226,7 +226,10 @@ def parse_final_table(soup: BeautifulSoup) -> list[dict[str, Any]]:
     """
 
     title = soup.select_one(STANDING_TITLE_ROW)
-    header = tuple(tag_text(s) for s in title.find_all("span", recursive=False)) if title else ()
+    if title is None:
+        return []
+
+    header = tuple(tag_text(span) for span in title.find_all("span", recursive=False))
     if header != _FINAL_TABLE_HEADER:
         return []
 

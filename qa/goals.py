@@ -29,6 +29,9 @@ from qa.report import Report
 # 2026-10-13. Re-derive it from our own HT and FT scores at plan step P5.
 SECOND_HALF_SHARE_MIN = 0.52
 SECOND_HALF_SHARE_MAX = 0.59
+# A failure message names this many of the offending items, so that a long list does not
+# bury the message.
+LISTED_IN_MESSAGE = 5
 # The fewest goals for which the share is checked, not only printed (set with the check,
 # 2026-09-23).
 MIN_GOALS_FOR_SHARE = 500
@@ -190,7 +193,8 @@ def _check_against_truth(
         share <= HT_ONLY_TOLERANCE,
         f"{len(ht_only)}/{match_count} ({share:.2%}) matches where full time reconciles but the "
         f"half-time split does not — above the {HT_ONLY_TOLERANCE:.1%} tolerance, which "
-        f"means a stoppage-parsing regression, not source noise: {sorted(ht_only)[:5]}",
+        f"means a stoppage-parsing regression, not source noise: "
+        f"{sorted(ht_only)[:LISTED_IN_MESSAGE]}",
     )
     print(
         f"    (info) reconciled {match_count - len(ft_bad)}/{match_count} FT, "

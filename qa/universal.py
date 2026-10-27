@@ -15,6 +15,9 @@ from qa.report import Report
 # so it silently yields a column of None. Any column this empty is treated as breakage.
 # Legitimately sparse columns sit far below it (the deepest history blocks reach ~44%).
 DEAD_COLUMN_THRESHOLD = 0.95
+# A failure message names this many of the offending items, so that a long list does not
+# bury the message.
+LISTED_IN_MESSAGE = 8
 
 
 def check_not_empty(report: Report, df: pd.DataFrame) -> None:
@@ -33,8 +36,8 @@ def check_required_columns(report: Report, df: pd.DataFrame, expected: Sequence[
     missing = [c for c in expected if c not in df.columns]
     report.check(
         not missing,
-        f"{len(missing)} declared column(s) missing: {missing[:8]}"
-        + (" ..." if len(missing) > 8 else ""),
+        f"{len(missing)} declared column(s) missing: {missing[:LISTED_IN_MESSAGE]}"
+        + (" ..." if len(missing) > LISTED_IN_MESSAGE else ""),
     )
 
 
@@ -120,8 +123,8 @@ def check_no_dead_columns(
     )
     report.check(
         not dead,
-        f"{len(dead)} column(s) >= {threshold:.0%} empty (parser canary): {dead[:8]}"
-        + (" ..." if len(dead) > 8 else ""),
+        f"{len(dead)} column(s) >= {threshold:.0%} empty (parser canary): "
+        f"{dead[:LISTED_IN_MESSAGE]}" + (" ..." if len(dead) > LISTED_IN_MESSAGE else ""),
     )
 
 

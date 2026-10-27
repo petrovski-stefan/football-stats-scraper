@@ -32,6 +32,9 @@ _ADDED: dict[int, list[str]] = {
 # Measured 2026-10-11: 129 `s2_mkt_sup` / `s2_mkt_tot` cells differ between stages 2 and 3,
 # none by more than 1 unit in the last place; an exact comparison would fail them all.
 TOLERANCE = 1e-9
+# A failure message names this many of the offending items, so that a long list does not
+# bury the message.
+LISTED_IN_MESSAGE = 5
 # Each market's stage-2 flag, and the stage-2 values computed from its cells
 # (`notes/FIELDS/SCHEDULE_2_ROW.md`).
 _MARKET_FIELDS: dict[str, tuple[str, tuple[str, ...]]] = {
@@ -128,7 +131,7 @@ def check_carried(
     report.check(
         not changed,
         f"{sum(changed.values())} values differ from {source} (column: count) "
-        f"{dict(list(changed.items())[:5])} (stale: rebuild)",
+        f"{dict(list(changed.items())[:LISTED_IN_MESSAGE])} (stale: rebuild)",
     )
 
 

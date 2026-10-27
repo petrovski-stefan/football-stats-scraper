@@ -25,6 +25,10 @@ from features import goals as goal_features
 
 logger = logging.getLogger(__name__)
 
+# A failure message names this many of the offending items, so that a long list does not
+# bury the message.
+LISTED_IN_MESSAGE = 5
+
 
 def build_enriched(base_path: str) -> str | None:
     """Join one league-season and write it. Returns the path, or None if not yet scraped."""
@@ -70,7 +74,9 @@ def build_enriched(base_path: str) -> str | None:
 
         missing = [c for c in declared if c not in extra_df.columns]
         if missing:
-            raise RuntimeError(f"declared columns missing from the built block: {missing[:5]}")
+            raise KeyError(
+                f"declared columns missing from the built block: {missing[:LISTED_IN_MESSAGE]}"
+            )
 
         enriched_df = pd.concat([enriched_df, extra_df], axis=1)
         columns += declared

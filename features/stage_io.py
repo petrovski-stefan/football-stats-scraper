@@ -12,6 +12,10 @@ import pandas as pd
 
 from domain.columns import STAGE_TEXT_COLUMNS
 
+# A failure message names this many of the offending items, so that a long list does not
+# bury the message.
+LISTED_IN_MESSAGE = 5
+
 
 def read_stage_csv(path: str) -> pd.DataFrame:
     """A stage file as written: text columns stay text, empty text stays `""`."""
@@ -30,7 +34,7 @@ def write_stage_csv(stage_file_df: pd.DataFrame, path: str, columns: list[str]) 
 
     missing = [c for c in columns if c not in stage_file_df.columns]
     if missing:
-        raise KeyError(f"columns missing before writing {path}: {missing[:5]}")
+        raise KeyError(f"columns missing before writing {path}: {missing[:LISTED_IN_MESSAGE]}")
 
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     stage_file_df[columns].to_csv(path, index=False)
