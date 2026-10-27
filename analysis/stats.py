@@ -256,7 +256,7 @@ def mantel_haenszel(
     )
 
     stratum_size = flagged_hits + flagged_misses + rest_hits + rest_misses
-    odds_ratio, low, high = _rgb(flagged_hits, flagged_misses, rest_hits, rest_misses, stratum_size)
+    pooled = _pooled_odds_ratio(flagged_hits, flagged_misses, rest_hits, rest_misses, stratum_size)
 
     expected = (flagged_hits + flagged_misses) * (flagged_hits + rest_hits) / stratum_size
     variance = (
@@ -274,21 +274,30 @@ def mantel_haenszel(
         flagged_events=int((flagged & hit).sum()),
         rest=int((~flagged).sum()),
         rest_events=int((~flagged & hit).sum()),
-        odds_ratio=odds_ratio,
-        low=low,
-        high=high,
+        odds_ratio=pooled.odds_ratio,
+        low=pooled.low,
+        high=pooled.high,
         p_value=float(chi2.sf(statistic, 1)),
         strata=int((variance > 0).sum()),
     )
 
 
-def _rgb(
+@dataclass(frozen=True)
+class _PooledOddsRatio:
+    """The Mantel-Haenszel odds ratio and its Robins-Breslow-Greenland 95% interval."""
+
+    odds_ratio: float
+    low: float
+    high: float
+
+
+def _pooled_odds_ratio(
     flagged_hits: np.ndarray,
     flagged_misses: np.ndarray,
     rest_hits: np.ndarray,
     rest_misses: np.ndarray,
     stratum_size: np.ndarray,
-) -> tuple[float, float, float]:
+) -> _PooledOddsRatio:
     """The Mantel-Haenszel odds ratio and its Robins-Breslow-Greenland 95% interval; not a
     number where a sum in it is 0."""
 
@@ -302,13 +311,14 @@ def _rgb(
     )
     or_numerator_sum, or_denominator_sum = float(or_numerator.sum()), float(or_denominator.sum())
 
-    if or_numerator_sum <= 0 or or_denominator_sum <= 0:
-        return (
-            (or_numerator_sum / or_denominator_sum if or_denominator_sum > 0 else float("nan")),
-            float("nan"),
-            float("nan"),
+    if or_denominator_sum <= 0:
+        return _PooledOddsRatio(odds_ratio=float("nan"), low=float("nan"), high=float("nan"))
+    if or_numerator_sum <= 0:
+        return _PooledOddsRatio(
+            odds_ratio=or_numerator_sum / or_denominator_sum, low=float("nan"), high=float("nan")
         )
 
+    odds_ratio = or_numerator_sum / or_denominator_sum
     variance = (
         float((together * or_numerator).sum()) / (2 * or_numerator_sum**2)
         + float((together * or_denominator + apart * or_numerator).sum())
@@ -316,15 +326,12 @@ def _rgb(
         + float((apart * or_denominator).sum()) / (2 * or_denominator_sum**2)
     )
 
-    log_or, half = (
-        float(np.log(or_numerator_sum / or_denominator_sum)),
-        Z95 * float(np.sqrt(variance)),
-    )
+    log_or, half = float(np.log(odds_ratio)), Z95 * float(np.sqrt(variance))
 
-    return (
-        or_numerator_sum / or_denominator_sum,
-        float(np.exp(log_or - half)),
-        float(np.exp(log_or + half)),
+    return _PooledOddsRatio(
+        odds_ratio=odds_ratio,
+        low=float(np.exp(log_or - half)),
+        high=float(np.exp(log_or + half)),
     )
 
 

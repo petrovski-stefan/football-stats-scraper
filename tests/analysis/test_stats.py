@@ -220,6 +220,14 @@ def test_mantel_haenszel_without_flagged_events_has_no_interval() -> None:
     assert math.isnan(result.low)
 
 
+def test_mantel_haenszel_without_flagged_misses_has_no_odds_ratio() -> None:
+    # No flagged miss leaves the pooled ratio's denominator at 0.
+    result = _mh(_flagged_rows([("x", 5, 0, 5, 10)]))
+    assert math.isnan(result.odds_ratio)
+    assert math.isnan(result.low)
+    assert math.isnan(result.high)
+
+
 def test_holm_scales_the_sorted_p_values_and_keeps_them_in_order() -> None:
     assert stats.holm([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.06, 0.06])
     assert stats.holm([0.5, 0.9]) == pytest.approx([1.0, 1.0])

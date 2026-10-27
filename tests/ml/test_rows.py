@@ -1,5 +1,7 @@
 """`ml/rows.py`: the side rows and the fields of models A and B."""
 
+from dataclasses import dataclass
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -11,30 +13,35 @@ COARSE = np.round(np.arange(0.1, 4.01, 0.1), 2)
 PRICED = 4  # the fifth toy match has no draw price
 
 
+@dataclass(frozen=True)
+class _Built:
+    """The side rows of the toy schedule, model B's fields, and the yardstick frame."""
+
+    side_rows_df: pd.DataFrame
+    fields: list[str]
+    yardstick_df: pd.DataFrame
+
+
 @pytest.fixture
-def built(toy_schedule_df: pd.DataFrame) -> tuple[pd.DataFrame, list[str], pd.DataFrame]:
+def built(toy_schedule_df: pd.DataFrame) -> _Built:
     """The side rows of the toy schedule, model B's fields, and the yardstick frame."""
 
     yardstick_df = yardstick.frame(toy_schedule_df, yardstick.build_grid(COARSE))
     side_rows_df, fields = rows.side_rows(toy_schedule_df, yardstick_df)
 
-    return side_rows_df, fields, yardstick_df
+    return _Built(side_rows_df=side_rows_df, fields=fields, yardstick_df=yardstick_df)
 
 
-def test_two_rows_per_priced_match_home_first(
-    built: tuple[pd.DataFrame, list[str], pd.DataFrame],
-) -> None:
-    side_rows_df, fields, _ = built
+def test_two_rows_per_priced_match_home_first(built: _Built) -> None:
+    side_rows_df, fields = built.side_rows_df, built.fields
     assert len(side_rows_df) == 2 * PRICED
     assert side_rows_df["venue_home"].tolist() == [1.0] * PRICED + [0.0] * PRICED
     assert fields[: len(rows.ODDS)] == list(rows.ODDS)
     assert len(fields) == len(set(fields))
 
 
-def test_no_outcome_and_no_team_id_is_a_field(
-    built: tuple[pd.DataFrame, list[str], pd.DataFrame],
-) -> None:
-    _, fields, _ = built
+def test_no_outcome_and_no_team_id_is_a_field(built: _Built) -> None:
+    fields = built.fields
     outcomes = {rows.TARGET, "behind", "ahead", "loses_lead", "goals_for", "goals_against"}
     assert not outcomes & set(fields)
     assert not {"team", "team_name", "s1_home_team_id", "s1_away_team_id"} & set(fields)
@@ -42,9 +49,9 @@ def test_no_outcome_and_no_team_id_is_a_field(
 
 
 def test_odds_fields_take_the_view_of_the_side(
-    built: tuple[pd.DataFrame, list[str], pd.DataFrame], toy_schedule_df: pd.DataFrame
+    built: _Built, toy_schedule_df: pd.DataFrame
 ) -> None:
-    side_rows_df, _, yardstick_df = built
+    side_rows_df, yardstick_df = built.side_rows_df, built.yardstick_df
     away_rows_df = side_rows_df.iloc[PRICED:]
     priced_df = toy_schedule_df.loc[yardstick_df.index]
 
@@ -59,10 +66,8 @@ def test_odds_fields_take_the_view_of_the_side(
     assert away_rows_df["m_cb_T"].tolist() == pytest.approx(away_rows_df["m_comes_back"].tolist())
 
 
-def test_implied_sum_1x2_adds_the_three_implied_probabilities(
-    built: tuple[pd.DataFrame, list[str], pd.DataFrame],
-) -> None:
-    side_rows_df, _, _ = built
+def test_implied_sum_1x2_adds_the_three_implied_probabilities(built: _Built) -> None:
+    side_rows_df = built.side_rows_df
 
     # The first match: 1 / 1.5 + 1 / 4.0 + 1 / 6.0 = 13 / 12, on both of its rows.
     implied_sum = side_rows_df["implied_sum_1x2"]
@@ -79,10 +84,8 @@ def test_side_rows_refuse_sides_in_another_order_than_the_team_rows(
         rows.side_rows(toy_schedule_df, yardstick_df)
 
 
-def test_table_fields_are_rates_per_match_played(
-    built: tuple[pd.DataFrame, list[str], pd.DataFrame],
-) -> None:
-    side_rows_df, _, _ = built
+def test_table_fields_are_rates_per_match_played(built: _Built) -> None:
+    side_rows_df = built.side_rows_df
     home_rows_df, away_rows_df = side_rows_df.iloc[:PRICED], side_rows_df.iloc[PRICED:]
 
     # The first match: the home side has played 0 matches, so its rates are empty.
@@ -98,8 +101,8 @@ def test_table_fields_are_rates_per_match_played(
     assert away_rows_df["T_2h_home_goal_diff_pg"].tolist() == [0.0] * PRICED
 
 
-def test_record_fields_and_stakes(built: tuple[pd.DataFrame, list[str], pd.DataFrame]) -> None:
-    side_rows_df, _, _ = built
+def test_record_fields_and_stakes(built: _Built) -> None:
+    side_rows_df = built.side_rows_df
     away_rows_df = side_rows_df.iloc[PRICED:]
     assert away_rows_df["T_htft_away_l_w_pg"].tolist() == [1.0] * PRICED
     assert away_rows_df["T_pre_matches_left"].tolist() == [101.0, 103.0, 105.0, 107.0]
@@ -121,10 +124,8 @@ def test_per_game_is_empty_before_the_first_match() -> None:
     assert rates.iloc[1] == 2.0
 
 
-def test_summary_counts_the_rows_and_fields(
-    built: tuple[pd.DataFrame, list[str], pd.DataFrame],
-) -> None:
-    side_rows_df, fields, _ = built
+def test_summary_counts_the_rows_and_fields(built: _Built) -> None:
+    side_rows_df, fields = built.side_rows_df, built.fields
 
     summary = rows.summary(side_rows_df, fields)
 

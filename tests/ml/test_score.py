@@ -1,5 +1,7 @@
 """`ml/score.py`: the top N, the resampled sums, the log loss and the calibration."""
 
+from dataclasses import dataclass
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -26,8 +28,17 @@ def test_resampled_sums_resample_whole_clusters() -> None:
     assert set(two[:, 0].tolist()) == {6.0}
 
 
+@dataclass(frozen=True)
+class _Ranked:
+    """The outcomes of the toy rows, each ranking's scores, and the cluster of each row."""
+
+    outcomes: np.ndarray
+    scores: dict[str, np.ndarray]
+    clusters: "pd.Series[str]"
+
+
 @pytest.fixture
-def ranked() -> tuple[np.ndarray, dict[str, np.ndarray], "pd.Series[str]"]:
+def ranked() -> _Ranked:
     """Ten rows in five clusters, three events. "perfect" ranks the events first, "flat"
     ranks by row order."""
 
@@ -35,13 +46,11 @@ def ranked() -> tuple[np.ndarray, dict[str, np.ndarray], "pd.Series[str]"]:
     scores = {"flat": -np.arange(10, dtype=float), "perfect": outcomes + np.linspace(0, 0.1, 10)}
     clusters = pd.Series(np.repeat(["a", "b", "c", "d", "e"], 2))
 
-    return outcomes, scores, clusters
+    return _Ranked(outcomes=outcomes, scores=scores, clusters=clusters)
 
 
-def test_top_n_table_counts_the_hits_and_the_difference(
-    ranked: tuple[np.ndarray, dict[str, np.ndarray], "pd.Series[str]"],
-) -> None:
-    outcomes, scores, clusters = ranked
+def test_top_n_table_counts_the_hits_and_the_difference(ranked: _Ranked) -> None:
+    outcomes, scores, clusters = ranked.outcomes, ranked.scores, ranked.clusters
     top_n_df = score.top_n_table(outcomes, scores, clusters, (3,), "flat", draws=200).set_index(
         "ranking"
     )
@@ -58,10 +67,8 @@ def test_top_n_table_counts_the_hits_and_the_difference(
     )
 
 
-def test_log_loss_rows_and_the_loss_table(
-    ranked: tuple[np.ndarray, dict[str, np.ndarray], "pd.Series[str]"],
-) -> None:
-    outcomes, _, clusters = ranked
+def test_log_loss_rows_and_the_loss_table(ranked: _Ranked) -> None:
+    outcomes, clusters = ranked.outcomes, ranked.clusters
     assert score.log_loss_rows(np.array([1.0, 0.0]), np.array([0.5, 0.5])) == pytest.approx(
         [np.log(2), np.log(2)]
     )
