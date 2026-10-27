@@ -31,20 +31,21 @@ class ShinResult:
     p_home: float
     p_draw: float
     p_away: float
-    z: float
+    insider_share: float
 
 
 def shin_row(home: float, draw: float, away: float) -> ShinResult:
-    """Shin's three probabilities and z for one match; all NaN when a price is missing."""
+    """Shin's three probabilities and the insider share z for one match; all NaN when a price
+    is missing."""
 
     odds = [home, draw, away]
     if any(math.isnan(price) for price in odds):
-        return ShinResult(p_home=math.nan, p_draw=math.nan, p_away=math.nan, z=math.nan)
+        return ShinResult(p_home=math.nan, p_draw=math.nan, p_away=math.nan, insider_share=math.nan)
 
     result = calculate_implied_probabilities(odds, full_output=True)
     p_home, p_draw, p_away = result.implied_probabilities
 
-    return ShinResult(p_home=p_home, p_draw=p_draw, p_away=p_away, z=result.z)
+    return ShinResult(p_home=p_home, p_draw=p_draw, p_away=p_away, insider_share=result.z)
 
 
 def shin_frame(matches_df: pd.DataFrame) -> pd.DataFrame:

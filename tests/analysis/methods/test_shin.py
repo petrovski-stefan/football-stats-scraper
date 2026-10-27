@@ -10,10 +10,10 @@ import pytest
 from analysis.methods import shin
 
 
-def test_probabilities_sum_to_one_and_z_is_not_negative() -> None:
+def test_probabilities_sum_to_one_and_the_insider_share_is_not_negative() -> None:
     result = shin.shin_row(1.5, 4.0, 6.0)
     assert result.p_home + result.p_draw + result.p_away == pytest.approx(1.0)
-    assert result.z >= 0
+    assert result.insider_share >= 0
 
 
 def test_equal_prices_give_equal_probabilities() -> None:

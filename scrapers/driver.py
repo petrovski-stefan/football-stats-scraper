@@ -395,7 +395,9 @@ def _first_row_odds(driver: webdriver.Chrome) -> list[str]:
     if not rows:
         return []
 
-    return [c.text.strip() for c in rows[0].find_elements(By.CSS_SELECTOR, ROW_ODDS_CELLS)]
+    cells = rows[0].find_elements(By.CSS_SELECTOR, ROW_ODDS_CELLS)
+
+    return [cell.text.strip() for cell in cells]
 
 
 def _first_row_match_id(driver: webdriver.Chrome) -> str | None:

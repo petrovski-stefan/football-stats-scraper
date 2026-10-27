@@ -126,7 +126,10 @@ def test_any_run_of_results_keeps_the_tables_consistent(
         assert min(ranks.values()) == 1
 
         # Ahead exactly when better on the keys; level on every key, level in rank.
-        assert all((ranks[a] < ranks[b]) == (keys[a] > keys[b]) for a, b in permutations(_TEAMS, 2))
+        for team, other in permutations(_TEAMS, 2):
+            is_ahead = ranks[team] < ranks[other]
+            is_better = keys[team] > keys[other]
+            assert is_ahead == is_better, (team, other)
 
 
 # --- The half-time / full-time record (team view) --------------------------------------

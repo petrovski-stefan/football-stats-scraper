@@ -548,7 +548,10 @@ def scrape_all(
         return 0
 
     pool = ThreadPoolExecutor(max_workers=WORKERS)
-    futures = [pool.submit(_start, n, len(to_scrape), job) for n, job in enumerate(to_scrape, 1)]
+    futures = []
+    for number, job in enumerate(to_scrape, 1):
+        futures.append(pool.submit(_start, number, len(to_scrape), job))
+
     try:
         pending = set(futures)
         while pending:  # waiting with a timeout keeps Ctrl+C working on Windows

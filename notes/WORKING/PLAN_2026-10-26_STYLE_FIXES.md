@@ -6,7 +6,7 @@
 
 **Status: IN PROGRESS.** The user asked for this plan on 2026-10-26, and gives the groups to fix one by one.
 
-**Why:** a strict, read-only check of all `.py` files against `CODING_STYLE.md` found 9 groups of breaches. A second strict check found groups 10–14. A third strict check, on 2026-10-27, found groups 15–21 and one more item of group 3. A fourth strict check, on 2026-10-27, found groups 22 and 23. Groups 2, 3, 10, 15, 16, 17 and 22 break a Must rule (`CODING_STYLE.md` §1). Groups 7, 8, 11, 13, 14, 18–21 and 23 break a Default rule. Groups 1, 4, 5, 6, 7, 8, 9, 11, 12, 13 and 14, the §5 item, and parts of groups 2 and 3 are done (`notes/LOG/MIGRATIONS.md`, 2026-10-26). Groups 17–21 and 23, and one item of group 2, are done (`notes/LOG/MIGRATIONS.md`, 2026-10-27).
+**Why:** a strict, read-only check of all `.py` files against `CODING_STYLE.md` found 9 groups of breaches. A second strict check found groups 10–14. A third strict check, on 2026-10-27, found groups 15–21 and one more item of group 3. A fourth strict check, on 2026-10-27, found groups 22 and 23. Groups 2, 3, 10, 15, 16, 17 and 22 break a Must rule (`CODING_STYLE.md` §1). Groups 7, 8, 11, 13, 14, 18–21 and 23 break a Default rule. Groups 1, 4, 5, 6, 7, 8, 9, 11, 12, 13 and 14, the §5 item, and parts of groups 2 and 3 are done (`notes/LOG/MIGRATIONS.md`, 2026-10-26). Groups 17–21 and 23, the new-pipeline items of group 22, and one item of group 2 are done (`notes/LOG/MIGRATIONS.md`, 2026-10-27).
 
 **Scope:** about 80 % of the breaches are in the old pipeline. The old pipeline is `features/{engine,enrich,events,goals,history,chain}.py`, `scrapers/{detail,detail_parsers,goals,goal_parsers,event_parsers,live_rows,browser_pool}.py`, `domain/{match_detail,goal,event}.py` and `qa/{league,detail,goals,events}.py`. Root `CLAUDE.md` keeps it until the steps P4–P5 of `PLAN_2026-10-05_STAGED_PIPELINE.md`. `CODING_STYLE.md` §1 says: code that nobody changes stays as it is. Thus, fix an old-pipeline item when P4–P5 change its function, or in a clean-up pass of its own.
 
@@ -65,12 +65,10 @@ The strict check of 2026-10-25 found the `_resolve_stages`, `parse_final_table` 
 - Do a check: `scrapers/parsers.py:232` and `:238` give the tag name `"span"` to `find_all` as a literal. §9 puts the DOM selectors in `scrapers/constants.py`. Is a bare tag name a selector?
 - Group 16 touches `analysis/`, so `/stats-review` is due after the fix.
 
-### 22. §3.2: one-letter names
+### 22. §3.2: one-letter names (old pipeline)
 
-- `analysis/methods/shin.py:34`: the dataclass field `ShinResult.z`. §3.2 lets only `i`, `_` and the variable of a one-line comprehension have one letter. §3.1 says: name a statistical quantity after what it is, not after its symbol. Fix: `insider_share`. The writes are at `:42` and `:47`. The read is at `tests/analysis/methods/test_shin.py:16`. The column `shin_z` and `result.z` of the `shin` package keep their names.
-- Do a check (§3.2: the comprehension exception "is never a reason to write a dense line"): `scrapers/detail_parsers.py:76` (a conditional expression, 84 characters, old pipeline), `scrapers/schedule.py:551`, `scrapers/driver.py:398` and `tests/domain/test_standings.py:129`. Is each one a dense line?
-- Do a check: `scrapers/detail.py:138` and `scrapers/goals.py:320` use `i` as a progress count from 1 (old pipeline). Is a count a plain numeric loop index?
-- Group 22 touches `analysis/`, so `/stats-review` is due after the fix.
+- Do a check (§3.2: the comprehension exception "is never a reason to write a dense line"): `scrapers/detail_parsers.py:76` has a conditional expression in 84 characters. Is it a dense line?
+- Do a check: `scrapers/detail.py:138` and `scrapers/goals.py:320` use `i` as a progress count from 1. Is a count a plain numeric loop index?
 
 ---
 
@@ -78,5 +76,5 @@ The strict check of 2026-10-25 found the `_resolve_stages`, `parse_final_table` 
 
 1. Group 10, after the user's decision.
 2. Group 15. Its first three items do not wait for the decision on `split_league_season`.
-3. Groups 16 and 22, then one `/stats-review`.
-4. The other open items are in the old pipeline: groups 2 and 3, and the old-pipeline items of group 22. Fix them with P4–P5, or in a clean-up pass of their own.
+3. Group 16, then `/stats-review`.
+4. The other open items are in the old pipeline: groups 2, 3 and 22. Fix them with P4–P5, or in a clean-up pass of their own.

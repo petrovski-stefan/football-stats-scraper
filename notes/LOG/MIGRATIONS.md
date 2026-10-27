@@ -420,3 +420,8 @@ If code or a note cites a module, path or column that doesn't exist, it predates
   - **A filter first:** `qa/universal.py:check_no_dead_columns` keeps the columns that are too empty (`too_empty`), then removes the optional ones.
   - **A loop:** `qa/schedule.py:_check_rounds_have_odds` collects the blank rounds in a loop.
   - **Two asserts:** `tests/qa/test_schedule.py:test_a_team_twice_in_one_round_fails_even_when_round_sizes_hold` checks each message in its own assert.
+- **Group 22 of the same plan is done in the new pipeline: no one-letter field, and no dense one-line comprehension** (`CODING_STYLE.md` §3.2, §6; the user). No change alters what the code does. Proof: the two Shin runners (`analysis.schedule.whole_corpus.all.shin` and `per_league.shin`) give the same output hash before and after the change. The old-pipeline items stay open in the plan.
+  - **`analysis/methods/shin.py:ShinResult.z` is `insider_share` now** (§3.1: a statistical quantity is named after what it is). The column `shin_z` and `result.z` of the `shin` package keep their names. The test `test_probabilities_sum_to_one_and_z_is_not_negative` is `test_probabilities_sum_to_one_and_the_insider_share_is_not_negative`.
+  - **`scrapers/schedule.py:scrape_all`** starts its jobs in a loop. The comprehension called `pool.submit`, a side effect (§6).
+  - **`scrapers/driver.py:_first_row_odds`** names the odds cells (`cells`) before it reads their text.
+  - **`tests/domain/test_standings.py:test_any_run_of_results_keeps_the_tables_consistent`** checks each pair of teams in a loop, and each assert names its pair (§12).
