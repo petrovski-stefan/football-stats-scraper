@@ -10,7 +10,7 @@ import pytest
 from domain import paths
 from scrapers import schedule
 from scrapers.links import LeagueSeason
-from scrapers.schedule import Outcome, plan_jobs, scraped_league_seasons, summarise
+from scrapers.schedule import Outcome, plan_jobs, scraped_league_seasons, summarize
 
 
 def _job(league_id: int, season: str, code: str = "TST") -> LeagueSeason:
@@ -52,7 +52,7 @@ def test_the_summary_counts_failures(capsys: pytest.CaptureFixture[str]) -> None
         Outcome(_JOBS[2], error="TimeoutException: Message:"),
     ]
 
-    assert summarise(outcomes, on_disk=[_JOBS[1]]) == 1
+    assert summarize(outcomes, on_disk=[_JOBS[1]]) == 1
 
     printed = capsys.readouterr().out
     assert "1 scraped, 1 already on disk, 1 failed, 1 rows dropped" in printed
@@ -60,7 +60,7 @@ def test_the_summary_counts_failures(capsys: pytest.CaptureFixture[str]) -> None
 
 
 def test_a_clean_run_reports_no_failures() -> None:
-    assert summarise([Outcome(_JOBS[0], matches=10)], on_disk=[]) == 0
+    assert summarize([Outcome(_JOBS[0], matches=10)], on_disk=[]) == 0
 
 
 def _fake_run(

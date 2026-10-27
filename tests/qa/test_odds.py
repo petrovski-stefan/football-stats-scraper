@@ -12,8 +12,8 @@ from qa.report import Report
 _COLUMNS = OddsColumns("h", "d", "a", "ou", "over", "under", "ah", "ah_h", "ah_a")
 # Two bands of our own, so the line-size tests do not depend on the project's limits.
 _BANDS = (
-    LineBand(favourite_from=1.00, largest_ah=6.0, largest_ou=7.0),
-    LineBand(favourite_from=1.20, largest_ah=3.0, largest_ou=5.0),
+    LineBand(favorite_from=1.00, largest_ah=6.0, largest_ou=7.0),
+    LineBand(favorite_from=1.20, largest_ah=3.0, largest_ou=5.0),
 )
 
 
@@ -69,10 +69,10 @@ def test_a_three_way_book_that_is_not_1x2_fails() -> None:
 
 @pytest.fixture
 def bands(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Use the test's line bands, `_BANDS`, and their band for an unpriced favourite."""
+    """Use the test's line bands, `_BANDS`, and their band for an unpriced favorite."""
 
     monkeypatch.setattr(odds, "LINE_LIMITS", _BANDS)
-    monkeypatch.setattr(odds, "NO_PRICE_BAND", _BANDS[1].favourite_from)
+    monkeypatch.setattr(odds, "NO_PRICE_BAND", _BANDS[1].favorite_from)
 
 
 def test_a_goal_line_below_the_minimum_fails() -> None:
@@ -83,20 +83,20 @@ def test_a_goal_line_below_the_minimum_fails() -> None:
 @pytest.mark.parametrize(
     ("home_price", "away_price", "ah"), [(1.05, 26.0, 5.5), (26.0, 1.05, -5.5)]
 )
-def test_a_short_favourite_may_carry_big_lines(
+def test_a_short_favorite_may_carry_big_lines(
     home_price: float, away_price: float, ah: float
 ) -> None:
     assert _issues(_row(h=home_price, d=11.0, a=away_price, ah=ah, ou=6.5)) == []
 
 
 @pytest.mark.usefixtures("bands")
-def test_a_big_handicap_on_a_longer_favourite_fails() -> None:
+def test_a_big_handicap_on_a_longer_favorite_fails() -> None:
     issues = _issues(_row(ah=3.5, ou=4.5))
     assert any("AH rows with a line bigger" in issue for issue in issues)
 
 
 @pytest.mark.usefixtures("bands")
-def test_a_big_goal_line_on_a_longer_favourite_fails() -> None:
+def test_a_big_goal_line_on_a_longer_favorite_fails() -> None:
     issues = _issues(_row(ou=5.5))
     assert any("OU rows with a line below" in issue for issue in issues)
 
@@ -115,8 +115,8 @@ def test_a_table_without_the_1x2_columns_uses_the_no_price_band() -> None:
     assert any("AH rows with a line bigger" in issue for issue in _issues(row))
 
 
-def test_line_limits_cover_every_price_and_shrink_as_the_favourite_lengthens() -> None:
-    starts = [band.favourite_from for band in odds.LINE_LIMITS]
+def test_line_limits_cover_every_price_and_shrink_as_the_favorite_lengthens() -> None:
+    starts = [band.favorite_from for band in odds.LINE_LIMITS]
     ah_limits = [band.largest_ah for band in odds.LINE_LIMITS]
     ou_limits = [band.largest_ou for band in odds.LINE_LIMITS]
 
@@ -141,13 +141,13 @@ def test_a_goal_line_above_the_handicap_passes() -> None:
     assert not any("not above the AH line" in issue for issue in issues)
 
 
-def test_an_ah_sign_against_the_favourite_fails() -> None:
-    # Home is the 1X2 favourite (1.5 vs 6.0), so a negative AH line contradicts it.
+def test_an_ah_sign_against_the_favorite_fails() -> None:
+    # Home is the 1X2 favorite (1.5 vs 6.0), so a negative AH line contradicts it.
     assert any("AH sign" in issue for issue in _issues(_row(ah=-1.25)))
 
 
-def test_a_level_handicap_is_not_held_to_the_favourite() -> None:
-    # A 0 line names no favourite, so the 1X2 favourite cannot contradict it.
+def test_a_level_handicap_is_not_held_to_the_favorite() -> None:
+    # A 0 line names no favorite, so the 1X2 favorite cannot contradict it.
     assert _issues_of(odds.check_ah_sign, _row(ah=0.0)) == []
 
 

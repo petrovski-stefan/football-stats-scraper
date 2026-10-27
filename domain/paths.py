@@ -40,7 +40,7 @@ import glob
 import os
 import re
 
-# The league catalogue: `scrapers/links.py` reads the jobs from it, and `qa.validate` holds
+# The league catalog: `scrapers/links.py` reads the jobs from it, and `qa.validate` holds
 # the stored files against it. Written as it appears in messages.
 LEAGUES_FILE = "config/leagues.json"
 

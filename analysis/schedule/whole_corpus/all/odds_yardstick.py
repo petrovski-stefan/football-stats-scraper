@@ -2,7 +2,7 @@
 
 Doc: `notes/ANALYSIS/SCHEDULE/WHOLE_CORPUS/ALL/ODDS_YARDSTICK.md`. Prints the corpus line; the
 fit; observed against expected goals, comebacks, decisive half-times, completions, 7+ goals,
-0-0 and 1-1, for all matches and per season cohort; the same by the favourite's win chance
+0-0 and 1-1, for all matches and per season cohort; the same by the favorite's win chance
 and by expected goals; where the comeback excess sits; the comebacks by win chance and
 expected goals together; and checks of two assumptions of the yardstick: one first-half
 share for every match, and Shin's margin removal.
@@ -50,7 +50,7 @@ BANDED = (
 # The shift of the first-half share in the check of C9, chosen on 2026-10-18. The share changes
 # by about 0.01 between bands (`notes/ANALYSIS/SCHEDULE/WHOLE_CORPUS/ALL/ODDS_YARDSTICK.md`).
 SHARE_SHIFT = 0.02
-# The favourite's Shin win chance. The bands of expected goals are `yardstick.TOTAL_EDGES`.
+# The favorite's Shin win chance. The bands of expected goals are `yardstick.TOTAL_EDGES`.
 FAV_EDGES = (0.0, 0.40, 0.45, 0.50, 0.55, 0.60, 0.70, 1.0)
 
 
@@ -83,7 +83,7 @@ def trailer_splits(yardstick_df: pd.DataFrame) -> dict[str, "pd.Series[bool]"]:
     decisive = home_behind | away_behind
 
     return {
-        "favourite behind": decisive & fav_behind,
+        "favorite behind": decisive & fav_behind,
         "underdog behind": decisive & ~fav_behind,
         "behind by 1": margin.abs() == 1,
         "behind by 2 or more": margin.abs() >= 2,
@@ -107,7 +107,7 @@ def excess_table(yardstick_df: pd.DataFrame) -> pd.DataFrame:
 
 
 def side_goals(yardstick_df: pd.DataFrame) -> pd.DataFrame:
-    """The favourite's and the underdog's goals, in each half and in all."""
+    """The favorite's and the underdog's goals, in each half and in all."""
 
     home = yardstick_df["fav_is_home"]
 
@@ -124,7 +124,7 @@ def side_goals(yardstick_df: pd.DataFrame) -> pd.DataFrame:
 
 
 def pivot(yardstick_df: pd.DataFrame) -> pd.DataFrame:
-    """Comebacks by the favourite's win chance and the expected goals, both banded."""
+    """Comebacks by the favorite's win chance and the expected goals, both banded."""
 
     keys = [
         pd.cut(yardstick_df["fav_p"], FAV_EDGES),
@@ -217,7 +217,7 @@ def show_observed_expected(yardstick_df: pd.DataFrame) -> None:
         )
 
     report.show(
-        "By the favourite's win chance (Shin)", banded(yardstick_df, "fav_p", FAV_EDGES, BANDED)
+        "By the favorite's win chance (Shin)", banded(yardstick_df, "fav_p", FAV_EDGES, BANDED)
     )
     report.show(
         "By expected goals per match",
@@ -238,7 +238,7 @@ def show_share_checks(yardstick_df: pd.DataFrame, share: float) -> None:
         "First-half share of each side's goals",
         pd.DataFrame(
             [
-                {"side": "favourite", **stats.observed_expected(side_goals_df, "fav_1h", "fav")},
+                {"side": "favorite", **stats.observed_expected(side_goals_df, "fav_1h", "fav")},
                 {"side": "underdog", **stats.observed_expected(side_goals_df, "dog_1h", "dog")},
             ]
         ),

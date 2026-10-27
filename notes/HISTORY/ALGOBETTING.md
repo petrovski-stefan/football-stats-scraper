@@ -27,7 +27,7 @@ Notes from a long, detailed conversation about quantitative football betting: ma
 
 ## 3. The modeling lineage
 
-1. **Poisson model** (Maher 1982): goals as independent Poisson processes, from attack and defence strengths.
+1. **Poisson model** (Maher 1982): goals as independent Poisson processes, from attack and defense strengths.
 2. **Dixon & Coles (1997)**, the founding paper: a correlation correction for low-scoring draws (0-0, 1-1), and an exponential time decay on past matches. Almost every serious model comes from it.
 3. Improvements: bivariate Poisson (Karlis & Ntzoufras), dynamic/state-space strengths (Rue & Salvesen), Bayesian hierarchical models.
 4. **Modern layer**: xG and shot-based data (a denser signal than goals, ~2.7 per match), possession-value models (VAEP, xT), and player-level ratings rebuilt from the probable starting XIs. These ratings let a model react at once to lineup news.
@@ -35,7 +35,7 @@ Notes from a long, detailed conversation about quantitative football betting: ma
 ### Unglamorous truths
 - Data quality and feature engineering are more important than the choice of algorithm.
 - Overfitting is the largest cause of failure (~380 matches per league per season).
-- The model does not have to be right. It must be *less wrong than the margin*. Look for systematic biases: the favourite–longshot bias, slow price changes after lineup news, small leagues, and derivative markets that a formula prices.
+- The model does not have to be right. It must be *less wrong than the margin*. Look for systematic biases: the favorite–longshot bias, slow price changes after lineup news, small leagues, and derivative markets that a formula prices.
 - **Staking**: fractional Kelly (for example quarter-Kelly), because the estimate of your edge is also uncertain.
 - **Execution** ("getting money down") is the really hidden skill: account networks, Asian brokers, bots. Starlizard has more traders than statisticians.
 
@@ -104,20 +104,20 @@ When they agree within a fraction of a percent, you have rebuilt the machine of 
 
 ### The market
 - Two cells of the 3×3 **HT/FT** grid: 2/1 and 1/2 (`notes/MARKET_COMEBACKS.md` §1). Base rate ~7–8% in the conversation. The 36,238 matches of this project give 5.09–5.59% for each weekday (`notes/MIGRATIONS.md`, 2026-10-11). The usual price is 8.0–30.0 or more.
-- At soft books, HT/FT is where they put large margins. The public pays too much for outcomes that make a good story (favourite–longshot bias). So the first job of the algorithm is usually to **fade** the comeback story, that is, to bet against it.
+- At soft books, HT/FT is where they put large margins. The public pays too much for outcomes that make a good story (favorite–longshot bias). So the first job of the algorithm is usually to **fade** the comeback story, that is, to bet against it.
 - HT/FT is **path-dependent**. It asks about the route, not only the final score. That breaks the pre-match machinery.
 
 ### Why constant-rate Poisson fails — Dixon & Robinson (1998)
 Goals as a birth process, with intensities that depend on the time and the score:
 - **Score effects**: the intensity of trailing teams increases, and leaders defend deeper. "Momentum" is mostly noise. But intensity that depends on the score is real and large.
 - **Time effects**: goal rates increase during the match. The last 15 minutes have the most goals. A team behind at HT still has the 45 minutes with the highest intensity.
-- **Team-specific asymmetry**: a strong favourite that is behind 0–1 at HT is still the better team for the remaining 45 minutes. Comebacks by big clubs really are more frequent. The market's error is the *size* of the premium, not its direction.
+- **Team-specific asymmetry**: a strong favorite that is behind 0–1 at HT is still the better team for the remaining 45 minutes. Comebacks by big clubs really are more frequent. The market's error is the *size* of the premium, not its direction.
 
 The modern in-play core: a time-inhomogeneous, score-dependent bivariate counting process, plus jump events (a red card ≈ a full handicap line; penalties; weather). Comeback probability = the integral over paths that are simulated forward.
 
 ### Where the edges live
-1. **Pre-match derivative scanning**: careless compilers use constant-rate models. So they consistently give too low a probability to comebacks by the favourite. The public gives too high a probability to comebacks by famous clubs. The gap: strong favourites that are not famous, high-total matches, leagues where compilers make little effort. Cautions: very high variance, very small Kelly stakes, low limits, and the fastest bans (value on long odds is the classic sign of a sharp bettor).
-2. **In-play trading**, which is how professionals really make money from comebacks. The live market reacts too much to goals and to visible "pressure". Sharp models back the trailing favourite just after it concedes, at odds that panic makes too long. The exchange version: back the trailing favourite live, and close the position at the *equaliser*. The instrument is then "will comeback probability rise," a strictly easier event. The protection against competitors is latency: data from the stadium arrives seconds before the TV picture.
+1. **Pre-match derivative scanning**: careless compilers use constant-rate models. So they consistently give too low a probability to comebacks by the favorite. The public gives too high a probability to comebacks by famous clubs. The gap: strong favorites that are not famous, high-total matches, leagues where compilers make little effort. Cautions: very high variance, very small Kelly stakes, low limits, and the fastest bans (value on long odds is the classic sign of a sharp bettor).
+2. **In-play trading**, which is how professionals really make money from comebacks. The live market reacts too much to goals and to visible "pressure". Sharp models back the trailing favorite just after it concedes, at odds that panic makes too long. The exchange version: back the trailing favorite live, and close the position at the *equalizer*. The instrument is then "will comeback probability rise," a strictly easier event. The protection against competitors is latency: data from the stadium arrives seconds before the TV picture.
 3. **Feature-level "comeback-ness"**: real mechanisms that you can measure: bench quality (comebacks are substitute-driven), how managers chase a game, fitness and late-goal profiles, and motivation from the fixture list. "Mentality" as a separate trait ≈ zero after you account for these. Keep the mechanisms, and discard the story.
 
 ## 7. Feature engineering for pre-match HT/FT

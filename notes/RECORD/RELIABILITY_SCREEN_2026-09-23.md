@@ -55,7 +55,7 @@ Run it first; it is the cheapest way to not build something.
 Read the last column as an upper bound on usefulness: a feature with reliability *r* attenuates
 its true correlation with anything by `sqrt(r)`. At 0.29 the best candidate here loses ~46% of
 whatever signal exists, and the true correlations in this domain are already tiny
-(`BEHAVIOURAL_RESULTS.md` measured +0.004 against HT-decisive).
+(`BEHAVIORAL_RESULTS.md` measured +0.004 against HT-decisive).
 
 ## 3. Decisions taken
 
@@ -76,7 +76,7 @@ of that quantity — it is largely a different one. But the honest version is no
 no version of this feature worth having. Do not "fix" it by conditioning it.
 
 **Rejected: per-minute exposure denominators.** Dividing yellows-while-leading by minutes spent
-leading drops reliability 0.564 → 0.345. Normalising by exposure adds noise faster than meaning
+leading drops reliability 0.564 → 0.345. Normalizing by exposure adds noise faster than meaning
 at this sample size.
 
 **Rejected: `minutes spent trailing` as a feature.** r = **-0.925** with points per game
@@ -113,7 +113,7 @@ completion | HT-leader sent off in 2H    39.13%  (9/23)   vs  9.24%   -> 4.2x
 ```
 
 Joining it to the goal timeline dissolves most of it. Of the 8 completions, **5 had the red
-card arrive *after* the equaliser** — the comeback caused the red, not the reverse. Restricted
+card arrive *after* the equalizer** — the comeback caused the red, not the reverse. Restricted
 to properly ordered cases: **17.65%, CI [6.19, 41.03], n = 17**, overlapping the baseline.
 
 **Any event-based claim in this project needs an ordering check against the goal timeline.**

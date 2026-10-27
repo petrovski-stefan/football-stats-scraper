@@ -88,7 +88,7 @@ Modules and directories have been renamed several times. If code or a note cites
 
 ## Conventions
 
-- Work directly on `main`; there is no `dev` or feature-branch flow. Since nothing isolates a bad commit from the default branch, run `uv run ruff check && uv run ruff format --check && uv run mypy . && uv run bandit -q -r domain scrapers features analysis ml qa && uv run pytest` before committing. When the change touches `features/`, `analysis/`, `ml/`, `notes/` (not `notes/LOG/`, a change record only) or the leak tests (`tests/features`, `tests/analysis`, `tests/ml`), also run `/stats-review` once it is finished (`/mechanical-check` says `stats review DUE`), and do not commit while the review is due or says BLOCK.
+- Work directly on `main`; there is no `dev` or feature-branch flow. Since nothing isolates a bad commit from the default branch, run `uv run ruff check && uv run ruff format --check && uv run mypy . && uv run bandit -q -r domain scrapers features analysis ml qa && uv run pytest` before committing. When the change touches `features/`, `analysis/`, `ml/`, `notes/` (not `notes/LOG/`, a change record only) or the leak tests (`tests/features`, `tests/analysis`, `tests/ml`), also run `/stats-review` once it is finished (`/mechanical-check` says `stats review DUE`), and do not commit while the review is due or says BLOCK. Also run `/style-check diff` before each commit (the user, 2026-10-27): every function the diff changes must pass it.
 - Change dependencies only with uv commands, never by editing `pyproject.toml` by hand, and pin exactly: `uv add "pkg==1.2.3"` (runtime), `uv add --dev "pkg==1.2.3"` (tools), `uv remove pkg`. A bare `uv add pkg` writes a `>=` bound, so always give the `==` version. uv updates `uv.lock` and the venv in the same step.
 - Absolute package imports only (`from domain import stats`), never relative — enforced by Ruff `TID`. Respect the layer direction in the layer table above.
 - Never hardcode a data directory or build a CSV's sibling by string surgery (`base_path.replace(".csv", "_enriched.csv")` was the old idiom and silently resolves to the wrong directory now). Go through `domain/paths.py`.
@@ -108,13 +108,13 @@ Start with **`notes/WORKING/STATE.md`**, the current state of the research. Befo
 - `notes/LOG/MIGRATIONS.md` — when code or a note cites a module, path or column that doesn't exist, and to see what has been implemented from the IDEAS and PLAN notes.
 - `notes/HISTORY/HANDOFF.md` — before any prediction, feature or analysis work: strategy guide, base rates, pipeline-specific leakage traps.
 - `notes/REFERENCE/STATS_PRIMER.md` — when a step uses Empirical Bayes shrinkage, Brier scores, calibration curves or Dixon–Coles and you need the formulas.
-- `notes/REFERENCE/ESOTERIC_MODELS.md` — when a modelling step matches one of its "reach for it when" lines.
+- `notes/REFERENCE/ESOTERIC_MODELS.md` — when a modeling step matches one of its "reach for it when" lines.
 - `notes/REFERENCE/POINTS_DEDUCTIONS.md` — before touching standings points or rank, or when the final-table check fails on points.
-- `notes/RECORD/LEAGUES_INCIDENTS.md` — before analysing, keeping or dropping any scraped league; such decisions use outcome-blind data-quality checks only.
+- `notes/RECORD/LEAGUES_INCIDENTS.md` — before analyzing, keeping or dropping any scraped league; such decisions use outcome-blind data-quality checks only.
 - `notes/RECORD/PREREGISTRATION.md` — before testing any claim.
 - `notes/RECORD/RESULTS.md` — before proposing any new pre-match comeback feature (six nowgoal-exclusive feature families, all dead).
 - `notes/RECORD/FILTER_RESULTS.md` — before proposing any filter that excludes "comeback-impossible" matches.
-- `notes/RECORD/BEHAVIOURAL_RESULTS.md` — before proposing any hand-weighted candidate rule.
+- `notes/RECORD/BEHAVIORAL_RESULTS.md` — before proposing any hand-weighted candidate rule.
 - `notes/RECORD/RETRY_CANDIDATES_2026-09-23.md` — before retrying anything that already failed, and before the multi-country scrape's analysis.
 - `notes/RECORD/RELIABILITY_SCREEN_2026-09-23.md` — before building any history-block feature, especially one on cards or substitutions.
 - `notes/HISTORY/PLAN_2026-09-20_NEXT_DIRECTION.md` — when deciding what to do next; read its errata first.

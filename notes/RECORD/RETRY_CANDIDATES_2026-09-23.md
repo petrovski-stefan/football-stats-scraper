@@ -72,7 +72,7 @@ These failed with adequate power. Retrying them spends multiplicity budget on kn
 | claim | source | measurement |
 |---|---|---|
 | six nowgoal feature families | RESULTS | all six died on a preregistered slate |
-| behavioural hand-weighted rule | BEHAVIOURAL_RESULTS | 0.88x lift, corr +0.004 with HT-decisive |
+| behavioral hand-weighted rule | BEHAVIORAL_RESULTS | 0.88x lift, corr +0.004 with HT-decisive |
 
 ## 4. Tier 2 — more data would help (the closed retry list)
 
@@ -115,12 +115,12 @@ a trailing-conditioned first-substitution minute (-0.004) and `P(FT win | HT los
    same. Claim 15 additionally drops the `english_premier_league 2025-2026` stratum, per
    A8 §4.
 2. **Mantel-Haenszel over league-season strata** is the default estimator (section 1b).
-3. **Leave-one-league-out** for generalisation, per `PLAN_2026-07-25` Phase 2. A claim
+3. **Leave-one-league-out** for generalization, per `PLAN_2026-07-25` Phase 2. A claim
    that survives Holm but fails LOLO is a corpus artifact.
 4. **Judge by precision@top-N with a Wilson CI and lift**, never AUC or Brier — a 3.6x
-   rule scores AUC 0.527 (`BEHAVIOURAL_RESULTS`).
+   rule scores AUC 0.527 (`BEHAVIORAL_RESULTS`).
 5. **Screen every candidate outcome-free against the market price first**
-   (`BEHAVIOURAL_RESULTS` section 7). A rule orthogonal to the market is orthogonal to the
+   (`BEHAVIORAL_RESULTS` section 7). A rule orthogonal to the market is orthogonal to the
    best known signal, and costs nothing to reject.
 6. **The holdout season stays shut** until the list above is fully resolved on dev. One
    opening, `--holdout`, one shot. Still unspent — but see `PREREGISTRATION.md` A8 §4 for

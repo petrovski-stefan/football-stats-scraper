@@ -38,7 +38,7 @@ only parsed. The user checks each row on the page (✓).
 | S1.19 | `s1_odds_ou_open_line` | opening goal line, Asian. A quarter line "3/3.5" is a split bet, half the stake on 3 and half on 3.5, stored as their average 3.25 (`scrapers/parsers.py:parse_line`). Lossless: a .25 or .75 line always splits into the two nearest lines | float | row `span.odds > span` [2nd], header OU | 3.25 | before | input | ✓ | renamed 2026-10-06 (was `ou_line`) |
 | S1.20 | `s1_odds_ou_open_over` | opening over price, decimal, as the row shows it (the code converts nothing) | float | row `span.odds > span` [1st], header OU | 1.98 | before | input | ✓ | renamed 2026-10-06 (was `over_odds`) |
 | S1.21 | `s1_odds_ou_open_under` | opening under price, decimal | float | row `span.odds > span` [3rd], header OU | 1.88 | before | input | ✓ | renamed 2026-10-06 (was `under_odds`) |
-| S1.22 | `s1_odds_ah_open_line` | opening Asian handicap line. A quarter line "1/1.5" is stored as 1.25, the same way as S1.19. nowgoal's sign: positive = the home team gives the handicap (verified 10/10 against the 1X2 favourite); a bookmaker writes the same bet as Chelsea −1.25 | float | row `span.odds > span` [2nd], header AH | 1.25 | before | input | ✓ | renamed 2026-10-06 (was `ah_line`) |
+| S1.22 | `s1_odds_ah_open_line` | opening Asian handicap line. A quarter line "1/1.5" is stored as 1.25, the same way as S1.19. nowgoal's sign: positive = the home team gives the handicap (verified 10/10 against the 1X2 favorite); a bookmaker writes the same bet as Chelsea −1.25 | float | row `span.odds > span` [2nd], header AH | 1.25 | before | input | ✓ | renamed 2026-10-06 (was `ah_line`) |
 | S1.23 | `s1_odds_ah_open_home` | opening AH price, home, decimal | float | row `span.odds > span` [1st], header AH | 1.83 | before | input | ✓ | renamed 2026-10-06 (was `ah_home_odds`) |
 | S1.24 | `s1_odds_ah_open_away` | opening AH price, away, decimal | float | row `span.odds > span` [3rd], header AH | 2.03 | before | input | ✓ | renamed 2026-10-06 (was `ah_away_odds`) |
 
@@ -59,7 +59,7 @@ Total, as the page shows it at scrape time (for a finished season, the final tab
 
 The user checked these columns on 2026-10-06 in the `Round 24` view, which has the same columns:
 Chelsea (rank 5, P 24, W 11, D 7, L 6, GD 15, PTS 40), Arsenal (P 24, W 16, D 5, L 3, GD 29, PTS
-53) and Man City (2nd, P 24, W 14, D 5, L 5, GD 26, PTS 47) all equalled the table rebuilt from our
+53) and Man City (2nd, P 24, W 14, D 5, L 5, GD 26, PTS 47) all equaled the table rebuilt from our
 own results. The examples below are our rebuilt final table for Chelsea; the page's value is
 compared by the code.
 

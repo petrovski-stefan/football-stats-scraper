@@ -39,7 +39,7 @@ Nothing new goes into `HISTORY/`. A note moves there only with the user's go.
 
 ## 3. Before and after an edit
 
-1. **Show the change first.** Give the file, the exact text before and after, and the reason. Then wait for the user's go. "Focus on", "analyse" or "look at" is not a go (the user, 2026-10-11).
+1. **Show the change first.** Give the file, the exact text before and after, and the reason. Then wait for the user's go. "Focus on", "analyze" or "look at" is not a go (the user, 2026-10-11).
 2. **Out-of-date facts are the exception** (the user, 2026-10-14). A drop, a rename or a deletion can leave old facts in a note.
    - Check each one against the repo first, because some can still be true.
    - Then fix all of them in one session, with no proposal.

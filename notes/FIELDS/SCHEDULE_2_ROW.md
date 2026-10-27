@@ -28,7 +28,7 @@ same row, and nothing else. Claude writes the formulas; the user skims.
 | S2.17 | `s2_mkt_p_home` | (1 / S1.16) ÷ (1 / S1.16 + 1 / S1.17 + 1 / S1.18): margin removed, proportionally | float | 0.669 | before | input | built here since P3 (was `features/engine.py:_vig_free`) |
 | S2.18 | `s2_mkt_p_draw` | the same for the draw | float | 0.197 | before | input | built here since P3 |
 | S2.19 | `s2_mkt_p_away` | the same for the away win | float | 0.134 | before | input | built here since P3 |
-| S2.20 | `s2_mkt_sup` | ln(S2.17 ÷ S2.19): the market's supremacy, positive = home favoured | float | 1.609 | before | input | built here since P3 |
+| S2.20 | `s2_mkt_sup` | ln(S2.17 ÷ S2.19): the market's supremacy, positive = home favored | float | 1.609 | before | input | built here since P3 |
 | S2.21 | `s2_mkt_tot` | −ln(S2.18): a goal-total proxy from the draw price | float | 1.624 | before | input | built here since P3 |
 | S2.24 | `s2_implied_over` | (1 / S1.20) ÷ (1 / S1.20 + 1 / S1.21): two-way, margin removed. Near 0.5 by design; the line S1.19 carries the forecast | float | 0.487 | before | input | keep |
 | S2.25 | `s2_implied_ah_home` | (1 / S1.23) ÷ (1 / S1.23 + 1 / S1.24) | float | 0.526 | before | input | keep |

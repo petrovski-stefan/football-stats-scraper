@@ -2,7 +2,7 @@
 
 Doc: `notes/ANALYSIS/SCHEDULE/WHOLE_CORPUS/ALL/SCORE_EFFECTS.md`. Against the odds yardstick
 (`ALL/ODDS_YARDSTICK.md`), prints each team's second-half goals by its half-time state: for
-all matches, per season cohort, and for the favourite and the underdog. Then both teams'
+all matches, per season cohort, and for the favorite and the underdog. Then both teams'
 second-half goals after each common half-time score, all second-half goals by first-half
 goals, and how much of the comeback excess the measured second-half rates explain.
 
@@ -41,7 +41,7 @@ def team_halves(yardstick_df: pd.DataFrame, share: float) -> pd.DataFrame:
     second-half goals. The two rows of a match share its league-season cluster."""
 
     sides = []
-    for side, sign, favourite in (
+    for side, sign, favorite in (
         ("home", 1, yardstick_df["fav_is_home"]),
         ("away", -1, ~yardstick_df["fav_is_home"]),
     ):
@@ -56,7 +56,7 @@ def team_halves(yardstick_df: pd.DataFrame, share: float) -> pd.DataFrame:
                         yardstick_df[f"goals_{side}"] - yardstick_df[f"goals_{side}_1h"]
                     ).to_numpy(),
                     "expected_2h": (1 - share) * yardstick_df[f"lam_{side}"].to_numpy(),
-                    "is_favourite": favourite.to_numpy(),
+                    "is_favorite": favorite.to_numpy(),
                     "season_cohort": yardstick_df["season_cohort"].to_numpy(),
                     "cluster": yardstick_df["cluster"].to_numpy(),
                 }
@@ -82,12 +82,12 @@ def by_state(team_halves_df: pd.DataFrame) -> pd.DataFrame:
 
 
 def by_state_and_side(team_halves_df: pd.DataFrame) -> pd.DataFrame:
-    """The same per state, for the favourite and for the underdog."""
+    """The same per state, for the favorite and for the underdog."""
 
     parts = []
     for name, mask in (
-        ("favourite", team_halves_df["is_favourite"]),
-        ("underdog", ~team_halves_df["is_favourite"]),
+        ("favorite", team_halves_df["is_favorite"]),
+        ("underdog", ~team_halves_df["is_favorite"]),
     ):
         side_states_df = by_state(team_halves_df[mask])
         side_states_df.insert(0, "side", name)
@@ -214,7 +214,7 @@ def main() -> None:
     report.show("Second-half goals by the team's half-time state", states_df)
     for cohort, cohort_df in team_halves_df.groupby("season_cohort"):
         report.show(f"Season cohort {cohort}", by_state(cohort_df))
-    report.show("By half-time state, favourite and underdog", by_state_and_side(team_halves_df))
+    report.show("By half-time state, favorite and underdog", by_state_and_side(team_halves_df))
     report.show("Each side after the common half-time scores", by_ht_score(yardstick_df, share))
     report.show("All second-half goals by first-half goals", by_first_half_goals(yardstick_df))
 

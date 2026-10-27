@@ -137,7 +137,10 @@ WORD = re.compile(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])")
 ARGS_ENTRY = re.compile(r"^(\*{0,2}\w+)(?: \(.+?\))?: \S")
 
 # A real past path keeps its spelling (`CODING_STYLE.md` §3.1): the deleted `modelling/`.
-PAST_NAMES = frozenset({"modelling/"})
+PAST_NAME_WORDS = frozenset({"modelling"})
+# A Log entry keeps the names of its date (`notes/LOG/CLAUDE.md`): its code spans stay as written.
+LOG_DIR = "notes/LOG/"
+CODE_SPAN = re.compile(r"`[^`\n]*`")
 # British spellings by family, each with its American form (`CODING_STYLE.md` §3.1).
 IZE_STEMS = (
     "normal",
@@ -1031,13 +1034,30 @@ def american_form(word: str) -> str | None:
     return None
 
 
+def keeps_spelling(path: str, text: str, word: re.Match[str], spans: list[tuple[int, int]]) -> bool:
+    """Whether a British word keeps its spelling: a real past name (`modelling/`, or `modelling`
+    in a code span), or any word in a code span of a Log note, which keeps the names of its date.
+
+    Args:
+        spans: where the code spans of `text` start and end.
+    """
+
+    is_in_code_span = any(start <= word.start() < end for start, end in spans)
+    follows = text[word.end() : word.end() + 1]
+    is_past_name = word.group().lower() in PAST_NAME_WORDS and (follows == "/" or is_in_code_span)
+    is_log_name = path.startswith(LOG_DIR) and is_in_code_span
+
+    return is_past_name or is_log_name
+
+
 def spelling_breaches(path: str, first_line: int, text: str) -> list[Breach]:
     """§3.1: each British word in a text that starts at `first_line` of a file."""
 
+    spans = [(span.start(), span.end()) for span in CODE_SPAN.finditer(text)]
+
     found: list[Breach] = []
     for word in WORD.finditer(text):
-        follows = text[word.end() : word.end() + 1]
-        if word.group().lower() + follows in PAST_NAMES:
+        if keeps_spelling(path, text, word, spans):
             continue
 
         american = american_form(word.group())

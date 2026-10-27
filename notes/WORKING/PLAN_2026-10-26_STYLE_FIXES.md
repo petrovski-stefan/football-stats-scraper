@@ -19,14 +19,13 @@
 - §10 and the "a failure raises" part of §9 are not counted. Groups 2, 10 and 15 of this plan are such items.
 - The clean-up is not new code: the style script, the fixes and the spelling migration.
 - The old pipeline counts too. Thus the gate applies to it before P4–P5.
-- `/style-check` measures the gate (`.claude/skills/style-check/`). Its scan, on 2026-10-27 at `a890ddf` with the changes of that day: 1,425 code items, and 84.1 % of them pass. The new pipeline has 78.8 %, the old pipeline 74.1 % and the tests 91.5 %. 39 of 79 Markdown files pass (49.4 %). These numbers are a ceiling: the rules that only a reader can decide are not in them.
-- The largest rules in that scan: British spelling (317 words), a chosen number without a source (about 75), `None` not explained (32), a generic name (26), an option that no caller uses (23) and a comprehension (20).
+- `/style-check` measures the gate (`.claude/skills/style-check/`). Its scan on 2026-10-27, after the spelling migration: 1,425 code items, and 87.4 % of them pass. The new pipeline has 83.3 %, the old pipeline 76.1 % and the tests 94.2 %. All 79 Markdown files pass. These numbers are a ceiling: the rules that only a reader can decide are not in them.
+- The largest rules in that scan: a chosen number without a source (74), `None` not explained (32), a generic name (26), an option that no caller uses (23) and a comprehension (20).
 
 ### Steps
 
-1. Do the spelling migration: the code, the docstrings, the comments, the printed text, every note and every `CLAUDE.md`. Rename `notes/RECORD/BEHAVIOURAL_RESULTS.md` to `BEHAVIORAL_RESULTS.md`, and change every citation of it (about 20, in notes and in code). Real past names, such as the deleted `modelling/` package, keep their spelling. Then add the old file name to `PAST_NAMES` in `.claude/skills/style-check/scan.py`.
-2. Read every file for the Musts that only a reader can decide (`/style-check <package>`). Do one package in each session, and tick each file here.
-3. Fix the items until all of them pass. Do the new pipeline and the tests first.
+1. Read every file for the Musts that only a reader can decide (`/style-check <package>`). Do one package in each session, and tick each file here.
+2. Fix the items until all of them pass. Do the new pipeline and the tests first.
 
 ---
 

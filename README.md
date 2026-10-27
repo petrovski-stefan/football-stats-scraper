@@ -10,7 +10,7 @@ A web scraper that collects football match data across multiple leagues — incl
 4. Scrapes every match in every round, collecting:
    - Team names and their current league positions
    - Full-time and half-time goals
-   - Betting odds in three flavours — 1X2, Asian Handicap, and Over/Under
+   - Betting odds in three flavors — 1X2, Asian Handicap, and Over/Under
    - Stage, round, date, and match position in the round
 5. Validates data with Pydantic and saves per-league CSV files to `data/archived/raw/`
 6. Enriches each match from its detail page (recent form, H2H, odds movement) into `data/archived/raw/`

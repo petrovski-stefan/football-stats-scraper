@@ -85,7 +85,7 @@ To reach a 2% miss rate the excluded set must be **at least 80% mechanically imp
 The corpus baseline is 44.2%. The model achieves **49.5%**. It needs to travel from 44% to
 80% and it travels to 50% — recovering roughly **15% of the required distance**.
 
-That gap is a goal-forecasting limit, not a comeback-modelling limit. Even the decile the
+That gap is a goal-forecasting limit, not a comeback-modeling limit. Even the decile the
 model is most confident will be low-scoring still contains 47% of matches capable of a
 comeback.
 
@@ -121,4 +121,4 @@ comeback.
   matters less than usual here: the result is a null, and contamination inflates
   performance rather than deflating it.
 - The 10–15% coverage dip is unexplained and not significant. If anyone revisits this, that
-  is the only place worth looking, and it needs more data rather than more modelling.
+  is the only place worth looking, and it needs more data rather than more modeling.

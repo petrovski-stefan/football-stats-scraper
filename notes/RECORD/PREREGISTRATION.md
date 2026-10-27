@@ -57,7 +57,7 @@ Measured on the corpus:
 | Trailer wins (**factor 2**) | 1,263 | 114 | 9.0% |
 | Comeback (**the product**) | 2,058 | 114 | 5.5% |
 
-F12 modelled the product. The product is rare; both of its factors are common. So:
+F12 modeled the product. The product is rare; both of its factors are common. So:
 
 ```
 P(comeback) = Σ_d  P(team X trails by d at HT | features)  ×  F11_completion(X's odds, d, venue)
@@ -111,7 +111,7 @@ new feature earns its place only *on top of* the totals control.
 | `candidate_chain` | identical, with families A–G added to the factor-1 regressions. L2-regularised, feature count capped at 1 per 15 dev positives. |
 | `factor2_probe` | imported F11 curve plus **one** family-B or family-C adjustment term, as a single-df hypothesis on 1,263 trailing states. Tested separately; never stacked with the above. |
 
-Vig removal is proportional normalisation. Shin's method
+Vig removal is proportional normalization. Shin's method
 (`notes/ESOTERIC_MODELS.md` #1) is a stretch item, not part of the preregistered test.
 
 ## 6. Evaluation protocol
@@ -141,7 +141,7 @@ observed comeback rate must have a Wilson 95% lower bound above the holdout base
 | **top quintile (primary)** | **137** | **≥ 13** | **9.5%** | **1.8×** | **7.2** |
 | top third | 226 | ≥ 19 | 8.4% | 1.6× | 11.9 |
 
-The two bars may disagree. Both outcomes are reported; neither is suppressed in favour of
+The two bars may disagree. Both outcomes are reported; neither is suppressed in favor of
 the other.
 
 ## 8. Power statement — read this before interpreting any null
@@ -166,7 +166,7 @@ and all three are publishable:
 
 ## 9. Known data defects and quarantines
 
-Established 2026-07-25, before modelling:
+Established 2026-07-25, before modeling:
 
 - **`home_next_fixture_days` is 100% empty; `away_next_fixture_days` is mislabelled.** The
   detail CSVs were scraped 2026-07-20 against a fixture parser that picked a non-fixture
@@ -178,7 +178,7 @@ Established 2026-07-25, before modelling:
 
   **Update 2026-07-26:** the quarantine *mechanism* was removed from `qa/validate.py` —
   the validator no longer carries per-column exemptions, so it reports what is actually
-  in the data. The modelling decision above is unchanged and remains the record of what
+  in the data. The modeling decision above is unchanged and remains the record of what
   Family E used. The consequence is that `uv run python -m qa.validate` now **exits 1 on
   the stored corpus**, failing all six league-seasons on this one column. That is the
   known defect described here, not new breakage; it clears when the detail files are
@@ -319,7 +319,7 @@ opened by this work.
 **A6 — 2026-09-20. Code hygiene: no statistical content.** `modelling/analysis.py` was
 deleted (self-marked SUPERSEDED on 2026-07-25, committed in `6643b1f`; its `wilson_ci`
 and `required_n` already live in `modelling/experiment.py`). Three functions over the
-cognitive-complexity threshold were refactored with no change of behaviour:
+cognitive-complexity threshold were refactored with no change of behavior:
 `ScorelineModel.predict` (35) split into `_second_half_joint` and a `_Totals`
 accumulator with the grid geometry hoisted to module scope; `qa/league.py`'s
 `_check_round_index` (20) split into the four assertions its own docstring already
@@ -433,7 +433,7 @@ PLANs: three times; RETRY §6.6 and A8.4: "unspent"). Every recorded use of 2025
 | 2 | 2026-07-25 | filter pilot, 2023-25 → 2025-26 | PREREG_FILTER §3 | none |
 | 3 | 2026-07-25 | environment-model held-out AUC, n=591 | PLAN_2026-07-25 §1 | none |
 | 4 | 2026-07-25 | filter study walk-forward incl. 2025-26 | FILTER_RESULTS §4 | **yes** — `notes/filter_study_raw.txt` (`1c5ac01`), `FILTER_STUDY_RAW.md` (`c82645f`) |
-| 5 | 2026-08-29 | behavioural rule on all 2,058 matches | BEHAVIOURAL_RESULTS | none |
+| 5 | 2026-08-29 | behavioral rule on all 2,058 matches | BEHAVIORAL_RESULTS | none |
 | 6 | 2026-09-20 | out-of-round and T1–T4, n=2,058 | PLAN_2026-09-20 §1, §3 | none |
 | 7 | 2026-09-2x | EPL/Ekstraklasa completion decomposition | RETRY_CANDIDATES §1–2 | none |
 | 8 | 2026-09-23 | `is_comeback` against card patterns | RELIABILITY_SCREEN §4; A8.4 | none |

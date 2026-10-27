@@ -251,7 +251,7 @@ class _Store:
 
 
 def _scrape_one(match_id: str) -> _Scraped:
-    """One live page scraped in a worker thread. Errors come back rather than cancelling the
+    """One live page scraped in a worker thread. Errors come back rather than canceling the
     batch."""
 
     try:

@@ -15,9 +15,9 @@ from qa.report import Report
 
 @dataclass(frozen=True)
 class LineBand:
-    """The largest AH size and O/U line for a 1X2 favourite priced from `favourite_from` up."""
+    """The largest AH size and O/U line for a 1X2 favorite priced from `favorite_from` up."""
 
-    favourite_from: float
+    favorite_from: float
     largest_ah: float
     largest_ou: float
 
@@ -30,23 +30,23 @@ OVERROUND_MAX = 1.20
 TWO_WAY_OVERROUND_MAX = 1.12
 # A goal line below 1.5 means the OU column was misread.
 OU_LINE_MIN = 1.5
-# The largest plausible lines grow as the 1X2 favourite gets shorter (the user, 2026-10-10):
-# a 1.02 favourite carries a 4.5 handicap and a 6.5 total, a 1.60 favourite nothing near
-# either. Each band runs from its favourite price up to the next band's. The middle band keeps
+# The largest plausible lines grow as the 1X2 favorite gets shorter (the user, 2026-10-10):
+# a 1.02 favorite carries a 4.5 handicap and a 6.5 total, a 1.60 favorite nothing near
+# either. Each band runs from its favorite price up to the next band's. The middle band keeps
 # the fixed limits used before; on the 2026-10-09 corpus (58,772 matches) the largest lines
 # were 6 and 7 in the first band and a 2.5 handicap in the last. A row without both 1X2 win
 # prices uses the band holding NO_PRICE_BAND.
 LINE_LIMITS: tuple[LineBand, ...] = (
-    LineBand(favourite_from=1.00, largest_ah=7.0, largest_ou=8.5),
-    LineBand(favourite_from=1.10, largest_ah=4.0, largest_ou=5.5),
-    LineBand(favourite_from=1.35, largest_ah=3.0, largest_ou=5.5),
+    LineBand(favorite_from=1.00, largest_ah=7.0, largest_ou=8.5),
+    LineBand(favorite_from=1.10, largest_ah=4.0, largest_ou=5.5),
+    LineBand(favorite_from=1.35, largest_ah=3.0, largest_ou=5.5),
 )
 NO_PRICE_BAND = 1.10
 # Asian lines move in quarter-goal steps, so every line is a multiple of 0.25.
 QUARTER = 0.25
 # Slack for float rounding when a line is held to that grid; a misread line is off by far more.
 GRID_TOLERANCE = 1e-9
-# Share of rows whose AH sign may disagree with the 1X2 favourite before it is a finding.
+# Share of rows whose AH sign may disagree with the 1X2 favorite before it is a finding.
 AH_SIGN_TOLERANCE = 0.02
 # The smallest share of a table's rows that must carry all three markets (the user,
 # 2026-10-10). The kept leagues price every match but the rare one the bookmaker skipped,
@@ -159,25 +159,25 @@ def check_asian(report: Report, df: pd.DataFrame, odds_columns: OddsColumns) -> 
 def _line_limits(
     df: pd.DataFrame, odds_columns: OddsColumns
 ) -> tuple["pd.Series[float]", "pd.Series[float]"]:
-    """Each row's largest AH size and OU line, from its 1X2 favourite's band."""
+    """Each row's largest AH size and OU line, from its 1X2 favorite's band."""
 
     if {odds_columns.home, odds_columns.away} <= set(df.columns):
         prices_df = df[[odds_columns.home, odds_columns.away]].astype(float)
-        favourite = prices_df.min(axis=1, skipna=False).fillna(NO_PRICE_BAND)
+        favorite = prices_df.min(axis=1, skipna=False).fillna(NO_PRICE_BAND)
     else:
-        favourite = pd.Series(NO_PRICE_BAND, index=df.index)
+        favorite = pd.Series(NO_PRICE_BAND, index=df.index)
 
     ah_max = pd.Series(LINE_LIMITS[0].largest_ah, index=df.index)
     ou_max = pd.Series(LINE_LIMITS[0].largest_ou, index=df.index)
     for band in LINE_LIMITS[1:]:
-        ah_max = ah_max.mask(favourite >= band.favourite_from, band.largest_ah)
-        ou_max = ou_max.mask(favourite >= band.favourite_from, band.largest_ou)
+        ah_max = ah_max.mask(favorite >= band.favorite_from, band.largest_ah)
+        ou_max = ou_max.mask(favorite >= band.favorite_from, band.largest_ou)
 
     return ah_max, ou_max
 
 
 def check_line_size(report: Report, df: pd.DataFrame, odds_columns: OddsColumns) -> None:
-    """No line is bigger than its 1X2 favourite's price allows (`LINE_LIMITS`): a line past
+    """No line is bigger than its 1X2 favorite's price allows (`LINE_LIMITS`): a line past
     its band's limit means a misread column, or a line from another match.
     """
 
@@ -192,7 +192,7 @@ def check_line_size(report: Report, df: pd.DataFrame, odds_columns: OddsColumns)
         report.check(
             ou_off_limit_df.empty,
             f"{len(ou_off_limit_df)} OU rows with a line below "
-            f"{OU_LINE_MIN} or above its favourite's limit",
+            f"{OU_LINE_MIN} or above its favorite's limit",
         )
 
     ah_present_df = _present(df, odds_columns.ah_line, odds_columns.ah_home, odds_columns.ah_away)
@@ -202,12 +202,12 @@ def check_line_size(report: Report, df: pd.DataFrame, odds_columns: OddsColumns)
         ]
         report.check(
             ah_off_limit_df.empty,
-            f"{len(ah_off_limit_df)} AH rows with a line bigger than its favourite's limit",
+            f"{len(ah_off_limit_df)} AH rows with a line bigger than its favorite's limit",
         )
 
 
 def check_ah_sign(report: Report, df: pd.DataFrame, odds_columns: OddsColumns) -> None:
-    """A positive AH line must mean the home side is the 1X2 favourite."""
+    """A positive AH line must mean the home side is the 1X2 favorite."""
 
     present_df = _present(df, odds_columns.ah_line, odds_columns.home, odds_columns.away)
     if present_df.empty:
@@ -217,14 +217,14 @@ def check_ah_sign(report: Report, df: pd.DataFrame, odds_columns: OddsColumns) -
     if present_df.empty:
         return
 
-    home_is_favourite = present_df[odds_columns.home] < present_df[odds_columns.away]
-    disagree_df = present_df[(present_df[odds_columns.ah_line] > 0) != home_is_favourite]
+    home_is_favorite = present_df[odds_columns.home] < present_df[odds_columns.away]
+    disagree_df = present_df[(present_df[odds_columns.ah_line] > 0) != home_is_favorite]
     share = len(disagree_df) / len(present_df)
     report.check(
         share <= AH_SIGN_TOLERANCE,
         f"{len(disagree_df)}/{len(present_df)} ("
         f"{share:.1%}) rows where the AH sign contradicts the "
-        f"1X2 favourite — sign convention broken?",
+        f"1X2 favorite — sign convention broken?",
     )
 
 
@@ -232,7 +232,7 @@ def check_goal_line_above_handicap(
     report: Report, df: pd.DataFrame, odds_columns: OddsColumns
 ) -> None:
     """The O/U goal line is above the AH line's size: a total no larger than the expected
-    margin means the favourite scores every goal. The page opened some O/U lines at exactly
+    margin means the favorite scores every goal. The page opened some O/U lines at exactly
     the AH size (6 and 19 Oct 2024); from 1.5 up only this check sees them (`qa/CLAUDE.md` §5a).
     """
 

@@ -56,7 +56,7 @@ def test_team_halves_mirror_each_match(toy_yardstick_df: pd.DataFrame) -> None:
     assert team_halves_df["state"].tolist()[4:6] == ["behind by 1", "ahead by 2"]
     assert team_halves_df["goals_2h"].tolist() == [1.0, 1.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0]
     assert team_halves_df["expected_2h"].tolist()[0] == pytest.approx(0.6 * 1.5)
-    assert team_halves_df["is_favourite"].tolist() == [
+    assert team_halves_df["is_favorite"].tolist() == [
         True,
         False,
         True,
@@ -81,9 +81,9 @@ def test_by_state_keeps_the_order_and_skips_empty_states(toy_yardstick_df: pd.Da
     assert by_state_df.loc[by_state_df["state"] == "level", "n"].tolist() == [4.0]
 
 
-def test_by_state_and_side_splits_favourite_and_underdog(toy_yardstick_df: pd.DataFrame) -> None:
+def test_by_state_and_side_splits_favorite_and_underdog(toy_yardstick_df: pd.DataFrame) -> None:
     by_state_and_side_df = runner.by_state_and_side(runner.team_halves(toy_yardstick_df, SHARE))
-    assert set(by_state_and_side_df["side"]) == {"favourite", "underdog"}
+    assert set(by_state_and_side_df["side"]) == {"favorite", "underdog"}
     assert by_state_and_side_df["n"].sum() == 8
 
 

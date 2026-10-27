@@ -21,7 +21,7 @@ Bet365's opening 1X2 prices have a margin. Proportional removal and Shin's metho
 | C1 | The insider share z that Shin's method finds in the opening 1X2 prices | median 0.04175 (IQR 0.03396 to 0.05064), mean 0.04284 | 36,237 | median 0.03892 in 2024, 0.04372 in 2025 | exploratory |
 | C2 | Shin's probabilities have a lower log loss than the proportional ones | gain 0.000661 [0.000362, 0.000951] per match (1.001723 → 1.001062) | 36,237 | yes: 0.000750 [0.000317, 0.001179] in 2024, 0.000575 [0.000177, 0.000999] in 2025 | exploratory |
 | C3 | Shin's probabilities have a lower Brier score than the proportional ones | gain 0.000396 [0.000212, 0.000570] per match (0.598638 → 0.598243) | 36,237 | yes: 0.000473 [0.000209, 0.000739] in 2024, 0.000321 [0.000081, 0.000563] in 2025 | exploratory |
-| C4 | Proportional probabilities are too low for favourites and too high for long shots. Shin's probabilities are near the observed rate in more price bands | proportional: outside the observed interval in 5 of 9 bands. Shin: outside in 1 band (prices up to 1.3), at the upper edge in 1 more (5.5 to 8.0) | 108,711 outcomes | not measured | exploratory |
+| C4 | Proportional probabilities are too low for favorites and too high for long shots. Shin's probabilities are near the observed rate in more price bands | proportional: outside the observed interval in 5 of 9 bands. Shin: outside in 1 band (prices up to 1.3), at the upper edge in 1 more (5.5 to 8.0) | 108,711 outcomes | not measured | exploratory |
 
 ## Observed and implied rates by price band
 
@@ -52,7 +52,7 @@ Each of the three outcomes of a match is one row. "Observed" is the share of the
 
 ## Caveats
 
-- **Construction, not finding.** Shin's method takes more margin from long shots than from favourites. So Shin is always above proportional for a favourite, and below it for a long shot. The finding is where the observed rates are.
+- **Construction, not finding.** Shin's method takes more margin from long shots than from favorites. So Shin is always above proportional for a favorite, and below it for a long shot. The finding is where the observed rates are.
 - **z follows the margin.** The Spearman correlation of z with the margin is 0.997 (median margin 0.08277). So z tells little more than the margin. The margin is higher in the 2025 cohort (median 0.08627) than in 2024 (0.07686), and z follows it.
 - **Small gains.** The log-loss gain is 0.000661 per match, against a loss of about 1.0. Better calibration is not profit: a bet still pays the margin.
 - **Band intervals are too narrow.** They treat the three outcomes of a match, and the matches of a league-season, as independent. C2 and C3 use the clustered interval.

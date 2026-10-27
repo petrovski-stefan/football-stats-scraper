@@ -166,7 +166,7 @@ def test_each_stage_is_held_against_its_own_matches() -> None:
 def test_a_deduction_counts_only_in_its_own_stage(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(deductions, "POINTS_DEDUCTIONS", {(_LEAGUE, _SEASON, "Apertura", 1): -3})
 
-    # Team 1 wins both stages; only its Apertura win is cancelled by the deduction.
+    # Team 1 wins both stages; only its Apertura win is canceled by the deduction.
     schedule_df = _schedule(("Apertura", 1, 2, 1, 0), ("Clausura", 1, 2, 1, 0))
     page = [
         _line(1, 1, (1, 1, 0, 0, 1, 0), "Apertura"),

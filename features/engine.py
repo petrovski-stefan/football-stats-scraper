@@ -479,7 +479,7 @@ def _h2h_ht_nondraw_rate(matches_df: pd.DataFrame) -> "pd.Series[Any]":
 def _market_lines(matches_df: pd.DataFrame) -> dict[str, Any]:
     """The schedule page's Asian goal line and handicap, and the handicap's size.
 
-    `abs_ah_line` is the mismatch measure (a positive line favours home). A corpus scraped
+    `abs_ah_line` is the mismatch measure (a positive line favors home). A corpus scraped
     before 2026-09-22 has none of these columns, so they come back NaN."""
 
     def column_or_nan(name: str) -> "pd.Series[Any]":
@@ -678,7 +678,7 @@ def self_check(sample: int = 100, seed: int = 0) -> int:
                     failures += 1
                     print(
                         f"  MISMATCH match {row['match_id']} {side} {form_column}: "
-                        f"vectorised={actual} slow-recompute={expected}"
+                        f"vectorized={actual} slow-recompute={expected}"
                     )
 
     print(f"as-of-round self-check: {checks} comparisons, {failures} mismatches")
@@ -688,7 +688,7 @@ def self_check(sample: int = 100, seed: int = 0) -> int:
     return failures
 
 
-def summarise(matrix_df: pd.DataFrame) -> None:
+def summarize(matrix_df: pd.DataFrame) -> None:
     """Print the matrix's rows and comebacks per split, then the fill rate of each feature."""
 
     print("=" * 78)
@@ -752,7 +752,7 @@ def main() -> None:
     if args.self_check:
         raise SystemExit(1 if self_check(args.sample) else 0)
 
-    summarise(build_features())
+    summarize(build_features())
 
 
 if __name__ == "__main__":

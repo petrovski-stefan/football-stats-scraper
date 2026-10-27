@@ -14,17 +14,17 @@ The tools are in the order of their expected use to this project.
 
 ## 1. Shin's method — correct vig removal on long odds
 
-**What it is.** The simple method to remove a bookmaker's margin is proportional normalisation: divide each `1/odds` by `Σ(1/odds)`. Shin (1993) made a model of a bookmaker who must protect the book against *insider traders*. He showed that the margin is not spread evenly. The bookmaker puts more of it on **long odds**, because informed money causes the largest losses there. His method calculates the insider fraction `z`. Then it calculates the true probabilities from the quoted odds.
+**What it is.** The simple method to remove a bookmaker's margin is proportional normalization: divide each `1/odds` by `Σ(1/odds)`. Shin (1993) made a model of a bookmaker who must protect the book against *insider traders*. He showed that the margin is not spread evenly. The bookmaker puts more of it on **long odds**, because informed money causes the largest losses there. His method calculates the insider fraction `z`. Then it calculates the true probabilities from the quoted odds.
 
-**Why it matters here.** This project's markets (the HT/FT comeback, 7+) have long odds. On long odds, proportional normalisation has its largest error. So the engine can seem to have an edge over a proportionally normalised implied probability. That "edge" can be only vig in the wrong place.
+**Why it matters here.** This project's markets (the HT/FT comeback, 7+) have long odds. On long odds, proportional normalization has its largest error. So the engine can seem to have an edge over a proportionally normalized implied probability. That "edge" can be only vig in the wrong place.
 
-**Concrete use.** Use a Shin adjustment in place of `stats.implied_prob` and proportional normalisation. Do this everywhere that the engine's output is compared with market prices (HANDOFF §7.6). The algebra fits on one page. The solution is iterative. Use the `shin` package from PyPI, not code of our own (the user, 2026-10-14).
+**Concrete use.** Use a Shin adjustment in place of `stats.implied_prob` and proportional normalization. Do this everywhere that the engine's output is compared with market prices (HANDOFF §7.6). The algebra fits on one page. The solution is iterative. Use the `shin` package from PyPI, not code of our own (the user, 2026-10-14).
 
 **Reach for this when:** the project collects closing odds or HT/FT odds, and builds its first comparison of a model with the market.
 
 ---
 
-## 2. The favourite–longshot bias — measure the bias against you first
+## 2. The favorite–longshot bias — measure the bias against you first
 
 **What it is.** It is the most robust empirical anomaly in betting markets. Research has recorded it for a century. Bettors consistently pay too much for long odds. So the quoted long odds are *shorter* than fair odds. A comeback with a true chance of 5% can have the price of a 7–8% chance.
 
@@ -59,9 +59,9 @@ One table then gives the size of the bias in *this* data set. It also shows the 
 
 ---
 
-## 4. Survival analysis on leads — the hazard rate of the equaliser
+## 4. Survival analysis on leads — the hazard rate of the equalizer
 
-**What it is.** Treat a half-time lead as a subject, and the equaliser as the event. Fit a hazard curve over minutes 45–90. Use three covariates: the size of the deficit, the leader's blown-lead profile, and the trailing team's 2H supremacy. The standard tool is Cox proportional hazards.
+**What it is.** Treat a half-time lead as a subject, and the equalizer as the event. Fit a hazard curve over minutes 45–90. Use three covariates: the size of the deficit, the leader's blown-lead profile, and the trailing team's 2H supremacy. The standard tool is Cox proportional hazards.
 
 **Why it matters here.** The scoring rate *increases* during a match. About 10% of goals come in the first 15 minutes. About 14% or more come in the last 15, and more with added time. Game-state effects make this larger: teams that are behind attack more, and leaders defend deeper. So, by the structure of the match, the late minutes are the comeback window. A lead-survival model shows *which leads are fragile*. That is the correct statement of the completion problem.
 
@@ -128,4 +128,4 @@ One table then gives the size of the bias in *this* data set. It also shows the 
   - walk-forward validation;
   - shrink the team parameters that come from small samples;
   - no tool goes into use unless it improves the Brier, calibration or Kelly results (STATS_PRIMER §5).
-- References: Shin (1993, *Economic Journal*) on insider trading and odds; Rue & Salvesen (2000, *The Statistician*) on dynamic football models; Cox (1972) proportional hazards; Kelly (1956) *A New Interpretation of Information Rate*; the favourite–longshot bias survey in Ottaviani & Sørensen (2008).
+- References: Shin (1993, *Economic Journal*) on insider trading and odds; Rue & Salvesen (2000, *The Statistician*) on dynamic football models; Cox (1972) proportional hazards; Kelly (1956) *A New Interpretation of Information Rate*; the favorite–longshot bias survey in Ottaviani & Sørensen (2008).

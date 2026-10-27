@@ -22,9 +22,9 @@ Status: **Dead** = tested and failed · **Live-exploratory** = positive, not pre
 | Filter pilot inversion (low goal env → more comebacks) | Dead | did not replicate walk-forward | 591 → 1,565 | PREREG_FILTER §3; FILTER_RESULTS §1 |
 | In-house comeback-environment model | Dead | AUC 0.497; top-20% zero enrichment | 591 | PLAN_2026-07-25 §1 |
 | Per-league testing of candidate rules | Dead | best-of-50 under a pure null clears the top-100 bar (2.03×); a per-league slate resolves only 2.52× | simulated | RETRY §0, §1a; PLAN_2026-09-20 §3 |
-| Behavioural candidate rule (last 5 + 3 H2H), 2026-08-29 | Dead | top-100: 5 hits, 4.90%, 0.88×; bar excluded at every slate ≥ 50; corr +0.004 HT-decisive, +0.006 goals | 2,058 | BEHAVIOURAL §0, §4 |
-| Global AUC/Brier can judge a candidate rule | Dead | a 3.6× rule scores AUC 0.527 | — | BEHAVIOURAL §1 |
-| Its five signals individually | Dead | 0 of 12 comparisons > 1.96 SE | 2,058 | BEHAVIOURAL §3 |
+| Behavioral candidate rule (last 5 + 3 H2H), 2026-08-29 | Dead | top-100: 5 hits, 4.90%, 0.88×; bar excluded at every slate ≥ 50; corr +0.004 HT-decisive, +0.006 goals | 2,058 | BEHAVIORAL §0, §4 |
+| Global AUC/Brier can judge a candidate rule | Dead | a 3.6× rule scores AUC 0.527 | — | BEHAVIORAL §1 |
+| Its five signals individually | Dead | 0 of 12 comparisons > 1.96 SE | 2,058 | BEHAVIORAL §3 |
 | Out-of-round matches suppress comebacks | Reopened (2026-10-11) | 5.41%, 0.98×, p=0.582, on a flag that misfired: in the 4 of its 6 seasons still held, 70 of the 89 flagged matches were played on schedule (a later round had started early), so at most 41 of the 111 were rescheduled matches | 111 | PLAN_2026-09-20 §1 and its erratum |
 | Out-of-round 1.5× slate; T4 Monday | On-retry-list (#5, #6) | First test: T4 Holm p 0.891; the slate 0.98×. Both rest on faulty flags (2026-10-11): T4 most likely read the stored UTC+8 weekday (its script was not kept; survey claim #6 copies it as "`is_monday` as stored"), and 96 of the 103 stored Mondays in the 4 seasons still held were Sundays, so Mondays are untested; the slate used the misfiring out-of-round flag | 2,058 | PLAN_2026-09-20 §3 and its errata; RETRY §4 |
 | Goal-timing aggregates (`conceded_pre_ht_rate`, `late_goal_rate`, 36 buckets) | On-retry-list (#11–13) | — | — | RETRY §5 |
@@ -42,7 +42,7 @@ Status: **Dead** = tested and failed · **Live-exploratory** = positive, not pre
 2. **Phase 0 of the scrape:** a neutral league list and `PREREGISTRATION_ENVIRONMENT.md` (IDEAS idea 4, Phase 0). Then evaluate the 6 remaining retry claims with Holm, MH strata and LOLO (RETRY §6–7).
 3. **Decide `FRIENDLY_MARKER`.** It controls what the scrape fetches (PREREGISTRATION A8.6; `qa/CLAUDE.md` §3).
 4. **Set picks-per-week.** The prospective gut log cannot start without it. 2026-27 becomes part of the confirmatory set as its matches are played (IDEAS idea 4, the gut log; A9(b)).
-5. **The filter's 10–15% coverage dip:** 5 missed vs 8.9 expected, P≈0.13. It needs more data, not more modelling (FILTER_RESULTS §4).
+5. **The filter's 10–15% coverage dip:** 5 missed vs 8.9 expected, P≈0.13. It needs more data, not more modeling (FILTER_RESULTS §4).
 
 ## Resolved conflicts
 

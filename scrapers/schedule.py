@@ -511,7 +511,7 @@ def _run_job(job: LeagueSeason) -> Outcome:
         return Outcome(job, error=f"{type(exc).__name__}: {exc}".splitlines()[0])
 
 
-def summarise(outcomes: list[Outcome], on_disk: list[LeagueSeason]) -> int:
+def summarize(outcomes: list[Outcome], on_disk: list[LeagueSeason]) -> int:
     """Print the run's summary; return how many jobs failed."""
 
     failed = [o for o in outcomes if o.error]
@@ -559,7 +559,7 @@ def scrape_all(
     finally:
         pool.shutdown(cancel_futures=True)
 
-    return summarise([future.result() for future in futures], on_disk)
+    return summarize([future.result() for future in futures], on_disk)
 
 
 def _start(number: int, total: int, job: LeagueSeason) -> Outcome:

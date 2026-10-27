@@ -44,7 +44,7 @@ def check_required_columns(report: Report, df: pd.DataFrame, expected: Sequence[
 def check_primary_key(report: Report, df: pd.DataFrame, key: str = "match_id") -> None:
     """The key column exists, is fully populated, and identifies rows uniquely.
 
-    Values are normalised to stripped strings first so the same id compares equal
+    Values are normalized to stripped strings first so the same id compares equal
     whatever dtype pandas inferred for a given file.
     """
 
@@ -56,11 +56,11 @@ def check_primary_key(report: Report, df: pd.DataFrame, key: str = "match_id") -
     null_count = int(column.isna().sum())
     report.check(null_count == 0, f"{null_count} rows with a null {key}")
 
-    normalised = column.dropna().astype(str).str.strip()
-    blank_count = int((normalised == "").sum())
+    normalized = column.dropna().astype(str).str.strip()
+    blank_count = int((normalized == "").sum())
     report.check(blank_count == 0, f"{blank_count} rows with a blank {key}")
 
-    duplicate_count = int(normalised.duplicated().sum())
+    duplicate_count = int(normalized.duplicated().sum())
     report.check(duplicate_count == 0, f"{duplicate_count} duplicate {key}")
 
 

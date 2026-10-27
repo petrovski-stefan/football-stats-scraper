@@ -29,7 +29,7 @@ It prevents two simple errors:
 
 ### The idea
 
-Use the league as a *prior*. Before any Villa data, our best guess for the recovery rate of a team is the league distribution, with its centre at 9.7%. Villa's 12 trials then *update* that prior. With few trials, the estimate stays near the prior. With many trials, the data has the most effect. The method is "empirical" Bayes because the prior comes from the data itself (the spread of rates across all 20 teams). Nobody chooses it by opinion.
+Use the league as a *prior*. Before any Villa data, our best guess for the recovery rate of a team is the league distribution, with its center at 9.7%. Villa's 12 trials then *update* that prior. With few trials, the estimate stays near the prior. With many trials, the data has the most effect. The method is "empirical" Bayes because the prior comes from the data itself (the spread of rates across all 20 teams). Nobody chooses it by opinion.
 
 ### The formula
 
@@ -55,7 +55,7 @@ With μ = 0.097 and k = 10:
 p̂_Villa = (4 + 10 × 0.097) / (12 + 10) = 4.97 / 22 ≈ 0.226   → ~22.6%
 ```
 
-(HANDOFF.md gives ~17%, from a slightly different choice of μ and k. The exact number is less important than the behaviour: 33% raw becomes ~17–23% shrunk. That is still clearly high. But it no longer claims that 12 trials fix a rate to the third significant figure.)
+(HANDOFF.md gives ~17%, from a slightly different choice of μ and k. The exact number is less important than the behavior: 33% raw becomes ~17–23% shrunk. That is still clearly high. But it no longer claims that 12 trials fix a rate to the third significant figure.)
 
 A team with 1 recovery in 3 trials (raw 33%, the same as Villa!) shrinks to `(1 + 0.97)/(3 + 10) ≈ 15%`. The formula automatically trusts Villa's 33% more than the 33% of the 3-trial team. That is the full purpose of the method.
 
@@ -183,14 +183,14 @@ A binary classifier on `is_comeback` learns from 23 positives per league-season.
 
 ### The base model (independent Poisson)
 
-Each team has an **attack** strength `α_i` and a **defence** weakness `β_i`. The league has a **home advantage** `γ`. The goals in a match between home team i and away team j:
+Each team has an **attack** strength `α_i` and a **defense** weakness `β_i`. The league has a **home advantage** `γ`. The goals in a match between home team i and away team j:
 
 ```
 X_home ~ Poisson(λ),   λ = α_i · β_j · γ        (home goals)
 X_away ~ Poisson(μ),   μ = α_j · β_i            (away goals)
 ```
 
-The model needs an identification constraint (for example, the mean of all α's = 1). Fit it by maximum likelihood: maximise `Σ_matches [ log Pois(x_home; λ) + log Pois(x_away; μ) ]` over all α, β, γ. That is ~2·(number of teams)+1 parameters, which `scipy.optimize.minimize` fits easily on 380 matches or more. Then P(any exact scoreline h–a) = `Pois(h; λ) · Pois(a; μ)`. Each market is a sum over scorelines.
+The model needs an identification constraint (for example, the mean of all α's = 1). Fit it by maximum likelihood: maximize `Σ_matches [ log Pois(x_home; λ) + log Pois(x_away; μ) ]` over all α, β, γ. That is ~2·(number of teams)+1 parameters, which `scipy.optimize.minimize` fits easily on 380 matches or more. Then P(any exact scoreline h–a) = `Pois(h; λ) · Pois(a; μ)`. Each market is a sum over scorelines.
 
 ### The two Dixon–Coles (1997) corrections
 
@@ -253,6 +253,6 @@ One sentence per tool:
 
 ### Suggested reading (if internet access is available)
 
-- Dixon & Coles (1997), *Modelling Association Football Scores and Inefficiencies in the Football Betting Market*, JRSS-C — the original paper, and easy to read.
+- Dixon & Coles (1997), *Modeling Association Football Scores and Inefficiencies in the Football Betting Market*, JRSS-C — the original paper, and easy to read.
 - Efron & Morris (1977), *Stein's Paradox in Statistics* (Scientific American) — the classic shrinkage story about baseball batting averages. It is exactly this project's Villa problem.
 - Any text on Murphy's (1973) Brier decomposition, for the split into reliability, resolution and uncertainty.

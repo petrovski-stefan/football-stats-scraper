@@ -18,7 +18,7 @@ Every stored time is Berlin time with its offset written (`2026-01-31 18:30+01:0
 
 ## 2. Season labels come in two shapes and are stored verbatim
 
-`2025-2026` for cross-year leagues, `2025` for calendar-year ones. They are **not** normalised into a common form, because an English 2025-2026 season (Aug–May) and a Norwegian 2025 season (Mar–Nov) are different things and writing `2025-2025` would invent a fact.
+`2025-2026` for cross-year leagues, `2025` for calendar-year ones. They are **not** normalized into a common form, because an English 2025-2026 season (Aug–May) and a Norwegian 2025 season (Mar–Nov) are different things and writing `2025-2025` would invent a fact.
 
 The consequences below are all real bugs that have been fixed but are easy to reintroduce:
 

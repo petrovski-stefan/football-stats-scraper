@@ -26,7 +26,7 @@ O/E is the observed second-half goals divided by the second-half goals that the 
 | C4 | A team ahead by 2 or more, and a team behind by 3 or more, are near the yardstick | ahead by 2: 0.9937 [0.9621, 1.0262]. Ahead by 3+: 0.9949 [0.9414, 1.0479]. Behind by 3+: 1.0020 [0.9339, 1.0744] | 4,703, 1,254 and 1,254 | yes: each interval includes 1 in both cohorts | exploratory |
 | C5 | After a 0-0 half-time, both teams score fewer second-half goals than the yardstick expects. After 1 or more first-half goals, the second half is near the yardstick | 0-0: home 0.9421 [0.9216, 0.9621], away 0.9409 [0.9166, 0.9626]. All second-half goals after 0 first-half goals: 0.9416 [0.9244, 0.9577]. After 1, 2, 3 and 4+: 1.0056 to 1.0198, each interval includes 1 | 10,540 matches at 0-0 | the level state: 0.9466 [0.9268, 0.9673] in 2024, 0.9644 [0.9449, 0.9829] in 2025. The 0-0 split is not measured per cohort | exploratory |
 | C6 | The effect is there at a fixed number of first-half goals: after 1-0 and 0-1, and after 2-1 and 1-2, the side behind scores more and the side ahead scores fewer | side behind: 1.0729 (1-0), 1.0966 (0-1), 1.1299 (2-1), 1.0746 (1-2). Side ahead: 0.9235, 0.9601, 0.9353, 0.9249. Each of the 8 intervals excludes 1 | 7,266, 5,736, 1,266 and 1,081 matches | not measured | exploratory |
-| C7 | The favourite and the underdog both show it | behind by 1: favourite 1.1000 [1.0731, 1.1255], underdog 1.0739 [1.0465, 1.1001]. Ahead by 1: favourite 0.9290 [0.9077, 0.9489], underdog 0.9619 [0.9334, 0.9911] | 5,984 and 9,471 team-halves behind by 1 | not measured | exploratory |
+| C7 | The favorite and the underdog both show it | behind by 1: favorite 1.1000 [1.0731, 1.1255], underdog 1.0739 [1.0465, 1.1001]. Ahead by 1: favorite 0.9290 [0.9077, 0.9489], underdog 0.9619 [0.9334, 0.9911] | 5,984 and 9,471 team-halves behind by 1 | not measured | exploratory |
 | C8 | These second-half rates explain about three quarters of the comeback excess | basic model: 1,528.6 expected completions. With the measured rates: 1,809.1 (O/E 1.0453 against 1,891 observed), 0.7740 of the gap. The side behind alone: 0.6220. The side ahead alone: 0.1355 | 36,237 matches | not measured | exploratory |
 
 ## Second-half goals by half-time state
@@ -43,9 +43,9 @@ The state is the team's own margin at half-time: its goals minus the other side'
 | ahead by 2 | 4,703 | 4,218 | 4,244.9 | 0.9937 [0.9621, 1.0262] | 1.0108 | 0.9780 |
 | ahead by 3+ | 1,254 | 1,264 | 1,270.5 | 0.9949 [0.9414, 1.0479] | 1.0279 | 0.9595 |
 
-## Favourite and underdog
+## Favorite and underdog
 
-| state | favourite: team-halves | favourite O/E [95% interval] | underdog: team-halves | underdog O/E [95% interval] |
+| state | favorite: team-halves | favorite O/E [95% interval] | underdog: team-halves | underdog O/E [95% interval] |
 |---|---|---|---|---|
 | behind by 3+ | 248 | 0.9650 [0.8330, 1.1007] | 1,006 | 1.0169 [0.9389, 1.0952] |
 | behind by 2 | 1,430 | 1.0717 [1.0141, 1.1302] | 3,273 | 1.0773 [1.0289, 1.1273] |
@@ -93,7 +93,7 @@ Each side's second-half rate is multiplied by the O/E of its half-time state (th
 
 - **The yardstick:** `ALL/ODDS_YARDSTICK.md` (`analysis/methods/yardstick.py`), with the same first-half share, 0.4471.
 - **Team-halves:** two rows per match, one for each team. Each row has the team's half-time state, its second-half goals (full-time minus half-time goals) and its expected second-half goals: (1 − 0.4471) times its fitted rate.
-- **Favourite:** the side with the higher Shin win probability.
+- **Favorite:** the side with the higher Shin win probability.
 - **O/E and intervals:** the sum of the observed goals, divided by the sum of the expected goals. A cluster bootstrap over the 144 league-seasons gives the interval, with 2,000 resamples (`analysis/stats.py:observed_expected`). The two rows of a match are in the same league-season, so they stay together.
 - **The gap:** the completion from the half-time score that happened (`analysis/methods/yardstick.py:completion_given_ht`), with each side's second-half rate multiplied by the O/E of its state. A level half-time has no completion, so its factor has no effect.
 - **Season cohorts:** 2024 holds the seasons 2024 and 2024-2025. 2025 holds 2025 and 2025-2026.
@@ -105,5 +105,5 @@ Each side's second-half rate is multiplied by the O/E of its half-time state (th
 - **The neutral point is not exactly 1.** The yardstick expects slightly too many goals in all matches (`ALL/ODDS_YARDSTICK.md`, C1: 0.9888). The second-half expectation carries that ratio.
 - **A small rate change moves a rare completion a lot.** The side behind by 2 scores 1.0751 times the yardstick (C2). But its completion is 1.7139 times the yardstick (`ALL/ODDS_YARDSTICK.md`, C4). This agrees with the structural card "Sensitivity to the second-half rates" (`notes/REFERENCE/MARKET_COMEBACKS.md`).
 - **No minutes.** The schedule has the half-time and full-time scores only. When the second-half goals come is a question for the live page (`notes/WORKING/IDEAS_2026-10-01.md` idea 2b, step 8).
-- **Looks:** 7 states for all matches; 7 for each of the 2 cohorts; 14 for the favourite and the underdog; 16 for the 8 half-time scores; 5 groups of first-half goals; 4 sets of rates. The claims come from these 60 numbers.
+- **Looks:** 7 states for all matches; 7 for each of the 2 cohorts; 14 for the favorite and the underdog; 16 for the 8 half-time scores; 5 groups of first-half goals; 4 sets of rates. The claims come from these 60 numbers.
 - **Not profit.** A faster side behind does not show value without the in-play prices, and the project is pre-match only.

@@ -22,7 +22,7 @@ it does not, the correction is stated. Numbering continues from `notes/ESOTERIC_
    calibration). That is right when the product is a *calibrated price*, for example 7+
    probabilities. It is the wrong judge when the product is a *candidate shortlist*. A rule
    hitting 20% on 35 matches (3.6× the base rate) scores AUC 0.527
-   (`notes/BEHAVIOURAL_RESULTS.md` §1), so global scores cannot see it. Candidate questions use
+   (`notes/BEHAVIORAL_RESULTS.md` §1), so global scores cannot see it. Candidate questions use
    the hit rate in a fixed top-N slate.
 2. **The market comes first, not eighth.** The proposal puts "do the models contain
    information the market lacks?" last, as Hypothesis 8. Here it is the gate.
@@ -59,7 +59,7 @@ Verdicts:
 | 13 | Gaussian-process team strength | LOW | have | — |
 | 14 | Hidden Markov models | LATER, in-play | partial | minute-bucket states (idea 8) |
 | 15 | Hawkes processes | TRY, in-play | have (goal minutes) | "does conceding change scoring intensity?" |
-| 16 | Competing-risks survival | TRY, in-play | have | generalises F11 to every minute |
+| 16 | Competing-risks survival | TRY, in-play | have | generalizes F11 to every minute |
 | 17 | Joint event models | LATER | missing (shots, corners per minute) | — |
 | 18 | Causal forests / double ML | LOW now | — | only with a clean pre-match treatment |
 | 19 | Quantile regression | LOW | — | — |
@@ -114,14 +114,14 @@ produces clustered goals with no excitation at all. Fitted naively, "conceding r
 scoring" appears whether or not it is true. Condition `μ` on B's pre-match rates, and give
 each match its own random effect.
 
-**16 — Competing risks.** From "trailing by one at minute t": equaliser vs the leader scores
-again vs full time. This generalises F11 (the half-time completion model) to every minute.
+**16 — Competing risks.** From "trailing by one at minute t": equalizer vs the leader scores
+again vs full time. This generalizes F11 (the half-time completion model) to every minute.
 Pre-match it cannot help: the pre-match bottleneck is the *half-time state* (RESULTS §3),
 which this model takes as given. In-play (idea 8) it is the right first model.
 
 **17 — Joint event models.** Needs shots and corners per minute, which are not scraped. When
 it becomes possible, apply the ordering check of `notes/RELIABILITY_SCREEN_2026-09-23.md` §4:
-5 of 8 apparent red-card comebacks had the red *after* the equaliser.
+5 of 8 apparent red-card comebacks had the red *after* the equalizer.
 
 **18 — Causal forests / double ML.** The proposal's example, "the effect of conceding first on
 comeback probability", is partly true by definition: a team must concede to trail at
@@ -138,7 +138,7 @@ cleanly.
 **21–22 — Extreme value theory.** EVT's asymptotics need continuous, unbounded tails. Goal
 totals are small counts, and the 7+ tail is estimated directly (F13, family O). The useful
 half of 22, "does the market misprice tails?", needs odds on tail lines (O4.5, O5.5, big
-margins), which are not scraped. The favourite–longshot part is ESOTERIC #2 (LEAGUE_STUDY F6).
+margins), which are not scraped. The favorite–longshot part is ESOTERIC #2 (LEAGUE_STUDY F6).
 
 **23–24 — Model averaging and stacking.** Prefer stacking: when no candidate model is true, BMA
 piles its weight onto one of them (Yao, Vehtari, Simpson & Gelman, 2018). For stacking,

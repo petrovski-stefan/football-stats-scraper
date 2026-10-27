@@ -55,7 +55,7 @@ finished matches scored above or below their opening lines.
   any match that kicks off before a round-mate has finished. S3.14 is 0 for 32.9% of matches
   (`notes/ANALYSIS/SCHEDULE/WHOLE_CORPUS/ALL/ROUND_FIELDS.md`, C2).
 - **S3.19 against S3.20:** the difference is how far the round's finished matches scored above
-  or below their opening lines, computed at analysis time (2789361: +0.08). It is not centred
+  or below their opening lines, computed at analysis time (2789361: +0.08). It is not centered
   at 0: the opening line is the market's 50/50 point, not its expected goals, and a match
   scores 0.126 goals above its line on average (+0.22 at a line of 2, +0.01 at 3.5; `ROUND_FIELDS.md`
   C4), so a
@@ -127,7 +127,7 @@ rules were compared on the 7 files: per round (froze rounds at stale dates when 
 brought forward), per 3-day piece of a round, and per match with 2 h 30 min. The user chose the
 last: it never leaves out a finished result, needs no extra setting, and is right for the final
 rounds, where results earlier in the same round change what teams play for. The rebuilt table
-equalled the page's round-24 table for Chelsea, Arsenal and Man City.
+equaled the page's round-24 table for Chelsea, Arsenal and Man City.
 
 ## B2. Half-time / full-time record (team view)
 

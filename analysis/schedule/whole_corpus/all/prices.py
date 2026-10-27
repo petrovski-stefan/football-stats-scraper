@@ -43,7 +43,7 @@ AH_BANDS = (
     HandicapBand("away gives 1 or more", -np.inf, -1.0),
 )
 # The quantiles of the margin table and the goal totals of the tail table (7+ and its
-# neighbours), chosen on 2026-10-19.
+# neighbors), chosen on 2026-10-19.
 MARGIN_QUANTILES = (0.01, 0.05, 0.5, 0.95, 0.99)
 TAIL_GOALS = (5, 6, 7, 8)
 
@@ -51,7 +51,7 @@ TAIL_GOALS = (5, 6, 7, 8)
 def settle(metric: np.ndarray, line: np.ndarray, price: np.ndarray) -> np.ndarray:
     """The profit per unit stake of a bet that wins when `metric` is above `line`, Asian rules.
 
-    A quarter line splits the stake between its two neighbours (2.25: half on 2.0, half on
+    A quarter line splits the stake between its two neighbors (2.25: half on 2.0, half on
     2.5). On a whole line, a metric equal to it returns that part of the stake.
     """
 

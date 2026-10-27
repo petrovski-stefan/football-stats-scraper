@@ -26,7 +26,7 @@ O/E is the observed count divided by the count that the yardstick expects. 1 mea
 | C2 | Comebacks happen more often than the yardstick expects, by about a quarter | O/E 1.2427 [1.1885, 1.2981] (1,891 against 1,521.7) | 36,237 | yes: 1.2317 [1.1532, 1.3144] in 2024, 1.2532 [1.1849, 1.3262] in 2025 | exploratory |
 | C3 | The excess is in link 2, the completion from the half-time score. Link 1, the decisive half-time, is near the yardstick | link 2: 1.2371 [1.1847, 1.2901]. Link 1: 0.9924 [0.9829, 1.0016] | 36,237 (21,412 decisive half-times) | yes. Link 2: 1.2313 [1.1514, 1.3135] and 1.2426 [1.1784, 1.3074]. Link 1: 0.9890 [0.9771, 0.9999] and 0.9957 [0.9816, 1.0095] | exploratory |
 | C4 | The completion excess is largest after a deficit of 2 goals or more | 1.7139 [1.4607, 1.9662] (163 against 95.1). After a deficit of 1: 1.2054 [1.1549, 1.2576] | 5,957 and 15,455 half-times | not measured | exploratory |
-| C5 | Comebacks exceed the yardstick at every strength of the favourite | O/E from 1.1620 to 1.3033 in the 7 bands. The lowest lower bound is 1.0199 | 36,237 | not measured | exploratory |
+| C5 | Comebacks exceed the yardstick at every strength of the favorite | O/E from 1.1620 to 1.3033 in the 7 bands. The lowest lower bound is 1.0199 | 36,237 | not measured | exploratory |
 | C6 | The comeback excess is largest at low expected goals, and smallest at high expected goals | up to 2.2 expected goals: 1.5472 [1.2029, 1.9030]. Above 3.4: 1.0759 [0.9356, 1.1976]. The 4 bands between: 1.2172 to 1.2995 | 1,774 and 2,708 | not measured | exploratory |
 | C7 | 7+ goals happen less often than the yardstick expects | O/E 0.8250 [0.7644, 0.8853] (812 against 984.3) | 36,237 | yes: 0.8369 [0.7469, 0.9274] in 2024, 0.8137 [0.7362, 0.8911] in 2025 | exploratory |
 | C8 | 0-0 and 1-1 happen a little more often than the yardstick expects | 0-0: 1.0577 [1.0140, 1.1022]. 1-1: 1.0580 [1.0250, 1.0891] | 36,237 | 1-1 yes: 1.0550 [1.0101, 1.0983], 1.0610 [1.0163, 1.1074]. 0-0 only in 2024: 1.0823 [1.0197, 1.1500]; 2025: 1.0340 [0.9696, 1.1026] | exploratory |
@@ -51,9 +51,9 @@ O/E is the observed count divided by the count that the yardstick expects. 1 mea
 
 The observed mean is 2.7476 goals per match: 1.2284 in the first half and 1.5192 in the second.
 
-## By the favourite's win chance
+## By the favorite's win chance
 
-The favourite is the side with the higher Shin win probability. Each cell is O/E [95% interval]. The last column is the observed first-half share of the goals.
+The favorite is the side with the higher Shin win probability. Each cell is O/E [95% interval]. The last column is the observed first-half share of the goals.
 
 | win chance | matches | goals | comeback | link 1 | link 2 | 7+ goals | first-half share |
 |---|---|---|---|---|---|---|---|
@@ -84,21 +84,21 @@ Decisive half-times only. "Expected" is the yardstick's completion from the half
 
 | who is behind at half-time | half-times | observed | expected | O/E [95% interval] |
 |---|---|---|---|---|
-| the favourite | 7,662 | 1,212 | 957.3 | 1.2661 [1.1975, 1.3346] |
+| the favorite | 7,662 | 1,212 | 957.3 | 1.2661 [1.1975, 1.3346] |
 | the underdog | 13,750 | 679 | 571.3 | 1.1885 [1.1060, 1.2701] |
 | by 1 goal | 15,455 | 1,728 | 1,433.5 | 1.2054 [1.1549, 1.2576] |
 | by 2 goals or more | 5,957 | 163 | 95.1 | 1.7139 [1.4607, 1.9662] |
 | the home side | 9,233 | 1,075 | 850.6 | 1.2638 [1.1957, 1.3337] |
 | the away side | 12,179 | 816 | 678.0 | 1.2036 [1.1223, 1.2824] |
 
-The excess is in every split. The favourite and the underdog, and the home side and the away side, have intervals that overlap.
+The excess is in every split. The favorite and the underdog, and the home side and the away side, have intervals that overlap.
 
 ## The first-half share
 
 The yardstick splits each rate into halves with one share: 0.4471 of all goals came in the first half.
 
-- By the favourite's win chance: 0.4416 to 0.4530. By expected goals: 0.4422 to 0.4563.
-- The favourite's goals: 0.4480 [0.4443, 0.4516]. The underdog's goals: 0.4457 [0.4412, 0.4501].
+- By the favorite's win chance: 0.4416 to 0.4530. By expected goals: 0.4422 to 0.4563.
+- The favorite's goals: 0.4480 [0.4443, 0.4516]. The underdog's goals: 0.4457 [0.4412, 0.4501].
 - Per season cohort: 0.4482 [0.4431, 0.4525] in 2024, 0.4460 [0.4422, 0.4500] in 2025.
 - Other shares: with 0.4271, the yardstick expects 1,572.8 comebacks (O/E 1.2023). With 0.4671, it expects 1,466.8 (O/E 1.2892).
 
@@ -109,19 +109,19 @@ So the share changes by about 0.01 between bands. A change of 0.02 does not remo
 - **Prices:** Bet365's opening ("Initial") prices from the league page: the 1X2 (S1.16–18) and the O/U line with its two prices (S1.19–21). Bet365 publishes them about 7 days before kickoff.
 - **Margin:** the 1X2 margin goes by Shin's method (`analysis/methods/shin.py`; `ALL/SHIN.md`, C2–C4). The O/U margin goes proportionally (S2.24). It is a two-way market near 50/50, where the two methods are close.
 - **The model:** the basic goal model (`notes/REFERENCE/MARKET_COMEBACKS.md`, "The basic goal model"): independent Poisson goals per team.
-- **The fit:** a grid of home and away rates from 0.02 to 6.00, in steps of 0.02. For each match, the grid point nearest to three market numbers: Shin's home and away win probabilities, and the fair over chance at the opening line. The distance is Euclidean, in probability, with one KD-tree per line. A quarter line (2.25) splits the stake between its two neighbours. An integer line returns the stake when the total equals it (`analysis/methods/yardstick.py:fair_over`).
+- **The fit:** a grid of home and away rates from 0.02 to 6.00, in steps of 0.02. For each match, the grid point nearest to three market numbers: Shin's home and away win probabilities, and the fair over chance at the opening line. The distance is Euclidean, in probability, with one KD-tree per line. A quarter line (2.25) splits the stake between its two neighbors. An integer line returns the stake when the total equals it (`analysis/methods/yardstick.py:fair_over`).
 - **The fit error:** median 0.0106, 99th percentile 0.0295. 12 matches have an error above 0.05. The largest is 0.2239: match 2592387, Holland Eredivisie 2024-2025.
 - **Halves:** one first-half share for all matches, 0.4471. It is the share of all goals of the priced matches that came in the first half.
 - **Expected values per match:** the comeback chance (for each half-time deficit d, the chance to be behind by d at half-time, times the chance to win the second half by more than d); the chance of a decisive half-time; the completion from the half-time score that happened; the chances of 7+ goals, 0-0 and 1-1; and the goals.
 - **Links:** link 1 is a decisive half-time. Link 2 is the completion from the half-time score (`notes/REFERENCE/MARKET_COMEBACKS.md`, "The two links").
 - **O/E and intervals:** the sum of the observed values, divided by the sum of the expected values. A cluster bootstrap over the 144 league-seasons gives the interval, with 2,000 resamples (`analysis/stats.py:cluster_bootstrap_ratio_ci`).
-- **Bands:** the favourite's Shin win probability, cut at 0.40, 0.45, 0.50, 0.55, 0.60 and 0.70. The expected goals, cut at 2.2, 2.5, 2.8, 3.1 and 3.4.
+- **Bands:** the favorite's Shin win probability, cut at 0.40, 0.45, 0.50, 0.55, 0.60 and 0.70. The expected goals, cut at 2.2, 2.5, 2.8, 3.1 and 3.4.
 - **Season cohorts:** 2024 holds the seasons 2024 and 2024-2025 (17,756 matches). 2025 holds 2025 and 2025-2026 (18,481).
 
 ## Caveats
 
 - **The share comes from the same goals.** The first-half share is one parameter, taken from the outcomes of these matches. It also helps link 1: the model's first-half goals equal the observed ones, up to the goal ratio of C1. So link 1 near 1 is a weak check. For the same reason, this doc gives no O/E for each half: it would equal C1 by construction.
-- **Calibration of the yardstick (rule 3).** The goal O/E goes from 1.0231 at up to 2.2 expected goals to 0.9702 above 3.4. So the prices spread the expected goals a little too wide. Link 1 goes from 0.9713 for the most balanced matches to 1.0240 for the strongest favourites. Both changes are small next to C2.
+- **Calibration of the yardstick (rule 3).** The goal O/E goes from 1.0231 at up to 2.2 expected goals to 0.9702 above 3.4. So the prices spread the expected goals a little too wide. Link 1 goes from 0.9713 for the most balanced matches to 1.0240 for the strongest favorites. Both changes are small next to C2.
 - **By league:** this doc does not test the yardstick per league. `PER_LEAGUE/ODDS_YARDSTICK.md` does that.
 - **No score effects in the model.** The basic goal model keeps each rate constant in a half, whatever the score. C3 and C4 show that the second half turns more results around than that model expects. They do not show why. `ALL/SCORE_EFFECTS.md` measures the second-half rates after each half-time score.
 - **The tail.** The O/U price fixes the chance of goals above the line, not the chance of 7 or more. C7 says that the model's tail is too heavy for these matches.

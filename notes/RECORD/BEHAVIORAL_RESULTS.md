@@ -1,4 +1,4 @@
-# RESULTS — the behavioural-profile candidate rule
+# RESULTS — the behavioral-profile candidate rule
 
 **Group: Record.** Do not edit it. Add a dated erratum. Only the user can decide an edit.
 
@@ -10,7 +10,7 @@ frozen** rather than fitted.
 session records, not from a preserved transcript — no raw output file survives (the same
 gap `notes/PREREGISTRATION.md` A7 records for the F12 holdout). The figures below are the
 ones that were reported at the time. Treat them as a faithful record of a measurement
-that was made, not as a reproducible artefact: no code for this rule is in the repo, so
+that was made, not as a reproducible artifact: no code for this rule is in the repo, so
 re-deriving it means re-implementing it from §2.
 
 Companions: `notes/RESULTS.md`, `notes/FILTER_RESULTS.md`.
@@ -105,7 +105,7 @@ actually made of:
 | total goals | **+0.006** |
 | the market price | +0.05 |
 
-A comeback requires `HT-decisive AND total ≥ 3`. Team behavioural history forecasts
+A comeback requires `HT-decisive AND total ≥ 3`. Team behavioral history forecasts
 neither. This is the same wall `RESULTS.md` §3 hit from the other direction — there, a
 bookmaker's full information beat a constant on the half-time state by 0.64%; here, a
 team's own recovery and collapse history correlates with it at 0.004.
@@ -124,7 +124,7 @@ version dies too, on this corpus.
    outcomes, first screen it **outcome-free for correlation with the market price**. A
    rule orthogonal to the market is orthogonal to the best known signal, and §4 shows that
    this is detectable without spending a test.
-3. **The negative is scoped to these two leagues.** Re-testing behavioural profiles
+3. **The negative is scoped to these two leagues.** Re-testing behavioral profiles
    belongs to the unsurveyed-league extension survey, not to EPL and Ekstraklasa.
 
 ## 6. Limits

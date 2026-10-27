@@ -8,7 +8,7 @@ that best reproduce the market: Shin's home and away probabilities from the open
 halves. The four rates then give the model's chances of a comeback, a decisive half-time,
 7+ goals, 0-0 and 1-1, and of a completion from the half-time score that happened.
 
-The fit is a nearest neighbour on a grid of rate pairs, one KD-tree per O/U line, in the
+The fit is a nearest neighbor on a grid of rate pairs, one KD-tree per O/U line, in the
 space of (home win, away win, fair over) probabilities. Three market numbers meet two
 rates, so the fit is a least-squares compromise, and `fit_error` says how far it is.
 """
@@ -71,7 +71,7 @@ def build_grid(rates: np.ndarray = RATES) -> Grid:
 def fair_over(total: np.ndarray, line: float) -> np.ndarray:
     """The fair over chance W / (W + L) at an Asian goal line, for Poisson goal totals.
 
-    A quarter line (2.25) splits the stake between its two neighbours (2.0 and 2.5). An
+    A quarter line (2.25) splits the stake between its two neighbors (2.0 and 2.5). An
     integer line returns the stake when the total equals it, so the push drops out.
     """
 

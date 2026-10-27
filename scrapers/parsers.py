@@ -169,8 +169,8 @@ def parse_ou_odds(row: Tag) -> OverUnderOdds:
 def parse_ah_odds(row: Tag) -> HandicapOdds:
     """Read the row's Asian Handicap cells; all None when the row has fewer than three.
 
-    Sign convention, verified 10/10 against the 1X2 favourite on live rows:
-    **positive means the home side is favoured** and gives the handicap.
+    Sign convention, verified 10/10 against the 1X2 favorite on live rows:
+    **positive means the home side is favored** and gives the handicap.
     """
 
     cells = _odds_cells(row)

@@ -85,7 +85,7 @@ The card also gives the count against the count that the odds expect. `ALL/ODDS_
 ## Caveats
 
 - **Two identities, not findings.** The comeback rate is link 1 × link 2, and "home team behind" plus "away team behind" is link 1. Both are true by definition (`notes/REFERENCE/MARKET_COMEBACKS.md`, "The two links").
-- **The direction of C3 is structural.** On average the home team is the stronger side. Under the goal model, the stronger side is behind less often and wins from behind more often (`notes/REFERENCE/MARKET_COMEBACKS.md`, "Favourite and underdog"). So only the sizes in C3 are empirical.
+- **The direction of C3 is structural.** On average the home team is the stronger side. Under the goal model, the stronger side is behind less often and wins from behind more often (`notes/REFERENCE/MARKET_COMEBACKS.md`, "Favorite and underdog"). So only the sizes in C3 are empirical.
 - **The fall by deficit is structural.** Under the goal model, the completion always falls as the deficit grows (`notes/REFERENCE/MARKET_COMEBACKS.md`, "Deficit size"). The table gives the sizes.
 - **Raw rates, not "beyond the odds".** These rates do not tell if a match has more comebacks than its prices expect. `ALL/ODDS_YARDSTICK.md` does.
 - **The corpus was chosen.** Its 73 leagues stayed because their odds coverage was complete (`PER_LEAGUE/ODDS_COVERAGE.md`, Caveats). The rates describe these leagues, not football in general.

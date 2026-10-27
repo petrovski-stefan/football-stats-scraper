@@ -25,7 +25,7 @@ fed the aggregate beside it.
 What timing buys that the existing half-split features do not:
 
   - `conceded_pre_ht_rate` — goals conceded in minutes 36-45, the window that actually
-    manufactures the half-time deficit a comeback has to reverse. `BEHAVIOURAL_RESULTS`
+    manufactures the half-time deficit a comeback has to reverse. `BEHAVIORAL_RESULTS`
     tested whole-half splits and found corr +0.004 against HT-decisive; this is the same
     idea at the resolution where a mechanism could plausibly live.
   - `late_goal_rate` / `late_conceded_rate` — the share arriving after minute 75, which

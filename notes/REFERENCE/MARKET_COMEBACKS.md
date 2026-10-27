@@ -106,7 +106,7 @@ The bet uses the official score at HT and at FT.
 - **HT score:** It includes the added time of the first half.
 - **FT score:** It is the score after normal time and its added time. Extra time and penalties do not count.
 - **Own goals:** An own goal counts for the team that the scoreboard gives it to.
-- **Cancelled goals:** A goal that the referee cancels does not count.
+- **Canceled goals:** A goal that the referee cancels does not count.
 
 #### Abandoned and awarded matches
 
@@ -253,7 +253,7 @@ P(X − Y = k) = (λ/μ)^k × P(X − Y = −k)    for every k ≥ 1
 - **Kind:** structural.
 - **Basis:** proof. Write each side as a sum over the goals of the count that loses. Each term on the left is (λ/μ)^k times the matching term on the right.
 - **So:** If λ > μ, every win by k goals is more likely than the loss by k goals. So, under the basic model, the team with more expected goals has the higher chance to win. A team's goals in the match are the sum of its goals in the two halves, so they also have a Poisson distribution.
-- **Use in this file:** The proofs about the favourite use this rule.
+- **Use in this file:** The proofs about the favorite use this rule.
 
 #### The example match
 
@@ -267,9 +267,9 @@ The example match in this file has these invented rates:
 
 - **Kind:** invented input.
 - 44% of the expected goals come in the first half.
-- **Favourite:** In this file, the *favourite* is the team with more expected goals in the match. Here, that is the home team: 1.4 against 1.1. Under the basic model, by [the mirror rule](#the-mirror-rule), the favourite also has the higher chance to win.
-- **Market favourite:** The *market favourite* is the team with the shorter win odds. If the model fits the market, the favourite and the market favourite are the same team.
-- **Advantage:** The *advantage* is the favourite's rate divided by the other team's rate, in one half. Here it is 1.2 in the first half (0.6 ÷ 0.5) and 1.33 in the second half (0.8 ÷ 0.6).
+- **Favorite:** In this file, the *favorite* is the team with more expected goals in the match. Here, that is the home team: 1.4 against 1.1. Under the basic model, by [the mirror rule](#the-mirror-rule), the favorite also has the higher chance to win.
+- **Market favorite:** The *market favorite* is the team with the shorter win odds. If the model fits the market, the favorite and the market favorite are the same team.
+- **Advantage:** The *advantage* is the favorite's rate divided by the other team's rate, in one half. Here it is 1.2 in the first half (0.6 ÷ 0.5) and 1.33 in the second half (0.8 ÷ 0.6).
 
 #### Worked example: one path
 
@@ -332,10 +332,10 @@ In the example match, growing all four rates by the same factor gives more comeb
 
 - **Why:** More first-half goals give fewer HT draws. More second-half goals give the trailing team more chances.
 - **Size:** In this example, each extra 0.5 expected goals adds about 1 percentage point. The chance is still increasing at 40 expected goals (18.43%).
-- **Proof that it cannot increase for ever:** Take a favourite with the higher rate in both halves. Grow all four rates without limit. In each half, the mean goal difference then grows faster than its spread. So the favourite is almost never behind at HT, and the underdog almost never wins the second half (Chebyshev's inequality). Every comeback needs one of these two events. So the comeback chance goes to 0. A chance that is more than 0 and goes to 0 cannot increase at every step.
+- **Proof that it cannot increase for ever:** Take a favorite with the higher rate in both halves. Grow all four rates without limit. In each half, the mean goal difference then grows faster than its spread. So the favorite is almost never behind at HT, and the underdog almost never wins the second half (Chebyshev's inequality). Every comeback needs one of these two events. So the comeback chance goes to 0. A chance that is more than 0 and goes to 0 cannot increase at every step.
 - **Where the chance is highest (examples):** With 44% of the goals in the first half:
-  - favourite's share 70%: at about 10 expected goals (8.30%);
-  - favourite's share 90%: at about 5 expected goals (2.17%).
+  - favorite's share 70%: at about 10 expected goals (8.30%);
+  - favorite's share 90%: at about 5 expected goals (2.17%).
   - In these two examples, the more one-sided match has its highest point at a lower total.
 - **Trap:** More expected goals do not always give more comebacks. The result also depends on where the extra goals go:
   - **Only to the first half:** The chance increases, then it decreases. Example, with 1.4 second-half goals: 4.16% at 2.0 first-half goals, about 3.3% at 5.0.
@@ -358,42 +358,42 @@ For a fixed total rate and fixed team shares, the comeback chance is highest at 
 - **Why:** A comeback needs at least 1 goal before HT and at least 2 goals after HT.
 - **Where it is:** In this example, near 30%. Its place depends on the rates.
 
-#### Favourite and underdog
+#### Favorite and underdog
 
-A favourite with the higher rate in both halves is behind at HT less often. When it is behind, it wins more often.
+A favorite with the higher rate in both halves is behind at HT less often. When it is behind, it wins more often.
 
 - **Kind:** structural.
 - **Basis:** proof, in two parts. Both parts use [the mirror rule](#the-mirror-rule):
   1. **Behind less often:** Apply the rule to the first half.
-  2. **Wins more often when behind:** From each deficit, the favourite wins more often: apply the rule to the second half. Also, when the favourite is behind, its deficit is more often small: apply the rule to the first half. A small deficit is easier to remove.
+  2. **Wins more often when behind:** From each deficit, the favorite wins more often: apply the rule to the second half. Also, when the favorite is behind, its deficit is more often small: apply the rule to the first half. A small deficit is easier to remove.
 - **Example:** 2.5 expected goals, 44% in the first half. Change only the home team's share of the expected goals. The share is the same in both halves:
 
 | home share of the goals | 50% | 60% | 70% | 80% |
 |---|---|---|---|---|
 | home behind at HT | 27.93% | 20.99% | 14.64% | 8.98% |
 | home then wins | 7.23% | 11.49% | 16.99% | 23.76% |
-| P(2/1): comeback by the favourite | 2.02% | 2.41% | 2.49% | 2.13% |
+| P(2/1): comeback by the favorite | 2.02% | 2.41% | 2.49% | 2.13% |
 | P(1/2): comeback by the underdog | 2.02% | 1.46% | 0.87% | 0.39% |
 | P(comeback) | 4.04% | 3.87% | 3.36% | 2.53% |
 
 #### Which comeback is more likely
 
-If the favourite's [advantage](#the-example-match) is at least as large in the second half as in the first half, a comeback by the favourite is more likely than a comeback by the underdog.
+If the favorite's [advantage](#the-example-match) is at least as large in the second half as in the first half, a comeback by the favorite is more likely than a comeback by the underdog.
 
 - **Kind:** structural.
-- **Basis:** proof. Write both comeback chances as sums over the deficit d and the second-half margin k, with k ≥ d + 1. By the mirror rule, each term for the favourite is (second-half advantage)^k ÷ (first-half advantage)^d times the matching term for the underdog. With the condition, this factor is at least the second-half advantage, which is more than 1.
-- **A common case:** The same share of the expected goals in both halves gives the same advantage in both halves. So the condition is true for every column of the [Favourite and underdog](#favourite-and-underdog) table.
+- **Basis:** proof. Write both comeback chances as sums over the deficit d and the second-half margin k, with k ≥ d + 1. By the mirror rule, each term for the favorite is (second-half advantage)^k ÷ (first-half advantage)^d times the matching term for the underdog. With the condition, this factor is at least the second-half advantage, which is more than 1.
+- **A common case:** The same share of the expected goals in both halves gives the same advantage in both halves. So the condition is true for every column of the [Favorite and underdog](#favorite-and-underdog) table.
 - **Example:** In the example match, the advantage is 1.2 in the first half and 1.33 in the second half. So 2/1 (2.48%) is more likely than 1/2 (1.55%).
-- **Limit:** Without the condition, the result can reverse. Example: the favourite's rates are 1.0 and 0.9 (first half, second half), and the underdog's rates are 0.4 and 0.8. The advantage falls from 2.5 to 1.125. The favourite's comeback chance is 1.60%. The underdog's comeback chance is 3.23%.
+- **Limit:** Without the condition, the result can reverse. Example: the favorite's rates are 1.0 and 0.9 (first half, second half), and the underdog's rates are 0.4 and 0.8. The advantage falls from 2.5 to 1.125. The favorite's comeback chance is 1.60%. The underdog's comeback chance is 3.23%.
 
 #### Balance
 
 In the checked settings, a balanced match gives the most comebacks. Near balance, the effect is small.
 
 - **Kind:** structural.
-- **Basis:** grid check, 1,210 settings: expected goals 1 to 6 in steps of 0.5; first-half share 30%, 40%, 44%, 50% or 60%; favourite's share 52% to 94% in steps of 2%; the same share in both halves. This file has no proof.
-- **Example:** In the [Favourite and underdog](#favourite-and-underdog) table: 4.04% at a 50% share, 3.87% at 60%, 2.53% at 80%.
-- **Also in this example:** The favourite's comeback chance changes little as the favourite becomes stronger. It falls only for a very strong favourite. The underdog's comeback chance falls fast.
+- **Basis:** grid check, 1,210 settings: expected goals 1 to 6 in steps of 0.5; first-half share 30%, 40%, 44%, 50% or 60%; favorite's share 52% to 94% in steps of 2%; the same share in both halves. This file has no proof.
+- **Example:** In the [Favorite and underdog](#favorite-and-underdog) table: 4.04% at a 50% share, 3.87% at 60%, 2.53% at 80%.
+- **Also in this example:** The favorite's comeback chance changes little as the favorite becomes stronger. It falls only for a very strong favorite. The underdog's comeback chance falls fast.
 
 #### The goal total after the match
 
@@ -406,7 +406,7 @@ If you know the final goal total, multiplying all four rates by the same number 
 
 #### Comeback rate by final goal total
 
-In the checked settings, the comeback rate by final goal total goes up and down: each odd total is above its even neighbours.
+In the checked settings, the comeback rate by final goal total goes up and down: each odd total is above its even neighbors.
 
 - **Kind:** structural, with a definitional cause.
 - **Basis:** example, and a grid check over 9 settings: first-half share 30%, 44% or 60%; home share 50%, 65% or 80%; final totals 3 to 8. The expected total does not change these rates, by [the rule above](#the-goal-total-after-the-match).
@@ -493,7 +493,7 @@ The *overround* is the sum of the implied probabilities of all selections, minus
 
 #### Margin on long odds
 
-Bookmakers often put a larger part of the margin on long odds. This is the favourite–longshot bias.
+Bookmakers often put a larger part of the margin on long odds. This is the favorite–longshot bias.
 
 - **Kind:** empirical. It is an empirical market pattern that betting research reports. Its size in a given market needs data.
 - **Why it matters:** The comeback selections have long odds. So the margin can be a large part of their price.
@@ -590,7 +590,7 @@ All questions in this section are empirical. Only data can answer them. This fil
 
 1. What are the four rates of a match? How much information about them do the market odds give?
 2. What share of the goals comes in the first half? Is the share different between leagues?
-3. Is a favourite's advantage larger in the first half or in the second half?
+3. Is a favorite's advantage larger in the first half or in the second half?
 4. Do real low scores and real goal counts differ from the basic model? By how much?
 5. Does the comeback chance increase with the expected goals by the amount that the model gives?
 6. Do real comeback rates by final goal total follow the pattern of the model?
@@ -656,11 +656,11 @@ One basis per row. No row mixes a proof with a grid check or an example.
 | In the example match, growing all four rates by one factor gives more comebacks, at least up to 40 expected goals. | example | [Expected goals](#expected-goals) |
 | If one team has the higher rate in both halves, growing all four rates without limit takes the comeback chance to 0. | proof | [Expected goals](#expected-goals) |
 | For a fixed total rate and fixed team shares, every highest comeback chance is at a first-half share between the two ends. | proof | [First half and second half](#first-half-and-second-half) |
-| A favourite with the higher rate in both halves is behind less often. When it is behind, it wins more often. | proof | [Favourite and underdog](#favourite-and-underdog) |
-| If the favourite's advantage is not smaller in the second half, its comeback is more likely than the underdog's. | proof | [Which comeback is more likely](#which-comeback-is-more-likely) |
+| A favorite with the higher rate in both halves is behind less often. When it is behind, it wins more often. | proof | [Favorite and underdog](#favorite-and-underdog) |
+| If the favorite's advantage is not smaller in the second half, its comeback is more likely than the underdog's. | proof | [Which comeback is more likely](#which-comeback-is-more-likely) |
 | In the checked settings, a balanced match gives the most comebacks, and near balance the effect is small. | grid check | [Balance](#balance) |
 | Given the final total, multiplying all four rates by one number does not change the comeback chance. | proof | [The goal total after the match](#the-goal-total-after-the-match) |
-| In the checked settings, comeback rates by final total go up and down: each odd total is above its even neighbours. | grid check | [Comeback rate by final goal total](#comeback-rate-by-final-goal-total) |
+| In the checked settings, comeback rates by final total go up and down: each odd total is above its even neighbors. | grid check | [Comeback rate by final goal total](#comeback-rate-by-final-goal-total) |
 | In the checked settings, 2-1 is the most common comeback score up to about 3.5 expected goals. | grid check | [The most common comeback scores](#the-most-common-comeback-scores) |
 | In the checked settings, a 10% increase in the trailing team's second-half rate gives about 18% more comebacks. | grid check | [Sensitivity to the second-half rates](#sensitivity-to-the-second-half-rates) |
 | Under the goal model, the main markets imply a comeback probability. | proof | [Prices that the main markets imply](#prices-that-the-main-markets-imply) |
@@ -675,4 +675,4 @@ One basis per row. No row mixes a proof with a grid check or an example.
 
 ### Empirical — measure it
 
-All the questions in [section 5](#5-open-questions). Also the size of the margin, and the favourite–longshot bias.
+All the questions in [section 5](#5-open-questions). Also the size of the margin, and the favorite–longshot bias.

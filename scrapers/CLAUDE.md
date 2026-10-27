@@ -37,7 +37,7 @@ Only this package may write to `data/finished/1_raw/` (and, until plan steps P4�
 
 ## 5. Odds
 
-- **Odds come in three flavours, one pass each.** The schedule odds column is a single three-cell widget (`ROW_ODDS_CELLS`) whose meaning depends on the header selectbox, so `driver.switch_odds_type(driver, kind)` clicks `li[type='...']` and the choice persists across round clicks. `scrapers/constants.py:ODDS_TYPES` maps our name to the DOM type and the header label it must show afterwards: `1x2` → `O` (home/draw/away), `ah` → `L` (home/**line**/away), `ou` → `T` (over/**line**/under). `scrapers/schedule.py` scrapes 1X2 first, then loops the secondary types and switches back.
+- **Odds come in three flavors, one pass each.** The schedule odds column is a single three-cell widget (`ROW_ODDS_CELLS`) whose meaning depends on the header selectbox, so `driver.switch_odds_type(driver, kind)` clicks `li[type='...']` and the choice persists across round clicks. `scrapers/constants.py:ODDS_TYPES` maps our name to the DOM type and the header label it must show afterwards: `1x2` → `O` (home/draw/away), `ah` → `L` (home/**line**/away), `ou` → `T` (over/**line**/under). `scrapers/schedule.py` scrapes 1X2 first, then loops the secondary types and switches back.
 - The switch is verified, not assumed — it returns `False` if the header label never changes, and a repaint guard waits for the first row's odds to actually change.
 - **A market the match does not carry keeps the previous market's numbers after the switch** (found 2026-10-08: 97 rows in 8 league-seasons stored their 1X2 prices as O/U and AH, one stored its AH as 1X2; never a whole round). `schedule.drop_stale_odds` empties every market whose three cells repeat another market's. Files scraped before that day still hold such rows until they are re-scraped.
 - **A round whose odds don't show is waited on, then logged** (2026-10-10). `driver.wait_for_odds` gives up after 10 s and returns False; `schedule._scrape_round` then waits `ODDS_RETRY_TIMEOUT` (30 s) more, and if the odds still don't show it stores the round without odds and logs a warning naming it. Before this the give-up was silent: two England League 2 2024-25 rounds were stored with no odds at all, though the page shows them. A slow round and a round with no odds look the same to the scraper, so the warning means "check the page", not "a bug".
@@ -45,7 +45,7 @@ Only this package may write to `data/finished/1_raw/` (and, until plan steps P4�
 - **The schedule's odds are the opening prices** (`s1_odds_<market>_open_*`): its O/U and AH equal Bet365's "Initial" row on the detail page for the reference match.
 - **For AH and O/U the informative column is the line, not the price.** nowgoal moves the handicap/goal line and holds both prices near 1.90, so `s1_odds_ah_open_line` and `s1_odds_ou_open_line` carry the signal and `s2_implied_over` / `s2_implied_ah_home` are only the tilt around it.
 - `parse_line()` handles split quarter-lines, where nowgoal hangs one minus sign off whichever half it reaches first so the sign belongs to the whole expression (`0/-0.5` → -0.25, `-1/1.5` → -1.25).
-- **Positive `ah_line` means the home side is favoured and gives the handicap.**
+- **Positive `ah_line` means the home side is favored and gives the handicap.**
 
 ## 6. Detail enrichment (second stage)
 
@@ -53,7 +53,7 @@ Only this package may write to `data/finished/1_raw/` (and, until plan steps P4�
 
 - `scrape_match_detail(driver, match_id)` is **mode-agnostic** (a future prediction mode can feed upcoming ids).
 - `enrich_finished(limit)` reads ids from `data/archived/raw/*.csv` and is **resumable** — it skips ids already in `data/archived/raw/<league>_detail.csv` and appends incrementally.
-- It runs a **`ThreadPoolExecutor` of `WORKERS = 3`**, each thread holding its own Chrome for the whole run (a Selenium session is not thread-safe to share); a lock serialises the CSV appends.
+- It runs a **`ThreadPoolExecutor` of `WORKERS = 3`**, each thread holding its own Chrome for the whole run (a Selenium session is not thread-safe to share); a lock serializes the CSV appends.
 - Detail is ~1 page render **per match** (heavy: ~380/season) — always run it resumable, not from scratch.
 - The scraper writes **nothing but that detail file**. Joining it to the base CSV is `features/enrich.py` (see `features/CLAUDE.md`).
 
@@ -85,7 +85,7 @@ Confirmed rather than assumed: measured on 12 live pages 2026-09-23, the page ca
 `td[0]` home content, `td[1]` home icon, `td[2]` `b.score` minute, `td[3]` away icon, `td[4]` away content. Two things follow, both in `scrapers/live_rows.py`, which both parsers share so they cannot drift:
 
 - **Side comes from which half of the row is populated**, not from where the name falls in the row text (a home event reads "Chukwueze S. 4 - 5 78'", an away one "90+4' Cherki R.").
-- **The event's icon is the one beside the minute**, not the first `<img>` in the row. Taking the first image names the same substitution "Sub in" on one side and "Substitution" on the other, purely because the content cell precedes the icon cell on one side and follows it on the other. That artefact is what made an early probe report 47 "Sub in" and 43 "Substitution" events.
+- **The event's icon is the one beside the minute**, not the first `<img>` in the row. Taking the first image names the same substitution "Sub in" on one side and "Substitution" on the other, purely because the content cell precedes the icon cell on one side and follows it on the other. That artifact is what made an early probe report 47 "Sub in" and 43 "Substitution" events.
 
 A substitution is **one** row: `11.png` in the icon cell, with `4.png`/`5.png` marking the two players inside the content cell.
 

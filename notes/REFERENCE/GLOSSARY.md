@@ -109,7 +109,7 @@ The bookmaker's margin: the sum of the implied probabilities, minus 100%. Other 
 - **Vig-free:** Divide each value by the sum. The home win becomes 52.6 ÷ 1.042 = 50.5%.
 - **Note:** This simple method spreads the vig evenly. Shin's method is a better method for long odds.
 
-#### Favourite–longshot bias
+#### Favorite–longshot bias
 
 Bets on long odds lose more money than bets on short odds.
 
@@ -129,9 +129,9 @@ The goal line for an over/under bet, for example 2.5 goals.
 
 A goal handicap that the bookmaker gives to one team to make the match equal.
 
-- **Example:** A line of −1.25 on the favourite means the favourite starts 1.25 goals down for the bet.
+- **Example:** A line of −1.25 on the favorite means the favorite starts 1.25 goals down for the bet.
 - **Split line:** A line such as "0/−0.5" is the mean of its two halves: −0.25.
-- **Trap:** Sources use different signs for the favourite. Check the sign convention before you compare two sources.
+- **Trap:** Sources use different signs for the favorite. Check the sign convention before you compare two sources.
 
 #### The market as the benchmark
 
@@ -281,7 +281,7 @@ A feature for round k uses only data from the rounds before k.
 
 For an event-based claim, check if the event came before or after the goals that it "explains".
 
-- **Example:** A red card seems to cause comebacks. But if the red card came after the equaliser, the comeback caused the red card.
+- **Example:** A red card seems to cause comebacks. But if the red card came after the equalizer, the comeback caused the red card.
 - **Why it matters:** An event comes after the score change as often as before it.
 - **Rule:** Every event-based claim needs this check against the goal timeline.
 

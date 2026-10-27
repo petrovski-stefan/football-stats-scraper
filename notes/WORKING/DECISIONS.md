@@ -11,12 +11,12 @@ This file holds the questions that need an owner's decision but must not block t
 ### D1 — Raise the market-orthogonality low bar above 0.05?
 
 - **Raised:** 2026-09-28, by Claude (while recording the screening bars)
-- **Question:** The low bar kills a candidate when |r| with the market is **below 0.05**. `BEHAVIOURAL_RESULTS.md` §4 puts the failed behavioural rule at **+0.05** with the market. §5.2 introduced this screen because that rule failed. So, as written, the bar passes the rule that the screen must catch.
+- **Question:** The low bar kills a candidate when |r| with the market is **below 0.05**. `BEHAVIORAL_RESULTS.md` §4 puts the failed behavioral rule at **+0.05** with the market. §5.2 introduced this screen because that rule failed. So, as written, the bar passes the rule that the screen must catch.
 - **Options:**
   1. Keep "< 0.05" (current, provisional).
   2. Make it inclusive: kill at |r| ≤ 0.05.
-  3. Raise it to a higher value (for example 0.10) that is clearly above the behavioural rule.
-- **Context:** `notes/ANALYSIS/CLAUDE.md` §6 "Screening bars"; `notes/RECORD/BEHAVIOURAL_RESULTS.md` §4, §5.
+  3. Raise it to a higher value (for example 0.10) that is clearly above the behavioral rule.
+- **Context:** `notes/ANALYSIS/CLAUDE.md` §6 "Screening bars"; `notes/RECORD/BEHAVIORAL_RESULTS.md` §4, §5.
 
 ### D2 — Is 0.80 too loose as a redundancy bound?
 
@@ -41,12 +41,12 @@ This file holds the questions that need an owner's decision but must not block t
 ### D4 — What "the market price" means for the screen
 
 - **Raised:** 2026-09-28, by Claude
-- **Question:** `BEHAVIOURAL_RESULTS.md` §4–5 says "the market price", but it does not name a column. Today the bar applies to the **largest |r| across the pre-kickoff market columns** (`implied_init_*`, `implied_live_*`, and the O/U line where it exists). The largest |r| makes the low bar easier to pass, and the high bar easier to trip.
+- **Question:** `BEHAVIORAL_RESULTS.md` §4–5 says "the market price", but it does not name a column. Today the bar applies to the **largest |r| across the pre-kickoff market columns** (`implied_init_*`, `implied_live_*`, and the O/U line where it exists). The largest |r| makes the low bar easier to pass, and the high bar easier to trip.
 - **Options:**
   1. Keep max |r| across the pre-kickoff market columns (current, provisional).
-  2. Name one column (for example the favourite's `implied_live_*` probability, or the O/U line).
+  2. Name one column (for example the favorite's `implied_live_*` probability, or the O/U line).
   3. Use one composite market score (for example the multiple correlation R of the candidate on all market columns).
-- **Context:** `notes/ANALYSIS/CLAUDE.md` §6 "Screening bars"; `notes/RECORD/BEHAVIOURAL_RESULTS.md` §4, §5.
+- **Context:** `notes/ANALYSIS/CLAUDE.md` §6 "Screening bars"; `notes/RECORD/BEHAVIORAL_RESULTS.md` §4, §5.
 
 ### D5 — Give `features.engine --self-check` a post-match leak check (engineering task)
 
@@ -64,7 +64,7 @@ This file holds the questions that need an owner's decision but must not block t
 - **Handling rule:** fix them with dated errata (in `notes/RECORD/PREREGISTRATION.md` §10, or in the amendment log of the relevant note), and with pointers from `notes/WORKING/STATE.md`. **Do not edit the historical notes' text.**
 - **Items:**
   1. *(audit #2)* **Ambiguous label.** PREREGISTRATION A8.3 gives the reliability of P(FT win | HT loss) as 0.000. It does not say if that value is split-half or depth-6. RELIABILITY_SCREEN §2 has no row for this quantity. STATE already flags it on its row. **Moot 2026-10-13:** the claim was dropped.
-  2. *(audit #3)* **Figure not found in its cited source.** RETRY_CANDIDATES §4 row 2 gives the table-vs-market divergence as 7.11%, 1.29×, p=0.060, and cites MARKET_LINE. But MARKET_LINE_FINDINGS has no such figure. Its §1 MH table (z=+1.12) does not give p=0.060. Find the run that produced the figure, or mark it unsourced. **Done 2026-10-11: marked unsourced** in the `notes/WORKING/STATE.md` row. The run was never committed. The only table columns in that corpus were the post-round positions (`home_team_position`, `away_team_position`, `position_gap`), and they leak in favour of this claim. **Moot 2026-10-13:** the claim was dropped.
+  2. *(audit #3)* **Figure not found in its cited source.** RETRY_CANDIDATES §4 row 2 gives the table-vs-market divergence as 7.11%, 1.29×, p=0.060, and cites MARKET_LINE. But MARKET_LINE_FINDINGS has no such figure. Its §1 MH table (z=+1.12) does not give p=0.060. Find the run that produced the figure, or mark it unsourced. **Done 2026-10-11: marked unsourced** in the `notes/WORKING/STATE.md` row. The run was never committed. The only table columns in that corpus were the post-round positions (`home_team_position`, `away_team_position`, `position_gap`), and they leak in favor of this claim. **Moot 2026-10-13:** the claim was dropped.
   3. *(audit #4)* **Dead path.** PREREGISTRATION A9.1 row 4 cites `notes/filter_study_raw.txt (1c5ac01)`. The file no longer exists, and MIGRATIONS has no entry for it. Add a MIGRATIONS line that points to `notes/RECORD/FILTER_STUDY_RAW.md`.
   4. *(audit #6)* **Stale planned counts.** PREREGISTRATION_FILTER §7 expects 531 excluded / 29.4 at 30% coverage (and matching rows for 20/40/50%). It calculated them from the ~1,773 usable matches. But the walk-forward evaluated n=1,565, so the actual figures are 469 / 26.7 (FILTER_RESULTS §1). This needs a dated amendment in PREREGISTRATION_FILTER §9.
   5. *(audit #7)* **One n for two measurements.** The STATE row "Market O/U 2.5 line ranks the environment" puts AUC 0.592 (MARKET_LINE §2, environment target, pooled dev n=15,475) and 1.33× (§3, comeback target, test n=7,675) under one n, "7,675 test". Split the key number and the n in the STATE row. This is the one item that edits STATE and not a historical note. **Moot 2026-10-13:** the claim was dropped.

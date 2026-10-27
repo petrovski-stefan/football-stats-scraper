@@ -106,5 +106,5 @@ All the fields that are not odds fields hold 0.4685 (fit on 2024) and 0.3744 (fi
 - **C3 is out of sample.** In sample, the comeback excess is larger at low expected goals (`ODDS_YARDSTICK.md` C6). A flexible model of the odds does not turn this into a better log loss on the other cohort. After the fit on 2025, the scaled yardstick is a little ahead of A, and the upper end of that interval is 0.0000 at four decimals.
 - **The two rows of a match are not independent.** Only one side can come back. The intervals resample league-seasons, which keeps both rows of a match together.
 - **Opening odds only.** The closing odds come with the detail page (plan step 5).
-- **Looks:** 2 splits × (4 log-loss differences + 3 differences in each of 4 top-N tables) = 32 comparisons with A. 6 intervals are clear of 0, and each one favours A: the base rate 2, B 1, B without league 3. No interval favours a model over A.
+- **Looks:** 2 splits × (4 log-loss differences + 3 differences in each of 4 top-N tables) = 32 comparisons with A. 6 intervals are clear of 0, and each one favors A: the base rate 2, B 1, B without league 3. No interval favors a model over A.
 - **Not profit.** The value of a comeback bet needs the HT/FT prices, and nowgoal does not show them.

@@ -1,6 +1,6 @@
 """Join each raw league scrape to its raw detail scrape, one enriched file per season.
 
-The first derived artefact in the pipeline, and the reason it is here rather than in
+The first derived artifact in the pipeline, and the reason it is here rather than in
 `scrapers/`: a left join adds no scraped information, so it is not a scrape. Splitting
 it out also means a stale or deleted `_enriched.csv` can be rebuilt from the raw files
 in seconds, without starting Selenium.

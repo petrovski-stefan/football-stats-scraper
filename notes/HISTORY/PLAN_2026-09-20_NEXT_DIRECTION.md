@@ -28,7 +28,7 @@ picks-per-week number in §2.
 >    of 202 stored midweek matches were midweek locally. (The counts alone cannot show which
 >    flag T4 read: 103 stored Mondays against 101 real ones.)
 
-Companions: `notes/BEHAVIOURAL_RESULTS.md`, `notes/FILTER_RESULTS.md`, `notes/RESULTS.md`,
+Companions: `notes/BEHAVIORAL_RESULTS.md`, `notes/FILTER_RESULTS.md`, `notes/RESULTS.md`,
 `notes/PLAN_2026-07-25_environment_filter.md`,
 `notes/RETRY_CANDIDATES_2026-09-23.md`, and the user's own
 `Proprietary_Filter_Explanation_v2.md` (kept outside the repo, on the Desktop; written
@@ -40,7 +40,7 @@ Companions: `notes/BEHAVIOURAL_RESULTS.md`, `notes/FILTER_RESULTS.md`, `notes/RE
 
 Target is still **comeback**, still **pre-match only**. Every articulated feature tested
 so far measures at roughly 1.0x lift: six nowgoal families (`RESULTS.md`), the exclusion
-filter (`FILTER_RESULTS.md`), the behavioural candidate rule (`BEHAVIOURAL_RESULTS.md`,
+filter (`FILTER_RESULTS.md`), the behavioral candidate rule (`BEHAVIORAL_RESULTS.md`,
 0.88x), and four more claims tested on 2026-09-20 (§3 below, all dead after Holm).
 
 ---
@@ -56,7 +56,7 @@ filter (`FILTER_RESULTS.md`), the behavioural candidate rule (`BEHAVIOURAL_RESUL
 > That is an out-of-round match.
 
 This is an **ordinal** definition — "a later round has already begun" — not the
-"days away from the round's centre" proxy measured earlier that evening. It is sharper,
+"days away from the round's center" proxy measured earlier that evening. It is sharper,
 and it catches more: 111 matches rather than 41.
 
 The user also supplied a mechanism and a direction:
@@ -100,7 +100,7 @@ Secondary cut, pointing the *opposite* way to the claim (not significant): match
 
 Isolation proxy — other matches in the same league kicking off within +/- 12 hours:
 
-| neighbours | n | rate | lift |
+| neighbors | n | rate | lift |
 |---|---|---|---|
 | 0 (alone) | 211 | 6.16% | 1.11x |
 | 1-2 | 859 | 4.54% | 0.82x |

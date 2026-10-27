@@ -400,7 +400,7 @@ def baseline(screen_rows_df: pd.DataFrame, key: str) -> np.ndarray:
     )
 
 
-def standardised(values: "pd.Series[float]", *, is_binary: bool) -> np.ndarray:
+def standardized(values: "pd.Series[float]", *, is_binary: bool) -> np.ndarray:
     """A field as one column: a 0/1 field as it is, any other in standard deviations."""
 
     numbers = values.to_numpy(dtype=float)
@@ -430,7 +430,7 @@ def field_test(screen_rows_df: pd.DataFrame, field: str, target: str) -> dict[st
     design = np.column_stack(
         [
             baseline(field_rows_df, key),
-            standardised(field_rows_df[field], is_binary=field in BINARY),
+            standardized(field_rows_df[field], is_binary=field in BINARY),
         ]
     )
     outcomes = field_rows_df[outcome].to_numpy(dtype=float)
@@ -504,10 +504,10 @@ def joint_design(
     field in the training set's standard deviations."""
 
     field_values_df = screen_rows_df[fields].fillna(train_df[fields].median())
-    centre, spread = train_df[fields].mean(), train_df[fields].std()
+    center, spread = train_df[fields].mean(), train_df[fields].std()
 
     return np.column_stack(
-        [baseline(screen_rows_df, "m_cb"), ((field_values_df - centre) / spread).to_numpy(float)]
+        [baseline(screen_rows_df, "m_cb"), ((field_values_df - center) / spread).to_numpy(float)]
     )
 
 

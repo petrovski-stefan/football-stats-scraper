@@ -2,7 +2,7 @@
 
 The arithmetic is the `shin` package from PyPI (the user, 2026-10-14), not our own code.
 Shin (1993) prices a market against a share z of insiders; removing the margin that way
-takes more from long shots than from favourites, by construction. The project's default,
+takes more from long shots than from favorites, by construction. The project's default,
 proportional removal, is stage 2's `s2_mkt_p_*` (`features/schedule_row.py`).
 """
 
@@ -19,7 +19,7 @@ ODDS = ["s1_odds_1x2_open_home", "s1_odds_1x2_open_draw", "s1_odds_1x2_open_away
 PROPORTIONAL = ["s2_mkt_p_home", "s2_mkt_p_draw", "s2_mkt_p_away"]
 PROBABILITIES = ["shin_p_home", "shin_p_draw", "shin_p_away"]
 KEYS = ["match_id", "s1_league_id", "s1_league_name", "s1_season", "season_cohort"]
-# Decimal-odds bands of an outcome's price, from favourites to long shots.
+# Decimal-odds bands of an outcome's price, from favorites to long shots.
 PRICE_EDGES = (1.0, 1.3, 1.6, 2.0, 2.6, 3.5, 5.5, 8.0, 13.0, np.inf)
 
 

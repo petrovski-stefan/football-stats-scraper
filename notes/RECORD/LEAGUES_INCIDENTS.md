@@ -8,7 +8,7 @@
 
 **Source.** Everything below comes from Claude's general knowledge (training data up to about mid-2026). None of it was checked against a source, because this project makes no web requests outside `config/LEAGUES.txt`. Treat each entry as a lead to verify, not as a fact. **Before an entry is used to justify dropping a league, verify its dates, seasons and leagues.** Each entry carries a confidence label: high, medium or low.
 
-**Data window.** The catalogue holds the newest 3 seasons per league: 2024-25, 2025-26 and 2026-27 for cross-year leagues, and 2024, 2025 and 2026 for calendar-year leagues. An incident is "in the window" only when the affected matches or standings fall inside those seasons. When the charges came later is irrelevant.
+**Data window.** The catalog holds the newest 3 seasons per league: 2024-25, 2025-26 and 2026-27 for cross-year leagues, and 2024, 2025 and 2026 for calendar-year leagues. An incident is "in the window" only when the affected matches or standings fall inside those seasons. When the charges came later is irrelevant.
 
 **How this list may be used (agreed 2026-09-30):**
 

@@ -13,10 +13,10 @@ The rule of this group: do not edit a note. Add a dated erratum. Only the user c
 | `PREREGISTRATION_FILTER.md` | the closed preregistration of the exclusion-filter study, with its amendments, §9 | when you read that study again |
 | `FILTER_RESULTS.md` | the verdict of that study | before you propose a filter that removes "comeback-impossible" matches |
 | `FILTER_STUDY_RAW.md` | the frozen raw output of the `filter_study --bar` run of 2026-07-25 | only to audit the numbers of that study |
-| `BEHAVIOURAL_RESULTS.md` | the test of a hand-weighted rule; the candidate protocol starts here | before you propose a hand-weighted rule |
+| `BEHAVIORAL_RESULTS.md` | the test of a hand-weighted rule; the candidate protocol starts here | before you propose a hand-weighted rule |
 | `RETRY_CANDIDATES_2026-09-23.md` | the closed list of claims to try again | before you try again a claim that failed |
 | `RELIABILITY_SCREEN_2026-09-23.md` | the reliability screen | before you build a history-block feature, especially one on cards or substitutions |
-| `LEAGUES_INCIDENTS.md` | known match-fixing incidents for each league, not checked | before you analyse, keep or drop a league |
+| `LEAGUES_INCIDENTS.md` | known match-fixing incidents for each league, not checked | before you analyze, keep or drop a league |
 
 - **These notes keep the text of the day when they were written.** That text is their worth. Their wording is not STE, and it stays so.
 - **First read the dated errata under the title** (`> **YYYY-MM-DD:** ...`), and the amendment log of a preregistration. They tell what changed later.

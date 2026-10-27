@@ -44,7 +44,7 @@ def test_check_primary_key_missing_column() -> None:
 def test_check_primary_key_null_blank_and_duplicate() -> None:
     report = _report()
 
-    # " 1" and 1 normalise to the same id, so they count as a duplicate.
+    # " 1" and 1 normalize to the same id, so they count as a duplicate.
     ids_df = pd.DataFrame({"match_id": [1, " 1", None, " "]}, dtype=object)
     universal.check_primary_key(report, ids_df)
 

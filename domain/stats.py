@@ -91,7 +91,7 @@ def vig_free_1x2(
 ) -> VigFreeChances | None:
     """Home, draw and away probabilities with the bookmaker's margin removed.
 
-    Proportional normalisation over the three inverse prices, so they sum to 1. None when
+    Proportional normalization over the three inverse prices, so they sum to 1. None when
     any price is missing or zero.
     """
 
@@ -107,7 +107,7 @@ def vig_free_1x2(
 def two_way_prob(odds_for: float | None, odds_against: float | None) -> float | None:
     """Vig-free probability of the first side in a two-way market.
 
-    Proportional normalisation over the two inverse prices, so the bookmaker's overround
+    Proportional normalization over the two inverse prices, so the bookmaker's overround
     cancels instead of inflating both sides. None when either price is missing or zero.
     """
 

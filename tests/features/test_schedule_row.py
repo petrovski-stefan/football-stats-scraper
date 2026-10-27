@@ -58,7 +58,7 @@ def test_a_fully_priced_row_gets_every_market_field() -> None:
     fields = derive(_row((0, 0), (0, 0)))
     total = fields["s2_mkt_p_home"] + fields["s2_mkt_p_draw"] + fields["s2_mkt_p_away"]
     assert total == pytest.approx(1.0)
-    assert fields["s2_mkt_sup"] > 0  # the home side is the favourite
+    assert fields["s2_mkt_sup"] > 0  # the home side is the favorite
     assert fields["s2_implied_over"] == pytest.approx(0.5)  # equal prices
     assert fields["s2_has_odds"] and fields["s2_has_ou_odds"] and fields["s2_has_ah_odds"]
 

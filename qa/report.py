@@ -1,6 +1,6 @@
 """Reporting primitive shared by every validator module.
 
-A `Report` collects failures for one labelled subject (one file, or one relationship
+A `Report` collects failures for one labeled subject (one file, or one relationship
 between files) and prints a single verdict line. It never raises — `qa/validate.py`
 aggregates the booleans and turns them into the process exit code.
 """

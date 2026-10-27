@@ -148,7 +148,7 @@ The 2025-26 season cannot be a holdout. Its outcomes informed many analyses (`no
 
 ### Screening bars (set 2026-09-28, before use)
 
-The bars were set before any new feature was screened against them. Both screens use no outcomes. Apply both bars mechanically, with no judgement. **A change to a bar needs a dated entry in the amendment log of `notes/RECORD/PREREGISTRATION.md`.**
+The bars were set before any new feature was screened against them. Both screens use no outcomes. Apply both bars mechanically, with no judgment. **A change to a bar needs a dated entry in the amendment log of `notes/RECORD/PREREGISTRATION.md`.**
 
 **The market-orthogonality values are provisional.** Both bars, and how to read "the market price", are open in `notes/WORKING/DECISIONS.md` (D1–D4). Apply them as written until those decisions close. The low bar does not apply to the stake fields S3.11–13 (D8, closed).
 

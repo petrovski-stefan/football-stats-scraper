@@ -23,7 +23,7 @@ five, two, then three more) were removed, and the other entries were renumbered.
   stage tabs has one stage, "League".
 - **Causes:** financial rules, insolvency, unpaid debts or wages, licensing and crowd trouble.
   None is match-fixing: the one such entry left the project with its league on 2026-10-10. Turkey
-  2024-25 is in both notes by coincidence. Adana lost its points for licence, walk-off and debt
+  2024-25 is in both notes by coincidence. Adana lost its points for license, walk-off and debt
   penalties, not for the betting case.
 
 ## The list (18 teams, 13 league-seasons)
@@ -32,14 +32,14 @@ five, two, then three more) were removed, and the other entries were renumbered.
 |---|---|---|---|---|---|---|
 | 1 | ITA D2 (40) | 2024-25 | Brescia (163) | −4 | after the last round (May 2025) | financial irregularities (unpaid wages) |
 | 2 | ITA D2 (40) | 2024-25 | Cosenza (9206) | −4 | Sep 2024, around round 4 (appeal rejected 11 Oct) | previous season's financial irregularities |
-| 3 | POL PR (6) | 2025-26 | Lechia Gdańsk (5910) | −5 | licence decision before the season; counted from round 1 | financial licence criteria F.03, F.04 |
-| 4 | SCO CH (150) | 2024-25 | Hamilton Academical (1460) | −15 | 17 Apr 2025 | unpaid players, licence downgrade |
+| 3 | POL PR (6) | 2025-26 | Lechia Gdańsk (5910) | −5 | license decision before the season; counted from round 1 | financial license criteria F.03, F.04 |
+| 4 | SCO CH (150) | 2024-25 | Hamilton Academical (1460) | −15 | 17 Apr 2025 | unpaid players, license downgrade |
 | 5 | SCO L1 (151) | 2024-25 | Inverness CT (78) | −15 | 22 Oct 2024 | administration |
 | 6 | SCO L1 (151) | 2024-25 | Dumbarton (1474) | −15 | Nov 2024 (day not found) | administration |
-| 7 | SCO L2 (152) | 2024-25 | Bonnyrigg Rose (11804) | −6 | 12 Nov 2024 | licence downgrade (pitch slope) |
+| 7 | SCO L2 (152) | 2024-25 | Bonnyrigg Rose (11804) | −6 | 12 Nov 2024 | license downgrade (pitch slope) |
 | 8 | SCO L2 (152) | 2025-26 | Dumbarton (1474) | −5 | not found | tied to its 2024 administration (one table note only) |
 | 9 | SCO L2 (152) | 2025-26 | Edinburgh City (4939) | −15 | insolvency event 22 Jul 2025, before round 1 | provisional liquidator over an unpaid debt |
-| 10 | TUR D1 (30) | 2024-25 | Adana Demirspor (5049) | −12 | −3 licence (date not found); −3 for walking off at Galatasaray 9 Feb 2025; −6 FIFA, late Feb 2025 | licence, walk-off, unpaid fees |
+| 10 | TUR D1 (30) | 2024-25 | Adana Demirspor (5049) | −12 | −3 license (date not found); −3 for walking off at Galatasaray 9 Feb 2025; −6 FIFA, late Feb 2025 | license, walk-off, unpaid fees |
 | 11 | HOL D2 (17) | 2024-25 | Vitesse (246) | −39 | −6 on 23 Sep 2024 (of 12, the other 6 suspended); −21 on 28 Nov 2024; −3 on 11 Apr 2025; −9 on 22 Apr 2025 | licensing: late and inaccurate financial filings, then takeover information withheld |
 | 12 | HOL D2 (17) | 2025-26 | Vitesse (246) | −12 | before round 1; appeal rejected, published 9 Jul 2025 | the −3 of 11 Apr 2025 and −9 of 22 Apr 2025 (licensing), moved into 2025-26 by the appeal ruling |
 | 13 | AUS NSW (616) | 2025 | Sydney Olympic (7630) | −3 | 30 Apr 2025 | compliance breaches in the 2025 application process (Football NSW) |
@@ -47,14 +47,14 @@ five, two, then three more) were removed, and the other entries were renumbered.
 | 15 | VEN D1 (391) | 2025, Clausura | Portuguesa (4788) | −3 | 4 Jul 2025, the Clausura's first day | missed debt-payment deadlines |
 | 16 | URU D1 (240) | 2025, Apertura | Cerro (2506) | −1 | after round 13 (day not found) | its supporters caused the abandonment of its round-13 match |
 | 17 | URU D1 (240) | 2025, Clausura | Nacional (2817) | −3 | during the Clausura (day not found); upheld by CAS | crowd violence at the Torneo Intermedio final |
-| 18 | FIN D2 (212) | 2025 | PK-35 Vantaa (2594) | −2 | not found | league licence criteria not met |
+| 18 | FIN D2 (212) | 2025 | PK-35 Vantaa (2594) | −2 | not found | league license criteria not met |
 
 **#11 and #12 overlap.** The page's 2024-25 table counts all 39 points, including the 12 of April
 2025. Its 2025-26 table counts those 12 again. The KNVB appeal ruling (published 9 Jul 2025) puts
 the 12 in 2025-26. It is not clear if the official 2024-25 table kept them. This is important for
 option C only.
 
-**For option C, still missing:** the exact day for #6, #8, Adana's licence step (#10), #16, #17
+**For option C, still missing:** the exact day for #6, #8, Adana's license step (#10), #16, #17
 and #18.
 
 ## Adding one

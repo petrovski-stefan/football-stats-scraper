@@ -20,7 +20,7 @@ A return is the mean profit of a stake of 1 at the opening price. The cost of a 
 
 | id | claim | number [95% interval] | n | both seasons | status |
 |---|---|---|---|---|---|
-| C1 | In the 1X2, the return falls as the price grows: the favourite–longshot bias. Shin's probabilities expect most of the fall. Above a price of 5.5, the return is lower than even Shin expects, but the intervals are wide | up to 1.3: −0.0093 [−0.0293, 0.0095]. 3.5 to 5.5: −0.1084 [−0.1285, −0.0892], Shin expects −0.1074. 5.5 to 8.0: −0.2172 [−0.2709, −0.1615], Shin −0.1559. 8.0 to 13.0: −0.3209 [−0.4400, −0.1832], Shin −0.2097. Proportional probabilities expect −0.0656 to −0.0799 in every band | 36,237 matches, 3 bets each | yes: up to 1.3, −0.0042 and −0.0146; 8.0 to 13.0, −0.3910 and −0.2460 | exploratory |
+| C1 | In the 1X2, the return falls as the price grows: the favorite–longshot bias. Shin's probabilities expect most of the fall. Above a price of 5.5, the return is lower than even Shin expects, but the intervals are wide | up to 1.3: −0.0093 [−0.0293, 0.0095]. 3.5 to 5.5: −0.1084 [−0.1285, −0.0892], Shin expects −0.1074. 5.5 to 8.0: −0.2172 [−0.2709, −0.1615], Shin −0.1559. 8.0 to 13.0: −0.3209 [−0.4400, −0.1832], Shin −0.2097. Proportional probabilities expect −0.0656 to −0.0799 in every band | 36,237 matches, 3 bets each | yes: up to 1.3, −0.0042 and −0.0146; 8.0 to 13.0, −0.3910 and −0.2460 | exploratory |
 | C2 | A bet on the away win returns less than its price expects, also under Shin's method | away −0.1205 [−0.1382, −0.1031], Shin expects −0.0962. Home −0.0727 [−0.0851, −0.0596], Shin −0.0728. Draw −0.0832 [−0.1013, −0.0665], Shin −0.0983 | 36,237 bets on each side | yes: away −0.1218 and −0.1193 | exploratory |
 | C3 | The O/U lines are a little too far apart: at the lines 3.0 to 3.5, the under returns more than the over; at the lines 2.0 and 2.25, the over returns more | 3.5: over −0.1106 [−0.1650, −0.0574], under 0.0159 [−0.0359, 0.0686]. 3.25: over −0.0643, under −0.0163. 2.25: over −0.0260, under −0.0476. The cost of the margin is −0.0429 to −0.0471 at each of these lines | 36,237 | yes, at 3.5: over −0.1118 and −0.1096, under 0.0252 and 0.0083 | exploratory |
 | C4 | Large Asian handicaps are too large: the side that gives 1 goal or more returns less than the cost of the margin, and the side that receives them returns near 0 | home gives 1 or more: home −0.0701 [−0.0943, −0.0445], away −0.0022 [−0.0277, 0.0221]. Away gives 1 or more: away −0.0949 [−0.1308, −0.0598], home 0.0193 [−0.0149, 0.0547]. The cost of the margin is about −0.043 | 5,784 and 1,884 | yes: the giving side −0.0632 and −0.0769 (home), −0.0716 and −0.1184 (away) | exploratory |
@@ -51,7 +51,7 @@ Each match gives three bets, one on each outcome.
 
 ## O/U by opening line
 
-Lines with 200 matches or more. A quarter line splits the stake between its two neighbours, and a whole line returns the stake on a push.
+Lines with 200 matches or more. A quarter line splits the stake between its two neighbors, and a whole line returns the stake on a push.
 
 | line | matches | over [95% interval] | under [95% interval] | cost of the margin |
 |---|---|---|---|---|
@@ -119,7 +119,7 @@ Matches with k goals or more:
 
 - **The bets:** a stake of 1 on each outcome at Bet365's opening price, with no selection.
 - **1X2:** a bet wins the price minus 1, or loses 1. The bands are the price bands of `SHIN.md` (`analysis/methods/shin.py:PRICE_EDGES`). "Proportional expects" and "Shin expects" are the mean of probability × price − 1, with each method's probabilities.
-- **O/U and AH:** Asian settlement (`analysis/schedule/whole_corpus/all/prices.py:settle`). A quarter line puts half the stake on each neighbouring line. On a whole line, a result equal to the line returns the stake. The O/U over wins above the line. The AH home side wins when the home team's goal lead is above the line.
+- **O/U and AH:** Asian settlement (`analysis/schedule/whole_corpus/all/prices.py:settle`). A quarter line puts half the stake on each neighboring line. On a whole line, a result equal to the line returns the stake. The O/U over wins above the line. The AH home side wins when the home team's goal lead is above the line.
 - **The cost of a margin:** 1 / (1 + m) − 1 for a two-way market with margin m. It is the return of a price that is fair after the margin. With pushes and quarter lines, this is an approximation.
 - **Intervals:** a cluster bootstrap over the league-seasons, with 2,000 resamples (`analysis/stats.py:cluster_bootstrap_ci`).
 - **The 7+ tail:** the yardstick of `ODDS_YARDSTICK.md`, on the 36,237 matches with both opening markets. The bands are those of its expected goals (`analysis/methods/yardstick.py:TOTAL_EDGES`). The matched totals: each match's expected goals, times the observed / model goals of its band. Then the Poisson chance of 7 goals or more. "Closes" is (market − matched) / (market − observed), with the expected counts.
@@ -129,9 +129,9 @@ Matches with k goals or more:
 
 - **Not profit.** No band in this doc returns more than 0 with an interval above 0. A return near 0, such as the side that receives a large handicap (C4), is not a strategy. The bets here are all bets in a band, with no selection, at the opening price. A real bettor gets other prices, and limits.
 - **Many looks.** 9 price bands and 3 sides, 9 O/U rows with 2 sides, and 6 AH rows with 2 sides, each for all matches and for 2 cohorts; 3 margins; 13 lines; 6 bands, 4 counts and 2 O/E values of the 7+ tail, also per cohort. The claims are patterns that run over several bands and agree in both cohorts, not single cells.
-- **C1 is `SHIN.md` C4 in money.** That doc shows the same bias as rates: proportional probabilities are too low for favourites and too high for long shots.
+- **C1 is `SHIN.md` C4 in money.** That doc shows the same bias as rates: proportional probabilities are too low for favorites and too high for long shots.
 - **C3 is the yardstick's calibration in money.** `ODDS_YARDSTICK.md` (Caveats) finds that the prices spread the expected goals a little too wide: the goal O/E goes from 1.0231 at up to 2.2 expected goals to 0.9702 above 3.4.
-- **C4 and the score effects.** A team ahead by 1 at half-time scores fewer second-half goals than the yardstick expects (`SCORE_EFFECTS.md`, C3). A team ahead by 2 or more is near it (C4 there). So a large favourite that leads by 1 can win by less than the basic goal model says. This can explain part of C4 here. This doc does not test it.
+- **C4 and the score effects.** A team ahead by 1 at half-time scores fewer second-half goals than the yardstick expects (`SCORE_EFFECTS.md`, C3). A team ahead by 2 or more is near it (C4 there). So a large favorite that leads by 1 can win by less than the basic goal model says. This can explain part of C4 here. This doc does not test it.
 - **C3 at 3.75.** The line 3.75 goes the other way, but it has only 305 matches, and both of its intervals include the cost of the margin.
 - **C6 matches the totals in-sample.** The matched totals use the goals of the same matches, so they equal the observed mean goals of each band by construction. Only the part of the gap that remains after that is about the shape. The shape agrees with the dispersion of the goals given the yardstick, 0.9730 (`PER_LEAGUE/ODDS_YARDSTICK.md`, Method).
 - **The variance in C6 is a lower limit of the shape effect.** The matches of a band have different expected goals, and that spread adds variance. So the variance of a match's goals around its own expected goals is lower than the table shows.

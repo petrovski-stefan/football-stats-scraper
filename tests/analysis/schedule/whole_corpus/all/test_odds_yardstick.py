@@ -39,7 +39,7 @@ def test_banded_splits_the_rows_by_band(toy_yardstick_df: pd.DataFrame) -> None:
 
 def test_trailer_splits_name_who_is_behind(toy_yardstick_df: pd.DataFrame) -> None:
     splits = runner.trailer_splits(toy_yardstick_df)
-    assert splits["favourite behind"].tolist() == [True, False, False, False]
+    assert splits["favorite behind"].tolist() == [True, False, False, False]
     assert splits["underdog behind"].tolist() == [False, False, True, True]
     assert splits["behind by 2 or more"].tolist() == [False, False, True, True]
     assert splits["away side behind"].tolist() == [False, False, True, False]
@@ -50,7 +50,7 @@ def test_excess_table_covers_every_split(toy_yardstick_df: pd.DataFrame) -> None
     assert excess_table_df["split"].tolist() == list(runner.trailer_splits(toy_yardstick_df))
 
 
-def test_side_goals_follow_the_favourite(toy_yardstick_df: pd.DataFrame) -> None:
+def test_side_goals_follow_the_favorite(toy_yardstick_df: pd.DataFrame) -> None:
     side_goals_df = runner.side_goals(toy_yardstick_df)
     assert side_goals_df["fav"].tolist() == [2.0, 0.0, 1.0, 1.0]
     assert side_goals_df["dog_1h"].tolist() == [1.0, 0.0, 1.0, 1.0]
