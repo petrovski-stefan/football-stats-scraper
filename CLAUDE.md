@@ -39,7 +39,7 @@ Validation, features, analysis:
 - Structural analysis: `uv run pyscn analyze .` (clones, dead code, coupling, layer compliance)
 - Dependencies: `uv run deptry .` (imports vs declared dependencies: missing, unused, transitive, dev-only)
 - Security lint: `uv run bandit -r domain scrapers features analysis ml qa` (the six packages; `tests/` stays out, because pytest's `assert` is bandit's finding B101)
-- Tests: `uv run coverage run -m pytest` (`tests/`). `uv run coverage report` then lists the lines no test runs, and `/check` reads those of the diff. No % threshold: the browser code and the old pipeline are untested on purpose.
+- Tests: `uv run coverage run -m pytest` (`tests/`). `uv run coverage report` then lists the lines no test runs, and `/mechanical-check` reads those of the diff. No % threshold: the browser code and the old pipeline are untested on purpose.
 
 **Run all eight on every change, not just before committing, and do a caller sweep by hand when adding a function.** Ruff and mypy pass clean on unused functions, unreferenced constants and private names called across modules, and pyscn's dead-code detector does not catch unreferenced definitions either (history in `notes/LOG/MIGRATIONS.md`).
 
@@ -60,6 +60,8 @@ The user's VS Code formats on save (Ruff for `.py`, pointed at the project's ruf
 ### Readability
 
 `CODING_STYLE.md` holds the readability rules (the user, 2026-10-22): names, function shape, blank lines, comments, errors and tests. **Read it before you write or change Python code**, `tests/` included.
+
+**No new feature code until the project follows `CODING_STYLE.md` 100 %** (the user, 2026-10-27): every module, class and function breaks no Must, and every Markdown file follows the spelling rule (§3.1). §10 and the "a failure raises" part of §9 are not counted. The clean-up itself (the style script, the fixes, the spelling migration) is not new code. `/style-check` measures it; its steps and progress: `notes/WORKING/PLAN_2026-10-26_STYLE_FIXES.md`.
 
 ## Required runtime setup
 
@@ -86,7 +88,7 @@ Modules and directories have been renamed several times. If code or a note cites
 
 ## Conventions
 
-- Work directly on `main`; there is no `dev` or feature-branch flow. Since nothing isolates a bad commit from the default branch, run `uv run ruff check && uv run ruff format --check && uv run mypy . && uv run bandit -q -r domain scrapers features analysis ml qa && uv run pytest` before committing. When the change touches `features/`, `analysis/`, `ml/`, `notes/` (not `notes/LOG/`, a change record only) or the leak tests (`tests/features`, `tests/analysis`, `tests/ml`), also run `/stats-review` once it is finished (`/check` says `stats review DUE`), and do not commit while the review is due or says BLOCK.
+- Work directly on `main`; there is no `dev` or feature-branch flow. Since nothing isolates a bad commit from the default branch, run `uv run ruff check && uv run ruff format --check && uv run mypy . && uv run bandit -q -r domain scrapers features analysis ml qa && uv run pytest` before committing. When the change touches `features/`, `analysis/`, `ml/`, `notes/` (not `notes/LOG/`, a change record only) or the leak tests (`tests/features`, `tests/analysis`, `tests/ml`), also run `/stats-review` once it is finished (`/mechanical-check` says `stats review DUE`), and do not commit while the review is due or says BLOCK.
 - Change dependencies only with uv commands, never by editing `pyproject.toml` by hand, and pin exactly: `uv add "pkg==1.2.3"` (runtime), `uv add --dev "pkg==1.2.3"` (tools), `uv remove pkg`. A bare `uv add pkg` writes a `>=` bound, so always give the `==` version. uv updates `uv.lock` and the venv in the same step.
 - Absolute package imports only (`from domain import stats`), never relative — enforced by Ruff `TID`. Respect the layer direction in the layer table above.
 - Never hardcode a data directory or build a CSV's sibling by string surgery (`base_path.replace(".csv", "_enriched.csv")` was the old idiom and silently resolves to the wrong directory now). Go through `domain/paths.py`.

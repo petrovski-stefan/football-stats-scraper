@@ -60,7 +60,7 @@ pythonpath = ["."]
 [tool.coverage.run]
 # `uv run coverage run -m pytest`: which lines of the six packages a test runs. A module no
 # test imports still counts, at 0%. No % threshold: the scrapers' browser code and the old
-# pipeline are untested on purpose; `/check` reads the lines of the diff.
+# pipeline are untested on purpose; `/mechanical-check` reads the lines of the diff.
 source = ["domain", "scrapers", "features", "analysis", "ml", "qa"]
 # Lines only, on Python's own monitoring: it costs the test run nearly nothing (the generated
 # leak seasons: 53 s, 54-59 s without coverage), while tracing took 100-103 s. On Python 3.13

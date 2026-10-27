@@ -1,10 +1,10 @@
 ---
-name: check
+name: mechanical-check
 description: Run the mechanical checks — the eight quality gates (ruff check, ruff format --check, mypy, complexipy, pyscn, deptry, bandit, pytest under coverage), the engine self-check when features/engine.py changed, and the manual caller and coverage sweeps over the current diff — and say whether a statistical review (/stats-review) is due. Use after any code change, before committing. It never starts the stats-reviewer agent.
 allowed-tools: Bash(uv run ruff *) Bash(uv run mypy *) Bash(uv run complexipy *) Bash(uv run pyscn *) Bash(uv run deptry *) Bash(uv run bandit *) Bash(uv run coverage *) Bash(uv run pytest *) Bash(git diff *) Bash(git ls-files *) Bash(git status *) Bash(git log *) Bash(uv run python -m features.engine --self-check) Grep Read
 ---
 
-# /check — the mechanical checks
+# /mechanical-check — the mechanical checks
 
 Root `CLAUDE.md` ("Quality gates") requires all eight tools on every change **and** a caller
 sweep by hand, because ruff and mypy pass clean on unused functions, unreferenced constants

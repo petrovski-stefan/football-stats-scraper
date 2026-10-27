@@ -58,7 +58,7 @@ Nothing new goes into `HISTORY/`. A note moves there only with the user's go.
 ## 4. How to write
 
 - **Language:** new text is in ASD-STE100 Simplified Technical English (the user, 2026-10-14). This includes new notes, new sections, errata, amendments and Log entries.
-  - Use British spelling.
+  - Use American spelling, as in the whole project (the user, 2026-10-27; `CODING_STYLE.md` §3.1). This also applies to old wording: spelling is the one change allowed in a Record, History or Log note.
   - A descriptive sentence has 25 words or fewer. An instruction has 20 words or fewer.
   - Keep quotes, code, paths, tables, headings and cited labels as they are.
 - **Old wording stays** in the Record notes, and in `HISTORY/HANDOFF.md` and `HISTORY/ESOTERIC_MODELS_V2.md`, because their worth is the text of their day. New errata in them are in STE.

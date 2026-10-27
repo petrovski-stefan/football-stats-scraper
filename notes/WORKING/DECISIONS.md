@@ -52,7 +52,7 @@ This file holds the questions that need an owner's decision but must not block t
 
 - **Raised:** 2026-09-28, by Claude (a planted-leak test of the stats-reviewer agent)
 - **Question:** Should the engine get a leak check like the one of `modelling.scoreline` (deleted on 2026-10-18, in git at `633ff90`)? That check set every post-match column to NaN, built again, and required identical output.
-- **Evidence:** A planted edit added `df["ft_home_goals"] + df["ft_away_goals"]` to `combined_recent_gf` in `features/engine.py` `build_features`. The as-of-round self-check still **passed** ("1600 comparisons, 0 mismatches"). It compares rolling features against the target round only, but this line reads the outcome columns of the target row itself. Only the stats-reviewer agent caught it (BLOCK, with the line cited). A leak that does not go through the reviewer has no automatic guard. An example is a leak committed without `/check`.
+- **Evidence:** A planted edit added `df["ft_home_goals"] + df["ft_away_goals"]` to `combined_recent_gf` in `features/engine.py` `build_features`. The as-of-round self-check still **passed** ("1600 comparisons, 0 mismatches"). It compares rolling features against the target round only, but this line reads the outcome columns of the target row itself. Only the stats-reviewer agent caught it (BLOCK, with the line cited). A leak that does not go through the reviewer has no automatic guard. An example is a leak committed without `/mechanical-check`.
 - **Options:**
   1. Add `--leak-check` to `features.engine`. It sets the columns of its post-match list to NaN (`engine.py`, the "never model features" block), builds again, and requires every feature column to stay the same.
   2. Leave it to the reviewer (current).
