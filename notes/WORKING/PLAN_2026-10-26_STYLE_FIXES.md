@@ -32,7 +32,31 @@
 The scan finds its own breaches again on each run, so only the breaches of the read pass are listed here.
 
 - [x] `domain/` (2026-10-27): read and fixed. All 81 items pass (`notes/LOG/MIGRATIONS.md`, 2026-10-27).
-- [ ] `scrapers/`. Found while `domain/` was fixed: `scrapers/live_rows.py:_kind` and `scrapers/event_parsers.py:_players` give `""` for a missing icon label or player name (§9). The models `domain/goal.py:Goal` and `domain/event.py:Event` take None for these now.
+- [x] `scrapers/` read on 2026-10-27, not fixed yet. The scan finds 44 breaches. The read pass finds these, by risk:
+  - **No change to what the code does:**
+    - `driver.py:350` (§7): the comment repeats the code, and does not say why a timeout is safe there.
+    - `driver.py:67` (§6): `WINDOW_SIZE` has chosen numbers and no source.
+    - `schedule.py:371` (§7): the comment repeats the next lines.
+    - `csv_io.py:69` (§3.1): `old_len` is a short form. `detail.py:29` (§3.1): the import alias `dp` is a short form. `goals.py:146` (§3.1): `id_col` is a short form.
+    - `parsers.py:243`, `schedule.py:388`, `detail_parsers.py:449` (§3.1): `numbers` is a type word. `detail_parsers.py:349`, `:391` (§3.1): `table` holds an HTML table, not a standings table.
+    - `browser_pool.py:1` (§7): the module docstring tells the history of a change.
+    - `detail.py:1`, `goals.py:1` (§7): the module docstring names no fields doc (`notes/FIELDS/DETAIL_1_RAW.md`, `notes/FIELDS/LIVE_1_RAW.md`).
+    - `detail.py:61` (§7): the comment is a phase label.
+    - `goals.py:216` (§7): the docstring of `_as_id` does not say what it returns.
+    - `goal_parsers.py:6` (§7): "Chelsea 1-0 Fulham ... a penalty at 45+3'" disagrees with the measurement of 2026-09-28 in `scrapers/CLAUDE.md` §7. Do a check of which one is true.
+  - **A rule moves to its home:**
+    - `detail.py:117` (§9): it gets the league from the file name with `os.path`.
+    - `goal_parsers.py:35–36` (§9): `MAX_MINUTE` and `MAX_STOPPAGE` repeat `domain/goal.py`.
+    - `detail_parsers.py:246` (§9): `aggregate_h2h` derives W/D/L again, not with `stats.team_result`.
+    - `detail_parsers.py:181`, `:262` (§6): `round(..., 3)` has a chosen precision and no named constant.
+    - `detail_parsers.py:393`, `:409` and `event_parsers.py:30–31` (§9): page text markers ("1X2", "Company", "Live", "In-Play", "Sub in", "Sub out") are outside `scrapers/constants.py`.
+  - **A change to values in memory (the CSV output stays the same):**
+    - `detail_parsers.py:79` (§8): `parse_history_row` gives a dict with fixed keys that is not a CSV row.
+    - `detail_parsers.py:82`, `:94`, `:95`, `goals.py:216` (§9): a missing match id, date or league becomes `""`.
+    - `live_rows.py:142` and `event_parsers.py:100`, `:121` (§9): a missing icon label or player name becomes `""`. The models `domain/goal.py:Goal` and `domain/event.py:Event` take None for these now.
+    - `goals.py:280` (§4): `_store_rows` changes the row dicts of its caller.
+  - **Decision for the user:** are the names of the page's own attributes (`matchid`, `data-t`, `data-o`, `data-st-sub`, `stage`, `round`, `score`) selectors, so that they go to `scrapers/constants.py` (10 sites)? Are plain HTML names (`td`, `tr`, `a`, `span`, `class`, `alt`, `title`, `onclick`, `textContent`) an exception kind of §9 (18 sites)? This also answers the `"span"` item of group 16.
+  - Group 22 is decided: the comprehension of `detail_parsers.py:76` is a breach (the scan finds it). The `i` of `detail.py:138` and `goals.py:321` is a plain loop index.
 - [ ] `features/`
 - [ ] `analysis/`
 - [ ] `ml/`
@@ -112,11 +136,6 @@ The check of `analysis/` on 2026-10-25 found the items from **Comeback** to **Le
 - Do a check: `scrapers/parsers.py:232` and `:238` give the tag name `"span"` to `find_all` as a literal. §9 puts the DOM selectors in `scrapers/constants.py`. Is a bare tag name a selector?
 - Group 16 touches `analysis/`, so `/stats-review` is due after the fix.
 
-### 22. §3.2: one-letter names (old pipeline)
-
-- Do a check (§3.2: the comprehension exception "is never a reason to write a dense line"): `scrapers/detail_parsers.py:76` has a conditional expression in 84 characters. Is it a dense line?
-- Do a check: `scrapers/detail.py:138` and `scrapers/goals.py:320` use `i` as a progress count from 1. Is a count a plain numeric loop index?
-
 ---
 
 ## Order
@@ -124,4 +143,4 @@ The check of `analysis/` on 2026-10-25 found the items from **Comeback** to **Le
 1. Group 10, after the user's decision.
 2. Group 15. An item without a decision does not wait for the decisions.
 3. Group 16, then `/stats-review`. The **Round offset** item waits for the user's decision.
-4. The other open items are in the old pipeline: groups 2, 3 and 22. Fix them with P4–P5, or in a clean-up pass of their own.
+4. The other open items are in the old pipeline: groups 2 and 3. Fix them with P4–P5, or in a clean-up pass of their own.
