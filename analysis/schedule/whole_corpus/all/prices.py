@@ -109,9 +109,9 @@ def x12_table(bets_df: pd.DataFrame, by: str) -> pd.DataFrame:
     rate, the return with its interval, and the returns that the two sets of probabilities
     expect."""
 
-    table = []
+    group_rows = []
     for name, group_bets_df in bets_df.groupby(by, observed=True):
-        table.append(
+        group_rows.append(
             {
                 by: str(name),
                 **roi(group_bets_df, "profit"),
@@ -122,7 +122,7 @@ def x12_table(bets_df: pd.DataFrame, by: str) -> pd.DataFrame:
             }
         )
 
-    return pd.DataFrame(table)
+    return pd.DataFrame(group_rows)
 
 
 def two_way_bets(matches_df: pd.DataFrame) -> pd.DataFrame:
@@ -160,7 +160,7 @@ def side_table(
     """Per group of matches: the return of each of the two sides, and the margin's cost. A
     group with no match gets no row."""
 
-    table = []
+    group_rows = []
     for name, mask in groups.items():
         side_bets_df = bets_df[mask]
         if side_bets_df.empty:
@@ -176,9 +176,9 @@ def side_table(
             }
 
         row["margin cost"] = float(side_bets_df[cost].mean())
-        table.append(row)
+        group_rows.append(row)
 
-    return pd.DataFrame(table)
+    return pd.DataFrame(group_rows)
 
 
 def ou_groups(bets_df: pd.DataFrame) -> dict[str, "pd.Series[bool]"]:
@@ -208,13 +208,13 @@ def margin_table(matches_df: pd.DataFrame) -> pd.DataFrame:
 
     markets = {"1X2": shin.ODDS, "O/U": OU[1:], "AH": corpus.AH[1:]}
 
-    table = []
+    market_rows = []
     for name, columns in markets.items():
         priced_df = matches_df.dropna(subset=columns)
         margins = margin(*(priced_df[c] for c in columns))
         quantiles = margins.quantile(list(MARGIN_QUANTILES))
 
-        table.append(
+        market_rows.append(
             {
                 "market": name,
                 **{f"q{q:g}": float(v) for q, v in quantiles.items()},
@@ -222,7 +222,7 @@ def margin_table(matches_df: pd.DataFrame) -> pd.DataFrame:
             }
         )
 
-    return pd.DataFrame(table)
+    return pd.DataFrame(market_rows)
 
 
 def line_shares(line: "pd.Series[float]") -> pd.DataFrame:

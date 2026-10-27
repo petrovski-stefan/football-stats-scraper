@@ -70,11 +70,11 @@ def calibration(team_rows_df: pd.DataFrame) -> pd.DataFrame:
 
     bands = pd.cut(team_rows_df["win_chance"], WIN_EDGES)
 
-    table = []
+    band_rows = []
     for band, band_df in team_rows_df.groupby(bands, observed=True):
         for quantity in QUANTITIES:
             if quantity.label in CALIBRATED:
-                table.append(
+                band_rows.append(
                     {
                         "win chance": str(band),
                         "quantity": quantity.label,
@@ -82,7 +82,7 @@ def calibration(team_rows_df: pd.DataFrame) -> pd.DataFrame:
                     }
                 )
 
-    return pd.DataFrame(table)
+    return pd.DataFrame(band_rows)
 
 
 def shuffle_table(team_rows_df: pd.DataFrame) -> pd.DataFrame:
@@ -102,7 +102,7 @@ def null_table(team_rows_df: pd.DataFrame, results: dict[str, units.Within]) -> 
     """For each role quantity: its real Q, and Q when the outcomes come from the test's own
     null (`units.null_q`), in sds of the null draws."""
 
-    table = []
+    quantity_rows = []
     for quantity in QUANTITIES:
         label = quantity.label
         if label not in ROLES:
@@ -110,7 +110,7 @@ def null_table(team_rows_df: pd.DataFrame, results: dict[str, units.Within]) -> 
 
         mean, standard_deviation = units.null_q(team_rows_df, LEAGUE, UNIT, quantity)
         real = results[label].cochran_q
-        table.append(
+        quantity_rows.append(
             {
                 "quantity": label,
                 "Q": real,
@@ -121,7 +121,7 @@ def null_table(team_rows_df: pd.DataFrame, results: dict[str, units.Within]) -> 
             }
         )
 
-    return pd.DataFrame(table)
+    return pd.DataFrame(quantity_rows)
 
 
 def main() -> None:

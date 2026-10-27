@@ -46,12 +46,12 @@ def price_table(scored_df: pd.DataFrame) -> pd.DataFrame:
     outcome_rows_df = shin.outcome_rows(scored_df)
     outcome_rows_df["band"] = pd.cut(outcome_rows_df["price"], shin.PRICE_EDGES)
 
-    table = []
+    band_rows = []
     for band, band_df in outcome_rows_df.groupby("band", observed=True):
         hits, outcome_count = int(band_df["hit"].sum()), len(band_df)
         low, high = stats.wilson_ci(hits, outcome_count)
 
-        table.append(
+        band_rows.append(
             {
                 "band": str(band),
                 "outcomes": outcome_count,
@@ -63,7 +63,7 @@ def price_table(scored_df: pd.DataFrame) -> pd.DataFrame:
             }
         )
 
-    return pd.DataFrame(table)
+    return pd.DataFrame(band_rows)
 
 
 def show(title: str, values: dict[str, float]) -> None:

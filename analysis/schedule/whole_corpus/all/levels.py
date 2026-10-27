@@ -82,7 +82,7 @@ def level_tests(
 
     quantities = {"match": card.ODDS_CARD, "team": TEAM_QUANTITIES}
 
-    table = []
+    test_rows = []
     for level in LEVELS:
         if level.name not in levels:
             continue
@@ -94,21 +94,21 @@ def level_tests(
                 row = units.level_row(
                     level_rows_df, level.unit, level.part, quantity.against(expected), draws
                 )
-                table.append({"level": level.name, "reading": reading, **row})
+                test_rows.append({"level": level.name, "reading": reading, **row})
 
-    return pd.DataFrame(table)
+    return pd.DataFrame(test_rows)
 
 
 def odds_shares(rows: dict[str, pd.DataFrame]) -> pd.DataFrame:
     """For each quantity of the two cards: the share of a match's variance that the yardstick
     carries, and the variance itself."""
 
-    table = []
+    share_rows = []
     for kind_of_rows, quantities in (("match", card.ODDS_CARD), ("team", TEAM_QUANTITIES)):
         level_rows_df = rows[kind_of_rows]
         for quantity in quantities:
             counted = level_rows_df.loc[level_rows_df[quantity.denominator] > 0, quantity.observed]
-            table.append(
+            share_rows.append(
                 {
                     "rows": kind_of_rows,
                     "quantity": quantity.label,
@@ -120,7 +120,7 @@ def odds_shares(rows: dict[str, pd.DataFrame]) -> pd.DataFrame:
                 }
             )
 
-    return pd.DataFrame(table)
+    return pd.DataFrame(share_rows)
 
 
 def main() -> None:

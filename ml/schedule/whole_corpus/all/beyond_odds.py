@@ -93,10 +93,10 @@ def tuning_table(tuned: dict[str, boosting.Tuned]) -> pd.DataFrame:
     """The chosen setting of each model, with its trees and its cross-validated log loss."""
 
     table_rows = []
-    for name, result in tuned.items():
-        chosen = {key: result.params[key] for key in boosting.GRID[0]}
+    for name, tuning in tuned.items():
+        chosen = {key: tuning.params[key] for key in boosting.GRID[0]}
         table_rows.append(
-            {"model": name, **chosen, "trees": result.trees, "cv loss": result.cv_loss}
+            {"model": name, **chosen, "trees": tuning.trees, "cv loss": tuning.cv_loss}
         )
 
     return pd.DataFrame(table_rows)

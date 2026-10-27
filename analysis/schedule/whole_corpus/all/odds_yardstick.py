@@ -63,13 +63,13 @@ def banded(
     """The same rows inside each band of `column`."""
 
     bands = pd.cut(yardstick_df[column], edges)
-    table = []
+    band_rows = []
     for band, band_df in yardstick_df.groupby(bands, observed=True):
         for row in rows:
             band_ratio = stats.observed_expected(band_df, row.observed, row.expected)
-            table.append({"band": str(band), "quantity": row.label, **band_ratio})
+            band_rows.append({"band": str(band), "quantity": row.label, **band_ratio})
 
-    return pd.DataFrame(table)
+    return pd.DataFrame(band_rows)
 
 
 def trailer_splits(yardstick_df: pd.DataFrame) -> dict[str, "pd.Series[bool]"]:
@@ -95,7 +95,7 @@ def trailer_splits(yardstick_df: pd.DataFrame) -> dict[str, "pd.Series[bool]"]:
 def excess_table(yardstick_df: pd.DataFrame) -> pd.DataFrame:
     """Completions observed against expected from the HT score, per trailer split."""
 
-    table = [
+    split_rows = [
         {
             "split": name,
             **stats.observed_expected(yardstick_df[mask], "is_comeback", "m_completion"),
@@ -103,7 +103,7 @@ def excess_table(yardstick_df: pd.DataFrame) -> pd.DataFrame:
         for name, mask in trailer_splits(yardstick_df).items()
     ]
 
-    return pd.DataFrame(table)
+    return pd.DataFrame(split_rows)
 
 
 def side_goals(yardstick_df: pd.DataFrame) -> pd.DataFrame:

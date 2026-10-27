@@ -129,11 +129,13 @@ class Ratio:
 def observed_expected_table(df: pd.DataFrame, rows: tuple[Ratio, ...]) -> pd.DataFrame:
     """One O/E row per `Ratio`."""
 
-    table = []
+    ratio_rows = []
     for row in rows:
-        table.append({"quantity": row.label, **observed_expected(df, row.observed, row.expected)})
+        ratio_rows.append(
+            {"quantity": row.label, **observed_expected(df, row.observed, row.expected)}
+        )
 
-    return pd.DataFrame(table)
+    return pd.DataFrame(ratio_rows)
 
 
 @dataclass(frozen=True)

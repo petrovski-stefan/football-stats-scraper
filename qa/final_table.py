@@ -43,20 +43,20 @@ def _rebuild(matches_df: pd.DataFrame) -> Standings:
     """The standings rebuilt from every result in `matches_df`, one league stage's matches."""
 
     columns = [matches_df[c].astype(int).tolist() for c in SCHEDULE_COLUMNS]
-    table = Standings(set(columns[0]) | set(columns[1]))
+    standings = Standings(set(columns[0]) | set(columns[1]))
     for home, away, home_goals, away_goals in zip(*columns, strict=True):
-        table.add(home, away, home_goals, away_goals)
+        standings.add(home, away, home_goals, away_goals)
 
-    return table
+    return standings
 
 
 def _check_team(
-    report: Report, label: str, table: Standings, points: dict[int, int], page: Any
+    report: Report, label: str, standings: Standings, points: dict[int, int], page: Any
 ) -> None:
     """`points`: every team's rebuilt points, declared deductions included."""
 
     team = int(page.team_id)
-    ours = table.line("total", team)
+    ours = standings.line("total", team)
     rebuilt = {name: getattr(ours, name) for name in _COUNTS} | {"points": points[team]}
 
     differ = {
@@ -91,8 +91,8 @@ def check(report: Report, schedule_df: pd.DataFrame, final_table_df: pd.DataFram
             report.fail(f"{label}a final table but no stored matches")
             continue
 
-        table = _rebuild(league_stage_df)
-        ranks = table.ranks("total")
+        standings = _rebuild(league_stage_df)
+        ranks = standings.ranks("total")
         on_page = {int(team) for team in page_table_df["team_id"]}
         extra, missing = sorted(on_page - set(ranks)), sorted(set(ranks) - on_page)
 
@@ -100,8 +100,10 @@ def check(report: Report, schedule_df: pd.DataFrame, final_table_df: pd.DataFram
         report.check(not missing, f"{label}teams with matches, missing from the page: {missing}")
 
         deducted = deductions.on_page(league, season, str(league_stage))
-        points = {team: table.line("total", team).points + deducted.get(team, 0) for team in ranks}
+        points = {
+            team: standings.line("total", team).points + deducted.get(team, 0) for team in ranks
+        }
         for row in page_table_df[page_table_df["team_id"].astype(int).isin(ranks)].itertuples(
             index=False
         ):
-            _check_team(report, label, table, points, row)
+            _check_team(report, label, standings, points, row)

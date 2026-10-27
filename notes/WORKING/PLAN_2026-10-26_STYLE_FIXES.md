@@ -6,7 +6,7 @@
 
 **Status: IN PROGRESS.** The user asked for this plan on 2026-10-26, and gives the groups to fix one by one.
 
-**Why:** a strict, read-only check of all `.py` files against `CODING_STYLE.md` found 9 groups of breaches. A second strict check found groups 10–14. A third strict check, on 2026-10-27, found groups 15–21 and one more item of group 3. Groups 2, 3, 10, 15, 16 and 17 break a Must rule (`CODING_STYLE.md` §1). Groups 7, 8, 11, 13, 14 and 18–21 break a Default rule. Groups 1, 4, 5, 6, 7, 8, 9, 11, 12, 13 and 14, the §5 item, and parts of groups 2 and 3 are done (`notes/LOG/MIGRATIONS.md`, 2026-10-26). Groups 17, 19, 20 and 21, one item of group 2 and one item of group 18 are done (`notes/LOG/MIGRATIONS.md`, 2026-10-27).
+**Why:** a strict, read-only check of all `.py` files against `CODING_STYLE.md` found 9 groups of breaches. A second strict check found groups 10–14. A third strict check, on 2026-10-27, found groups 15–21 and one more item of group 3. Groups 2, 3, 10, 15, 16 and 17 break a Must rule (`CODING_STYLE.md` §1). Groups 7, 8, 11, 13, 14 and 18–21 break a Default rule. Groups 1, 4, 5, 6, 7, 8, 9, 11, 12, 13 and 14, the §5 item, and parts of groups 2 and 3 are done (`notes/LOG/MIGRATIONS.md`, 2026-10-26). Groups 17–21 and one item of group 2 are done (`notes/LOG/MIGRATIONS.md`, 2026-10-27).
 
 **Scope:** about 80 % of the breaches are in the old pipeline. The old pipeline is `features/{engine,enrich,events,goals,history,chain}.py`, `scrapers/{detail,detail_parsers,goals,goal_parsers,event_parsers,live_rows,browser_pool}.py`, `domain/{match_detail,goal,event}.py` and `qa/{league,detail,goals,events}.py`. Root `CLAUDE.md` keeps it until the steps P4–P5 of `PLAN_2026-10-05_STAGED_PIPELINE.md`. `CODING_STYLE.md` §1 says: code that nobody changes stays as it is. Thus, fix an old-pipeline item when P4–P5 change its function, or in a clean-up pass of its own.
 
@@ -64,20 +64,9 @@ The strict check of 2026-10-25 found the `_resolve_stages`, `parse_final_table` 
 
 ---
 
-## Default rules
-
-### 18. §3.1: empty or unclear names
-
-- `analysis/schedule/whole_corpus/all/odds_groups.py:106`: `out` is a dict that 3 lines fill. §3.1 lists `out` as an empty name.
-- `table` holds a list of row dicts at about 13 sites (a heuristic count), for example `analysis/schedule/whole_corpus/all/levels.py:85` and `prices.py:112`. It holds a `Standings` object at `qa/final_table.py:46`, `:94` and `features/schedule_multi.py:216`.
-- Do a check: `result` at `analysis/methods/shin.py:44`, `analysis/units.py:198` and `ml/schedule/whole_corpus/all/beyond_odds.py:96`. The scopes are short, thus the name can be correct.
-
----
-
 ## Order
 
 1. Group 10, after the user's decision.
 2. Group 15. Its first three items do not wait for the decision on `split_league_season`.
 3. Group 16, then `/stats-review`.
-4. Group 18 (Default rules).
-5. The other open items are in the old pipeline: groups 2 and 3. Fix them with P4–P5, or in a clean-up pass of their own.
+4. The other open items are in the old pipeline: groups 2 and 3. Fix them with P4–P5, or in a clean-up pass of their own.

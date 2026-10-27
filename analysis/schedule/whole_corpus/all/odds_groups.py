@@ -100,12 +100,12 @@ def group_stats(groups: np.ndarray, events: np.ndarray, expected: np.ndarray) ->
     its expected count is right."""
 
     counts = np.bincount(groups, weights=events, minlength=len(expected))
-    out: dict[str, float] = {f"{n} or more": float((counts >= n).sum()) for n in THRESHOLDS}
+    summary: dict[str, float] = {f"{n} or more": float((counts >= n).sum()) for n in THRESHOLDS}
     hit = counts >= 1
     tails = poisson.sf(counts[hit] - 1, expected[hit])
-    out[SMALLEST_TAIL] = float(tails.min()) if hit.any() else 1.0
+    summary[SMALLEST_TAIL] = float(tails.min()) if hit.any() else 1.0
 
-    return out
+    return summary
 
 
 def against_null(

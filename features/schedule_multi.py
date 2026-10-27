@@ -213,11 +213,11 @@ def _lines(tables: dict[str, Standings], team: int, side: str) -> dict[str, int 
     A rank is None when the table gives the team none."""
 
     team_fields: dict[str, int | None] = {}
-    for half, table in tables.items():
+    for half, standings in tables.items():
         for venue in STANDING_VENUES:
-            line = table.line(venue, team)
+            line = standings.line(venue, team)
             prefix = f"s3_{side}_pre_{half}_{venue}_"
-            team_fields[prefix + "rank"] = table.ranks(venue).get(team)
+            team_fields[prefix + "rank"] = standings.ranks(venue).get(team)
             team_fields[prefix + "played"] = line.played
             team_fields[prefix + "won"] = line.won
             team_fields[prefix + "drawn"] = line.drawn
@@ -241,14 +241,14 @@ def _htft(record: HalfTimeFullTime, team: int, side: str) -> dict[str, int]:
 
 
 def _stakes(
-    table: Standings, at_open: Standings, left: Counter[int], team: int, side: str
+    at_kickoff: Standings, at_open: Standings, left: Counter[int], team: int, side: str
 ) -> dict[str, int | None]:
     """What is at stake for one team at kickoff, as `s3_<side>_<field>`: its matches left,
     the points gaps around it, and how far its rank moved after the opening odds. A gap is None
     with no team above (or below) on points, the rank change when either rank is missing."""
 
-    above, below = table.points_gaps("total", team)
-    rank, rank_at_open = table.ranks("total").get(team), at_open.ranks("total").get(team)
+    above, below = at_kickoff.points_gaps("total", team)
+    rank, rank_at_open = at_kickoff.ranks("total").get(team), at_open.ranks("total").get(team)
 
     return {
         f"s3_{side}_pre_matches_left": left[team],

@@ -106,7 +106,7 @@ def by_ht_score(yardstick_df: pd.DataFrame, share: float) -> pd.DataFrame:
         e_away_2h=(1 - share) * yardstick_df["lam_away"],
     )
 
-    table = []
+    score_rows = []
     for home, away in COMMON_SCORES:
         score_df = sides_df[
             (sides_df["goals_home_1h"] == home) & (sides_df["goals_away_1h"] == away)
@@ -120,16 +120,16 @@ def by_ht_score(yardstick_df: pd.DataFrame, share: float) -> pd.DataFrame:
             row |= {f"{side} O/E": ratio["oe"], f"{side} low": ratio["low"]}
             row |= {f"{side} high": ratio["high"]}
 
-        table.append(row)
+        score_rows.append(row)
 
-    return pd.DataFrame(table)
+    return pd.DataFrame(score_rows)
 
 
 def by_first_half_goals(yardstick_df: pd.DataFrame) -> pd.DataFrame:
     """All second-half goals O/E, by the goals of the first half (4 or more as one group)."""
 
     groups = yardstick_df["goals_1h"].clip(upper=FIRST_HALF_CAP)
-    table = [
+    goal_rows = [
         {
             "first-half goals": int(goals),
             **stats.observed_expected(first_half_df, "goals_2h", "m_goals_2h"),
@@ -137,7 +137,7 @@ def by_first_half_goals(yardstick_df: pd.DataFrame) -> pd.DataFrame:
         for goals, first_half_df in yardstick_df.groupby(groups)
     ]
 
-    return pd.DataFrame(table)
+    return pd.DataFrame(goal_rows)
 
 
 def scaled_completions(
