@@ -1,11 +1,8 @@
-"""One Chrome per worker thread, shared by the per-match scrapers.
+"""One Chrome per worker thread, shared by `scrapers/detail.py` and `scrapers/goals.py`.
 
-Extracted because `scrapers/detail.py` and `scrapers/goals.py` had grown byte-identical
-copies of this: the thread-local handle, the registry of live drivers, the lock guarding
-it, and the teardown. Two copies of browser lifecycle management is the dangerous kind of
-duplication — a leak fixed in one and not the other strands Chrome processes that nothing
-will ever close, and the symptom (a machine slowly filling with orphaned browsers) shows
-up nowhere near the bug.
+Both scrapers use this one copy of the browser lifecycle: the thread-local handle, the
+registry of live drivers, the lock guarding it, and the teardown. A leak fixed here is
+fixed for both; a leak left in one copy would strand Chrome processes that nothing closes.
 
 A Selenium session is not safe to share across threads, so each worker gets its own and
 keeps it for every task it picks up. Starting a browser costs far more than loading a

@@ -28,6 +28,8 @@ re-fetch every such match on every run, forever. Keeping the logs apart also mea
 events store could be added to a corpus already scraped for goals: such a match is fetched
 exactly once more, writes only the store it is missing, and is then done for both.
 
+Their fields: `notes/FIELDS/LIVE_1_RAW.md`.
+
 Run: `uv run python -m scrapers.goals [--limit N] [--sections home,away,h2h] [--depth 6]`
 """
 
@@ -62,7 +64,8 @@ from scrapers.goal_parsers import parse_goal_events
 
 logger = logging.getLogger(__name__)
 
-# Matches scraped at once, each worker with its own Chrome, as in `scrapers/detail.py`.
+# Matches scraped at once, each worker with its own Chrome, as in `scrapers/detail.py`. The
+# value 3 has no measurement on record.
 WORKERS = 3
 SECTIONS = ("home", "away", "h2h")
 
@@ -213,11 +216,13 @@ def _as_int(value: Any) -> int | None:
         return None
 
 
-def _as_id(value: Any) -> str:
-    """History ids arrive from pandas as floats when the column has gaps."""
+# exception §8: an Any that types a DataFrame cell
+def _as_id(value: Any) -> str | None:
+    """The match id as text, None when the cell is empty. Drops the `.0` that pandas adds
+    to an id column with gaps."""
 
     if value is None or pd.isna(value):
-        return ""
+        return None
 
     text = str(value).strip()
 

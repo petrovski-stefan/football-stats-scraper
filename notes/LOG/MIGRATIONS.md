@@ -447,3 +447,14 @@ If code or a note cites a module, path or column that doesn't exist, it predates
   - **Contracts (old pipeline):** `Goal.kind`, `Event.player` and `Event.player_off` are None when the page shows no label or name, not `""`. Their parsers still give `""`; the plan lists them for the read pass of `scrapers/`. A CSV writes both as an empty cell.
   - **Proof:** the eight gates pass, 617 tests pass, and `qa.validate` and `qa.validate --archived` give the same output as before.
 - **The read pass of `scrapers/` is done; its fixes are open** (the user). Its breaches are listed in `notes/WORKING/PLAN_2026-10-26_STYLE_FIXES.md`, "Read pass". It also decided group 22 of that plan, which is deleted there: the comprehension of `scrapers/detail_parsers.py:76` is a breach of §6, and `i` as a progress count from 1 is a plain loop index (§3.2).
+
+## 2026-10-28
+
+- **The comment and docstring items of the `scrapers/` read pass are done** (`CODING_STYLE.md` §6, §7, §8, §9; the user). Only `_as_id` changes a value, and its caller treats the old and new value the same. Proof: the eight gates pass, and 617 tests pass.
+  - `driver.py:_click_schedule_tab`: the comment above the row-swap wait says why a timeout is safe. The active tab proves the click, and `qa.validate` fails the duplicate match ids of rows that did not swap.
+  - `schedule.py:_read_league_name` and `detail.py:scrape_match_detail`: a comment that repeated the code or labeled a phase is gone.
+  - `browser_pool.py`: the module docstring says what the module is for now, not why it was extracted.
+  - `detail.py` and `goals.py`: the module docstring names its fields doc (`notes/FIELDS/DETAIL_1_RAW.md`, `notes/FIELDS/LIVE_1_RAW.md`).
+  - `detail.py:scrape_match_detail` (§3.1, §7): the import alias `dp` is `detail_parsers` now. The comment above the per-match blocks says why they are added after the `MatchDetail` model: the model would drop them.
+  - `detail.py:WORKERS` and `goals.py:WORKERS` (§6): the comment says that the value 3 has no measurement on record.
+  - **`goals.py:_as_id` (§7, §8, §9): a missing id is None now, not `""`.** This changes a value in memory only: its one caller, `_collect_block_ids`, skips both. Its `Any` carries the one-off exception for a DataFrame cell, because `pd.isna` takes no `object`.

@@ -32,17 +32,11 @@
 The scan finds its own breaches again on each run, so only the breaches of the read pass are listed here.
 
 - [x] `domain/` (2026-10-27): read and fixed. All 81 items pass (`notes/LOG/MIGRATIONS.md`, 2026-10-27).
-- [x] `scrapers/` read on 2026-10-27, not fixed yet. The scan finds 44 breaches. The read pass finds these, by risk:
+- [x] `scrapers/` read on 2026-10-27, partly fixed. The scan finds 44 breaches. The comment and docstring items, `dp` and `_as_id` are done (`notes/LOG/MIGRATIONS.md`, 2026-10-28). The read pass finds these open items, by risk:
   - **No change to what the code does:**
-    - `driver.py:350` (§7): the comment repeats the code, and does not say why a timeout is safe there.
     - `driver.py:67` (§6): `WINDOW_SIZE` has chosen numbers and no source.
-    - `schedule.py:371` (§7): the comment repeats the next lines.
-    - `csv_io.py:69` (§3.1): `old_len` is a short form. `detail.py:29` (§3.1): the import alias `dp` is a short form. `goals.py:146` (§3.1): `id_col` is a short form.
+    - `csv_io.py:69` (§3.1): `old_len` is a short form. `goals.py:146` (§3.1): `id_col` is a short form.
     - `parsers.py:243`, `schedule.py:388`, `detail_parsers.py:449` (§3.1): `numbers` is a type word. `detail_parsers.py:349`, `:391` (§3.1): `table` holds an HTML table, not a standings table.
-    - `browser_pool.py:1` (§7): the module docstring tells the history of a change.
-    - `detail.py:1`, `goals.py:1` (§7): the module docstring names no fields doc (`notes/FIELDS/DETAIL_1_RAW.md`, `notes/FIELDS/LIVE_1_RAW.md`).
-    - `detail.py:61` (§7): the comment is a phase label.
-    - `goals.py:216` (§7): the docstring of `_as_id` does not say what it returns.
     - `goal_parsers.py:6` (§7): "Chelsea 1-0 Fulham ... a penalty at 45+3'" disagrees with the measurement of 2026-09-28 in `scrapers/CLAUDE.md` §7. Do a check of which one is true.
   - **A rule moves to its home:**
     - `detail.py:117` (§9): it gets the league from the file name with `os.path`.
@@ -52,7 +46,7 @@ The scan finds its own breaches again on each run, so only the breaches of the r
     - `detail_parsers.py:393`, `:409` and `event_parsers.py:30–31` (§9): page text markers ("1X2", "Company", "Live", "In-Play", "Sub in", "Sub out") are outside `scrapers/constants.py`.
   - **A change to values in memory (the CSV output stays the same):**
     - `detail_parsers.py:79` (§8): `parse_history_row` gives a dict with fixed keys that is not a CSV row.
-    - `detail_parsers.py:82`, `:94`, `:95`, `goals.py:216` (§9): a missing match id, date or league becomes `""`.
+    - `detail_parsers.py:82`, `:94`, `:95` (§9): a missing match id, date or league becomes `""`.
     - `live_rows.py:142` and `event_parsers.py:100`, `:121` (§9): a missing icon label or player name becomes `""`. The models `domain/goal.py:Goal` and `domain/event.py:Event` take None for these now.
     - `goals.py:280` (§4): `_store_rows` changes the row dicts of its caller.
   - **Decision for the user:** are the names of the page's own attributes (`matchid`, `data-t`, `data-o`, `data-st-sub`, `stage`, `round`, `score`) selectors, so that they go to `scrapers/constants.py` (10 sites)? Are plain HTML names (`td`, `tr`, `a`, `span`, `class`, `alt`, `title`, `onclick`, `textContent`) an exception kind of §9 (18 sites)? This also answers the `"span"` item of group 16.
@@ -117,7 +111,6 @@ The strict check of 2026-10-25 found the `_resolve_stages`, `_save`, `parse_fina
 - Decision for the user: does a failed switch to 1X2 stop its job, as one failed job (§10)?
 - `scrapers/schedule.py:410–421` (`_validate`): a row that the stage-1 model refuses is dropped, with a warning. The summary gives the count, but the run exits 0. The league-season is then on disk, so a re-run does not try that row again. §9 says: a failure raises.
 - Decision for the user: does a dropped row make its job fail, or is it logged and counted, as now?
-- `scrapers/driver.py:351`: `contextlib.suppress(TimeoutException)` has the comment "Wait for the row list to actually swap." The comment tells what the wait does. It does not tell why a timeout is safe. The sites at `:166`, `:182` and `:251` tell why (§7).
 - Decision for the user: `domain/paths.py:99` (`split_league_season`) and `:209` (`split_schedule_name`) return `(stem, "")` for a name that does not fit. The docstring says that this is deliberate ("crashes nothing"). §10 has no exception for it. Keep it as a guide exception, or raise?
 
 ### 16. §9: a rule outside its home (new pipeline)

@@ -347,7 +347,8 @@ def _click_schedule_tab(
         lambda browser: _tab_is_active(browser, selector, active_class)
     )
 
-    # Wait for the row list to actually swap.
+    # The active tab already proves the click. If the old rows stay on screen, their match
+    # ids repeat in the file, and `qa.validate` fails the duplicate key.
     with contextlib.suppress(TimeoutException):
         WebDriverWait(driver, timeout).until(
             lambda browser: _rows_swapped(browser, first_id_before)

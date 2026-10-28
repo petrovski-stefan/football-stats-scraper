@@ -368,7 +368,6 @@ def _read_league_name(driver: webdriver.Chrome, season: str) -> str:
     # Title looks like: "Schedule, Fixture, Latest Results - 2025-2026 English Premier League"
     name = driver.title.split(" - ")[-1].strip()
 
-    # Drop the leading season, e.g. "2025-2026 English Premier League" -> "English Premier League"
     if name.startswith(season):
         name = name[len(season) :].strip()
 

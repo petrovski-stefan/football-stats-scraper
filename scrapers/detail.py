@@ -8,6 +8,8 @@ Writes only `data/archived/raw/<league>_<season>_detail.csv`. The join against t
 CSV is not a scrape and lives in `features/enrich.py` — run that afterwards to refresh
 `data/archived/processed/<league>_<season>_enriched.csv`.
 
+Its fields: `notes/FIELDS/DETAIL_1_RAW.md` (each row gives today's column name).
+
 Run: `uv run python -m scrapers.detail [--limit N]`
 """
 
@@ -26,7 +28,7 @@ from selenium import webdriver
 from domain import paths
 from domain.columns import DETAIL_ORDERED_COLUMNS
 from domain.match_detail import MatchDetail
-from scrapers import detail_parsers as dp
+from scrapers import detail_parsers
 from scrapers.browser_pool import BrowserPool
 from scrapers.constants import (
     DETAIL_AWAY_RECENT_ROWS,
@@ -38,7 +40,8 @@ from scrapers.driver import get_detail_page
 
 logger = logging.getLogger(__name__)
 
-# Matches scraped at once, each worker with its own Chrome (`scrapers/CLAUDE.md`).
+# Matches scraped at once, each worker with its own Chrome (`scrapers/CLAUDE.md` §6). The
+# value 3 has no measurement on record.
 WORKERS = 3
 
 # One Chrome per worker thread, spanning the whole run rather than one league, so a
@@ -52,27 +55,27 @@ def scrape_match_detail(driver: webdriver.Chrome, match_id: str) -> dict[str, An
     get_detail_page(driver, match_id)
     soup = BeautifulSoup(driver.page_source, "html.parser")
 
-    home_records = dp.rows_to_records(soup.select(DETAIL_HOME_RECENT_ROWS))
-    away_records = dp.rows_to_records(soup.select(DETAIL_AWAY_RECENT_ROWS))
-    h2h_records = dp.rows_to_records(soup.select(DETAIL_H2H_ROWS))
-    home_id = dp.subject_team_id(home_records)
-    away_id = dp.subject_team_id(away_records)
+    home_records = detail_parsers.rows_to_records(soup.select(DETAIL_HOME_RECENT_ROWS))
+    away_records = detail_parsers.rows_to_records(soup.select(DETAIL_AWAY_RECENT_ROWS))
+    h2h_records = detail_parsers.rows_to_records(soup.select(DETAIL_H2H_ROWS))
+    home_id = detail_parsers.subject_team_id(home_records)
+    away_id = detail_parsers.subject_team_id(away_records)
 
-    # Aggregate + odds/strength features go through the validated MatchDetail model.
     detail_fields: dict[str, Any] = {"match_id": str(match_id)}
-    detail_fields.update(dp.parse_odds_1x2(soup))
-    detail_fields.update(dp.aggregate_recent(home_records, home_id, "home"))
-    detail_fields.update(dp.aggregate_recent(away_records, away_id, "away"))
-    detail_fields.update(dp.aggregate_h2h(h2h_records, home_id))
-    detail_fields.update(dp.parse_strength(soup))
-    detail_fields.update(dp.parse_guess(soup))
-    detail_fields.update(dp.parse_fixtures(soup))
+    detail_fields.update(detail_parsers.parse_odds_1x2(soup))
+    detail_fields.update(detail_parsers.aggregate_recent(home_records, home_id, "home"))
+    detail_fields.update(detail_parsers.aggregate_recent(away_records, away_id, "away"))
+    detail_fields.update(detail_parsers.aggregate_h2h(h2h_records, home_id))
+    detail_fields.update(detail_parsers.parse_strength(soup))
+    detail_fields.update(detail_parsers.parse_guess(soup))
+    detail_fields.update(detail_parsers.parse_fixtures(soup))
     row = MatchDetail(**detail_fields).model_dump()
 
-    # Per-match column blocks (home_lastN_/away_lastN_/h2h_lastN_) are plain data.
-    row.update(dp.flatten_history(home_records, home_id, "home"))
-    row.update(dp.flatten_history(away_records, away_id, "away"))
-    row.update(dp.flatten_history(h2h_records, home_id, "h2h"))
+    # Added after the model: it has no fields for the generated `<section>_last<n>_` names,
+    # so it would drop them.
+    row.update(detail_parsers.flatten_history(home_records, home_id, "home"))
+    row.update(detail_parsers.flatten_history(away_records, away_id, "away"))
+    row.update(detail_parsers.flatten_history(h2h_records, home_id, "h2h"))
 
     return row
 
