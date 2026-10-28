@@ -63,7 +63,8 @@ SCROLL_STEPS = 12
 SCROLL_STEP_PAUSE = 0.3
 SCROLL_END_PAUSE = 1.0
 
-# The headless browser's window, width by height in pixels.
+# The headless browser's window, width by height in pixels. The values have no measurement on
+# record.
 WINDOW_SIZE = "1600,6000"
 
 # JS click bypasses "element not interactable" for off-screen / overlaid controls.

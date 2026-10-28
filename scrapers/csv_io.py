@@ -66,10 +66,10 @@ def save_unless_shrinking(rows: list[dict[str, Any]], csv_path: str, columns: li
     """
 
     if os.path.exists(csv_path):
-        old_len = len(pd.read_csv(csv_path))
-        if len(rows) < old_len:
+        old_row_count = len(pd.read_csv(csv_path))
+        if len(rows) < old_row_count:
             logger.warning(
-                "Not overwriting %s: new=%d rows < old=%d rows", csv_path, len(rows), old_len
+                "Not overwriting %s: new=%d rows < old=%d rows", csv_path, len(rows), old_row_count
             )
             return False
 

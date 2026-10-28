@@ -346,7 +346,7 @@ def _flatten_one(
 def parse_odds_1x2(soup: BeautifulSoup) -> dict[str, Any]:
     """1X2 initial + live odds from the preferred bookmaker (else first listed)."""
 
-    table = _find_odds_table(soup)
+    odds_table = _find_odds_table(soup)
     empty = {
         "odds_bookmaker": None,
         "odds1x2_init_home": None,
@@ -357,10 +357,10 @@ def parse_odds_1x2(soup: BeautifulSoup) -> dict[str, Any]:
         "odds1x2_live_away": None,
     }
 
-    if table is None:
+    if odds_table is None:
         return empty
 
-    initial_rows = _bookmaker_initial_rows(table)
+    initial_rows = _bookmaker_initial_rows(odds_table)
     if not initial_rows:
         return empty
 
@@ -388,19 +388,19 @@ def parse_odds_1x2(soup: BeautifulSoup) -> dict[str, Any]:
 def _find_odds_table(soup: BeautifulSoup) -> Tag | None:
     """The page's 1X2 odds table, None when the page has none."""
 
-    for table in soup.select(DETAIL_ODDS_TABLE_CANDIDATES):
-        text = table.get_text()
+    for candidate_table in soup.select(DETAIL_ODDS_TABLE_CANDIDATES):
+        text = candidate_table.get_text()
         if "1X2" in text and "Company" in text:
-            return table
+            return candidate_table
 
     return None
 
 
-def _bookmaker_initial_rows(table: Tag) -> list[tuple[str, Tag]]:
+def _bookmaker_initial_rows(odds_table: Tag) -> list[tuple[str, Tag]]:
     """(company_name, initial_row) for each bookmaker block in the odds table."""
 
     initial_rows: list[tuple[str, Tag]] = []
-    for table_row in table.select("tr"):
+    for table_row in odds_table.select("tr"):
         if not table_row.select(DETAIL_ODDS_1X2_CELLS):
             continue
 
@@ -446,12 +446,12 @@ def parse_strength(soup: BeautifulSoup) -> dict[str, Any]:
 
     block = soup.select_one(DETAIL_STRENGTH_BLOCK)
     if block is not None:
-        numbers = re.findall(r"\b(\d{1,3})\b", block.get_text())
+        strength_values = re.findall(r"\b(\d{1,3})\b", block.get_text())
 
         # The headline split is the first "NN NN" pair after the team names.
-        if len(numbers) >= 2:
-            strength["strength_home"] = int(numbers[0])
-            strength["strength_away"] = int(numbers[1])
+        if len(strength_values) >= 2:
+            strength["strength_home"] = int(strength_values[0])
+            strength["strength_away"] = int(strength_values[1])
 
     compare_bar = soup.select_one(DETAIL_H2H_COMPARE_BAR)
     if compare_bar is not None:

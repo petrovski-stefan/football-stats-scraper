@@ -146,8 +146,8 @@ def _collect_block_ids(detail_df: pd.DataFrame, prefix: str, found: dict[str, in
     being overwritten by a later, equally valid reference to the same match.
     """
 
-    id_col = f"{prefix}match_id"
-    if id_col not in detail_df.columns:
+    id_column = f"{prefix}match_id"
+    if id_column not in detail_df.columns:
         return
 
     blank = pd.Series([None] * len(detail_df), index=detail_df.index)
@@ -156,7 +156,7 @@ def _collect_block_ids(detail_df: pd.DataFrame, prefix: str, found: dict[str, in
     dates = detail_df.get(f"{prefix}date", blank)
 
     for raw_id, raw_league, name, date in zip(
-        detail_df[id_col], leagues, names, dates, strict=True
+        detail_df[id_column], leagues, names, dates, strict=True
     ):
         match_id = _as_id(raw_id)
 

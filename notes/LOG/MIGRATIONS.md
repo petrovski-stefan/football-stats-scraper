@@ -458,3 +458,9 @@ If code or a note cites a module, path or column that doesn't exist, it predates
   - `detail.py:scrape_match_detail` (§3.1, §7): the import alias `dp` is `detail_parsers` now. The comment above the per-match blocks says why they are added after the `MatchDetail` model: the model would drop them.
   - `detail.py:WORKERS` and `goals.py:WORKERS` (§6): the comment says that the value 3 has no measurement on record.
   - **`goals.py:_as_id` (§7, §8, §9): a missing id is None now, not `""`.** This changes a value in memory only: its one caller, `_collect_block_ids`, skips both. Its `Any` carries the one-off exception for a DataFrame cell, because `pd.isna` takes no `object`.
+- **The rename items of the `scrapers/` read pass are done, as a mechanical pass** (`CODING_STYLE.md` §1, §3.1; the user). It renames only, so the other breaches of these functions stay open in `notes/WORKING/PLAN_2026-10-26_STYLE_FIXES.md`. Proof: the syntax tree of HEAD `b49f1cf` with the rename map equals the new one in all 6 files; the eight gates pass; 617 tests pass.
+  - `csv_io.save_unless_shrinking`: `old_len` → `old_row_count`. `goals._collect_block_ids`: `id_col` → `id_column`.
+  - `parsers.clean_string`: `string` → `text`, `char` → `letter`. `parsers.parse_final_table`: `numbers` → `rank_and_counts`.
+  - `schedule._read_rounds`: `numbers` → `rounds`, `number` and `n` → `round_number`. `schedule.scrape_all` and `_start`: `number` → `job_number`.
+  - `detail_parsers.parse_odds_1x2` and `_bookmaker_initial_rows`: `table` → `odds_table`. `_find_odds_table`: `table` → `candidate_table`. `parse_strength`: `numbers` → `strength_values`.
+  - `driver.py:WINDOW_SIZE` (§6): the comment says that its values have no measurement on record.

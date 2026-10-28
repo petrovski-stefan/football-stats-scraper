@@ -32,11 +32,8 @@
 The scan finds its own breaches again on each run, so only the breaches of the read pass are listed here.
 
 - [x] `domain/` (2026-10-27): read and fixed. All 81 items pass (`notes/LOG/MIGRATIONS.md`, 2026-10-27).
-- [x] `scrapers/` read on 2026-10-27, partly fixed. The scan finds 44 breaches. The comment and docstring items, `dp` and `_as_id` are done (`notes/LOG/MIGRATIONS.md`, 2026-10-28). The read pass finds these open items, by risk:
+- [x] `scrapers/` read on 2026-10-27, partly fixed. The scan finds 44 breaches. The comment, docstring and rename items, `dp`, `_as_id` and `WINDOW_SIZE` are done (`notes/LOG/MIGRATIONS.md`, 2026-10-28). The renames were a mechanical pass (`CODING_STYLE.md` §1), so the other breaches of the renamed functions stay open. The read pass finds these open items, by risk:
   - **No change to what the code does:**
-    - `driver.py:67` (§6): `WINDOW_SIZE` has chosen numbers and no source.
-    - `csv_io.py:69` (§3.1): `old_len` is a short form. `goals.py:146` (§3.1): `id_col` is a short form.
-    - `parsers.py:243`, `schedule.py:388`, `detail_parsers.py:449` (§3.1): `numbers` is a type word. `detail_parsers.py:349`, `:391` (§3.1): `table` holds an HTML table, not a standings table.
     - `goal_parsers.py:6` (§7): "Chelsea 1-0 Fulham ... a penalty at 45+3'" disagrees with the measurement of 2026-09-28 in `scrapers/CLAUDE.md` §7. Do a check of which one is true.
   - **A rule moves to its home:**
     - `detail.py:117` (§9): it gets the league from the file name with `os.path`.

@@ -384,23 +384,23 @@ def _read_rounds(driver: webdriver.Chrome, stage_id: str | None) -> list[int]:
     selector = ROUND_SPANS if stage_id is None else STAGE_ROUND_SPANS.format(stage=stage_id)
     spans = driver.find_elements(By.CSS_SELECTOR, selector)
 
-    numbers: list[int] = []
+    rounds: list[int] = []
     current: int | None = None
     for span in spans:
         raw = span.get_attribute("round")
         if not raw or not raw.isdigit():
             continue
 
-        number = int(raw)
-        numbers.append(number)
+        round_number = int(raw)
+        rounds.append(round_number)
         if ROUND_CURRENT_CLASS in (span.get_attribute("class") or ""):
-            current = number
+            current = round_number
 
-    numbers.sort()
+    rounds.sort()
     if current is not None:
-        numbers = [n for n in numbers if n <= current]
+        rounds = [round_number for round_number in rounds if round_number <= current]
 
-    return numbers
+    return rounds
 
 
 # --- Orchestration / CLI -----------------------------------------------------
@@ -548,8 +548,8 @@ def scrape_all(
 
     pool = ThreadPoolExecutor(max_workers=WORKERS)
     futures = []
-    for number, job in enumerate(to_scrape, 1):
-        futures.append(pool.submit(_start, number, len(to_scrape), job))
+    for job_number, job in enumerate(to_scrape, 1):
+        futures.append(pool.submit(_start, job_number, len(to_scrape), job))
 
     try:
         pending = set(futures)
@@ -561,14 +561,14 @@ def scrape_all(
     return summarize([future.result() for future in futures], on_disk)
 
 
-def _start(number: int, total: int, job: LeagueSeason) -> Outcome:
+def _start(job_number: int, total: int, job: LeagueSeason) -> Outcome:
     """One worker's job: named after its league-season, paused unless it is among the first."""
 
     threading.current_thread().name = f"{job.code} {job.season}"
-    if number > WORKERS:
+    if job_number > WORKERS:
         time.sleep(PAUSE_BETWEEN_JOBS)
 
-    logger.info("[%d/%d] Scraping %s", number, total, job.url)
+    logger.info("[%d/%d] Scraping %s", job_number, total, job.url)
 
     return _run_job(job)
 

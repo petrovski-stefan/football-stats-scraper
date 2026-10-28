@@ -58,10 +58,10 @@ class HandicapOdds:
     away: float | None
 
 
-def clean_string(string: str) -> str:
+def clean_string(text: str) -> str:
     """The text with each accented letter of `PORTUGUESE_TO_ENGLISH_LETTERS` made plain."""
 
-    return "".join([(PORTUGUESE_TO_ENGLISH_LETTERS.get(char, char)) for char in string])
+    return "".join([(PORTUGUESE_TO_ENGLISH_LETTERS.get(letter, letter)) for letter in text])
 
 
 def parse_score(raw: str | None) -> tuple[int, int] | None:
@@ -240,11 +240,11 @@ def parse_final_table(soup: BeautifulSoup) -> list[dict[str, Any]]:
             continue
 
         team_id = _team_id_from_onclick(cells[1])
-        numbers = [_parse_int(tag_text(cell)) for cell in (cells[0], *cells[2:])]
-        if team_id is None or None in numbers:
+        rank_and_counts = [_parse_int(tag_text(cell)) for cell in (cells[0], *cells[2:])]
+        if team_id is None or None in rank_and_counts:
             continue
 
-        rank, played, won, drawn, lost, goal_diff, points = numbers
+        rank, played, won, drawn, lost, goal_diff, points = rank_and_counts
         lines.append(
             {
                 "team_id": team_id,
