@@ -75,7 +75,7 @@ _POOL = BrowserPool()
 def scrape_match_live(
     driver: webdriver.Chrome, match_id: str
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Mode-agnostic core: render one live page, return its goals and its events.
+    """One live page's goal rows and event rows. Any match id works, finished or not.
 
     Both come from a single render, which is the whole reason the two stores share a
     scraper — the page is the expensive part and it carries both.
@@ -134,21 +134,22 @@ def history_ids(sections: tuple[str, ...], depth: int) -> dict[str, int | None]:
             detail_path, usecols=lambda column: column in wanted, low_memory=False
         )
         for prefix in prefixes:
-            _collect_block_ids(detail_df, prefix, found)
+            # First writer wins, so an id already seen keeps its original league id rather
+            # than being overwritten by a later, equally valid reference to the same match.
+            for match_id, league_id in _block_ids(detail_df, prefix).items():
+                found.setdefault(match_id, league_id)
 
     return found
 
 
-def _collect_block_ids(detail_df: pd.DataFrame, prefix: str, found: dict[str, int | None]) -> None:
-    """Fold one `<section>_last<n>_` block's referenced ids into `found`.
+def _block_ids(detail_df: pd.DataFrame, prefix: str) -> dict[str, int | None]:
+    """The in-scope match ids of one `<section>_last<n>_` block, mapped to their league id
+    (None when the block has none); the first row wins for a repeated id."""
 
-    First writer wins, so an id already seen keeps its original league id rather than
-    being overwritten by a later, equally valid reference to the same match.
-    """
-
+    found: dict[str, int | None] = {}
     id_column = f"{prefix}match_id"
     if id_column not in detail_df.columns:
-        return
+        return found
 
     blank = pd.Series([None] * len(detail_df), index=detail_df.index)
     leagues = detail_df.get(f"{prefix}league_id", blank)
@@ -164,6 +165,8 @@ def _collect_block_ids(detail_df: pd.DataFrame, prefix: str, found: dict[str, in
         # dropped here rather than fetched and discarded later -- see domain/scope.py.
         if match_id and scope.in_scope(name, date):
             found.setdefault(match_id, _as_int(raw_league))
+
+    return found
 
 
 def done_ids(path: str) -> set[str]:
@@ -207,6 +210,7 @@ def build_work_list(sections: tuple[str, ...], depth: int) -> dict[str, int | No
     return pending
 
 
+# exception §8: an Any that types a DataFrame cell
 def _as_int(value: Any) -> int | None:
     """The value as an int, None when it is missing or is not a number."""
 
@@ -269,33 +273,33 @@ def _scrape_one(match_id: str) -> _Scraped:
 def _stamp() -> str:
     """The time now in UTC, to the second, in ISO format."""
 
+    # exception §9: `scraped_at` is UTC by its field doc (`notes/FIELDS/LIVE_1_RAW.md` L1.20)
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def _store_rows(
-    rows: list[dict[str, Any]], league_id: int | None, match_id: str, store: _Store
+    rows: list[dict[str, Any]],
+    league_id: int | None,
+    match_id: str,
+    store: _Store,
+    csv_lock: threading.Lock,
 ) -> None:
-    """Append one match's rows and its attempt-log entry.
+    """Append one match's rows, each with `league_id` (None when unknown), and its
+    attempt-log entry, under one hold of `csv_lock`, so the log never claims a match whose
+    rows are missing."""
 
-    Both writes happen together so the log can never claim a match whose rows are missing.
-    The caller holds the lock.
-    """
-
-    for row in rows:
-        row["league_id"] = league_id
-
-    append_rows(rows, store.path, store.columns)
-    append_rows(
-        [{"match_id": match_id, "scraped_at": _stamp(), store.count_field: len(rows)}],
-        store.log_path,
-        store.log_columns,
-    )
+    stored_rows = [{**row, "league_id": league_id} for row in rows]
+    log_entry = {"match_id": match_id, "scraped_at": _stamp(), store.count_field: len(rows)}
+    with csv_lock:
+        append_rows(stored_rows, store.path, store.columns)
+        append_rows([log_entry], store.log_path, store.log_columns)
 
 
 def scrape_goals(
     limit: int | None = None, sections: tuple[str, ...] = SECTIONS, depth: int = MATCHES_PER_SECTION
 ) -> None:
-    """Scrape each pending live page, at most `limit`, into the stores that still miss it."""
+    """Scrape each pending live page, at most `limit` (None: all of them), into the stores
+    that still miss it."""
 
     pending = build_work_list(sections, depth)
     ids = list(pending)[:limit] if limit is not None else list(pending)
@@ -334,12 +338,10 @@ def scrape_goals(
 
             # Only the store that is actually missing gets written, so a match fetched
             # purely to backfill events does not duplicate its goal rows.
-            with csv_lock:
-                if match_id not in goals_done:
-                    _store_rows(scraped.goals, league_id, match_id, goal_store)
-
-                if match_id not in events_done:
-                    _store_rows(scraped.events, league_id, match_id, event_store)
+            if match_id not in goals_done:
+                _store_rows(scraped.goals, league_id, match_id, goal_store, csv_lock)
+            if match_id not in events_done:
+                _store_rows(scraped.events, league_id, match_id, event_store, csv_lock)
 
             logger.info(
                 "  [%d/%d] %s -> %d goals, %d events",

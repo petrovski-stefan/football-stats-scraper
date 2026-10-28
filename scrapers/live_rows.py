@@ -53,8 +53,9 @@ class LiveRow:
     # None when neither half of the row carries content, or when both do — either way the
     # row cannot be attributed and the caller decides whether that matters.
     side: str | None
-    # The `alt` of the icon beside the minute: "Goal", "Yellow Card", "Substitution"...
-    kind: str
+    # The `alt` of the icon beside the minute: "Goal", "Yellow Card", "Substitution"...; None
+    # when the row cannot be attributed or that cell has no labeled icon.
+    kind: str | None
 
     @property
     def text(self) -> str:
@@ -139,20 +140,21 @@ def _has_content(cell: Tag) -> bool:
     return bool(cell.get_text(strip=True) or cell.select_one(LIVE_EVENT_ICON))
 
 
-def _kind(cells: list[Tag], side: str | None) -> str:
-    """The `alt` of the icon in the cell beside the minute — see the module docstring."""
+def _kind(cells: list[Tag], side: str | None) -> str | None:
+    """The `alt` of the icon in the cell beside the minute — see the module docstring. None
+    when `side` is None, or when that cell has no icon with a label."""
 
     index = _minute_index(cells)
     if index is None or side is None:
-        return ""
+        return None
 
     icon_index = index - 1 if side == "home" else index + 1
     if not 0 <= icon_index < len(cells):
-        return ""
+        return None
 
     for icon in cells[icon_index].select(LIVE_EVENT_ICON):
         alt = icon.get("alt")
         if isinstance(alt, str) and alt.strip():
             return alt.strip()
 
-    return ""
+    return None

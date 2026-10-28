@@ -3,8 +3,9 @@
 **Goals are identified by the running score, not by the icon.** Measured on live pages
 2026-09-22: a penalty carries a different icon from an open-play goal (`7.png`,
 alt "Penalty Scored", against `1.png` / "Goal"), so an icon whitelist silently drops every
-penalty. Chelsea 1-0 Fulham has *zero* rows with the goal icon — its only goal was a
-penalty at 45+3'. Pogon 0-3 Lech shows the score jumping 0-1 to 0-3 for the same reason.
+penalty. Chelsea 2-0 Fulham (match 2789151, re-measured 2026-09-28) shows both: a `1.png`
+Goal at 45+8' and a `7.png` Penalty Scored at 56', so an icon whitelist records 1-0.
+Pogon 0-3 Lech shows the score jumping 0-1 to 0-3 for the same reason.
 
 The running score is the reliable marker and is strictly better than the icon:
 
@@ -18,22 +19,28 @@ later question like "do penalties behave differently?" does not need a re-scrape
 """
 
 import re
+from dataclasses import dataclass
 from typing import Any
 
 from bs4 import BeautifulSoup
 
+from domain.goal import MAX_MINUTE, MAX_STOPPAGE
 from scrapers import live_rows
 
 # The running score after the goal, e.g. "0 - 2".
 SCORE_RE = re.compile(r"(\d{1,2})\s*-\s*(\d{1,2})")
-# Regulation only. Cup ties in a team's history go to extra time, and nowgoal's event list
-# runs through it — but every score this project stores is the 90-minute one, including the
-# `ft_home_goals` the history blocks record and the `is_comeback` definition built on it.
-# Keeping extra-time goals made 12 matches store more goals than their own full-time score
-# (a 2-2 cup tie arriving as 4-3), so they are dropped here rather than filtered by every
-# consumer. Note `90+5'` is minute 90 with stoppage 5 and is regulation; 92' is not.
-MAX_MINUTE = 90
-MAX_STOPPAGE = 20
+
+
+@dataclass(frozen=True)
+class _ScoreRow:
+    """One event row that carries a running score: its time, the score after it, and its icon
+    label (None when the row has none)."""
+
+    minute: int
+    stoppage: int
+    home_score_after: int
+    away_score_after: int
+    kind: str | None
 
 
 def parse_goal_events(soup: BeautifulSoup) -> list[dict[str, Any]]:
@@ -43,8 +50,7 @@ def parse_goal_events(soup: BeautifulSoup) -> list[dict[str, Any]]:
     them apart by reconciling against the stored score.
 
     Returns:
-        One dict per goal: `minute`, `stoppage`, `side`, `home_score_after`, `away_score_after`,
-        `kind` and a 1-based `goal_index`.
+        One dict per goal, with the fields of `domain/goal.py:Goal` but the two ids.
     """
 
     events = _dedupe(_score_rows(soup))
@@ -52,7 +58,7 @@ def parse_goal_events(soup: BeautifulSoup) -> list[dict[str, Any]]:
     goals: list[dict[str, Any]] = []
     home, away = 0, 0
     for event in events:
-        new_home, new_away = event["home_score_after"], event["away_score_after"]
+        new_home, new_away = event.home_score_after, event.away_score_after
         side = _side_that_scored(home, away, new_home, new_away)
         if side is None:
             # The score did not advance by exactly one goal for exactly one side. Either
@@ -64,12 +70,12 @@ def parse_goal_events(soup: BeautifulSoup) -> list[dict[str, Any]]:
         goals.append(
             {
                 "goal_index": len(goals) + 1,
-                "minute": event["minute"],
-                "stoppage": event["stoppage"],
+                "minute": event.minute,
+                "stoppage": event.stoppage,
                 "side": side,
                 "home_score_after": new_home,
                 "away_score_after": new_away,
-                "kind": event["kind"],
+                "kind": event.kind,
             }
         )
         home, away = new_home, new_away
@@ -77,7 +83,7 @@ def parse_goal_events(soup: BeautifulSoup) -> list[dict[str, Any]]:
     return goals
 
 
-def _dedupe(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _dedupe(events: list[_ScoreRow]) -> list[_ScoreRow]:
     """Collapse the same goal reported more than once, then order by when it was scored.
 
     Some pages render the event list twice, which node identity cannot catch. The running score
@@ -86,32 +92,37 @@ def _dedupe(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
     # Without this, the second copy reads as a score that failed to advance: the fold in
     # `parse_goal_events` stops and every later goal is lost (match 2789503, a 1-1, was
     # stored as 1-0).
-    unique: dict[tuple[int, int], dict[str, Any]] = {}
-    for event in sorted(events, key=lambda goal: (goal["minute"], goal["stoppage"])):
-        unique.setdefault((event["home_score_after"], event["away_score_after"]), event)
+    unique: dict[tuple[int, int], _ScoreRow] = {}
+    for event in sorted(events, key=lambda goal: (goal.minute, goal.stoppage)):
+        unique.setdefault((event.home_score_after, event.away_score_after), event)
 
-    return sorted(unique.values(), key=lambda goal: (goal["minute"], goal["stoppage"]))
+    return sorted(unique.values(), key=lambda goal: (goal.minute, goal.stoppage))
 
 
-def _score_rows(soup: BeautifulSoup) -> list[dict[str, Any]]:
+def _score_rows(soup: BeautifulSoup) -> list[_ScoreRow]:
     """Rows that carry both a minute and a running score — i.e. the goals."""
 
-    goal_rows: list[dict[str, Any]] = []
+    goal_rows: list[_ScoreRow] = []
     for row in live_rows.iter_rows(soup):
         score = SCORE_RE.search(row.text)
         if score is None:
             continue  # a card, a substitution, or a VAR annotation
+
+        # Regulation only. Cup ties in a team's history go to extra time, but every score this
+        # project stores is the 90-minute one: keeping extra-time goals made 12 matches store
+        # more goals than their own full-time score (a 2-2 cup tie arriving as 4-3). `90+5'` is
+        # minute 90 with stoppage 5 and is regulation; 92' is not.
         if row.minute > MAX_MINUTE or row.stoppage > MAX_STOPPAGE:
             continue
 
         goal_rows.append(
-            {
-                "minute": row.minute,
-                "stoppage": row.stoppage,
-                "home_score_after": int(score.group(1)),
-                "away_score_after": int(score.group(2)),
-                "kind": row.kind,
-            }
+            _ScoreRow(
+                minute=row.minute,
+                stoppage=row.stoppage,
+                home_score_after=int(score.group(1)),
+                away_score_after=int(score.group(2)),
+                kind=row.kind,
+            )
         )
 
     return goal_rows

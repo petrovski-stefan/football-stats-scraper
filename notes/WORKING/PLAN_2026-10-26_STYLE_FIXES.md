@@ -32,22 +32,8 @@
 The scan finds its own breaches again on each run, so only the breaches of the read pass are listed here.
 
 - [x] `domain/` (2026-10-27): read and fixed. All 81 items pass (`notes/LOG/MIGRATIONS.md`, 2026-10-27).
-- [x] `scrapers/` read on 2026-10-27, partly fixed. The scan finds 44 breaches. The comment, docstring and rename items, `dp`, `_as_id` and `WINDOW_SIZE` are done (`notes/LOG/MIGRATIONS.md`, 2026-10-28). The renames were a mechanical pass (`CODING_STYLE.md` §1), so the other breaches of the renamed functions stay open. The read pass finds these open items, by risk:
-  - **No change to what the code does:**
-    - `goal_parsers.py:6` (§7): "Chelsea 1-0 Fulham ... a penalty at 45+3'" disagrees with the measurement of 2026-09-28 in `scrapers/CLAUDE.md` §7. Do a check of which one is true.
-  - **A rule moves to its home:**
-    - `detail.py:117` (§9): it gets the league from the file name with `os.path`.
-    - `goal_parsers.py:35–36` (§9): `MAX_MINUTE` and `MAX_STOPPAGE` repeat `domain/goal.py`.
-    - `detail_parsers.py:246` (§9): `aggregate_h2h` derives W/D/L again, not with `stats.team_result`.
-    - `detail_parsers.py:181`, `:262` (§6): `round(..., 3)` has a chosen precision and no named constant.
-    - `detail_parsers.py:393`, `:409` and `event_parsers.py:30–31` (§9): page text markers ("1X2", "Company", "Live", "In-Play", "Sub in", "Sub out") are outside `scrapers/constants.py`.
-  - **A change to values in memory (the CSV output stays the same):**
-    - `detail_parsers.py:79` (§8): `parse_history_row` gives a dict with fixed keys that is not a CSV row.
-    - `detail_parsers.py:82`, `:94`, `:95` (§9): a missing match id, date or league becomes `""`.
-    - `live_rows.py:142` and `event_parsers.py:100`, `:121` (§9): a missing icon label or player name becomes `""`. The models `domain/goal.py:Goal` and `domain/event.py:Event` take None for these now.
-    - `goals.py:280` (§4): `_store_rows` changes the row dicts of its caller.
+- [x] `scrapers/` (2026-10-28): read and fixed. The scan passes all 169 items (`notes/LOG/MIGRATIONS.md`, 2026-10-28). One item is open:
   - **Decision for the user:** are the names of the page's own attributes (`matchid`, `data-t`, `data-o`, `data-st-sub`, `stage`, `round`, `score`) selectors, so that they go to `scrapers/constants.py` (10 sites)? Are plain HTML names (`td`, `tr`, `a`, `span`, `class`, `alt`, `title`, `onclick`, `textContent`) an exception kind of §9 (18 sites)? This also answers the `"span"` item of group 16.
-  - Group 22 is decided: the comprehension of `detail_parsers.py:76` is a breach (the scan finds it). The `i` of `detail.py:138` and `goals.py:321` is a plain loop index.
 - [ ] `features/`
 - [ ] `analysis/`
 - [ ] `ml/`
@@ -85,17 +71,13 @@ The scan finds its own breaches again on each run, so only the breaches of the r
 
 ### 3. §9: a rule outside its home
 
-- **Clock:** `scrapers/goals.py:266` uses `datetime.now(UTC)`. The project clock is `domain/clock.py` (Berlin time with its offset).
 - **Comeback:** `features/chain.py:177–181` (`trailing_states`) calculates "completed" by hand. Fix: use `domain/stats`.
-- **File name:** `scrapers/detail.py:117` gets the league from the file name with `os.path.splitext(os.path.basename(...))`. Only `domain/paths.py` changes a file name into a league or a season (root `CLAUDE.md`). The third check found this item.
-- **Goal limits:** `scrapers/goal_parsers.py:35–36` sets its own `MAX_MINUTE = 90` and `MAX_STOPPAGE = 20`. Their home is `domain/goal.py:20–21`, and `scrapers/event_parsers.py` imports them from there. The fifth check found this item.
 - The comeback item touches `features/`, so `/stats-review` is due after the fix.
 
 ### 10. §9 and §10: a value that does not parse is read as missing
 
 - `scrapers/goals.py:_as_int` catches `TypeError` and `ValueError` and returns `None`. Thus a `league_id` in a CSV that is not a number counts as missing, and nothing fails. §9 says: a file that does not parse raises.
 - Decision for the user: does a bad id stop the run, or is it logged and skipped as one failed job (§10)?
-- Do a check of `scrapers/detail_parsers.py:82` and `:94`: `attr(...) or ""` changes a missing id or date into `""` (old pipeline).
 
 ### 15. §10: a scrape that fails gives an empty result (new pipeline)
 

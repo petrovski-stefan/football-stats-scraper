@@ -5,7 +5,6 @@ blocks. Team 1 is the subject team throughout; teams 2-4 are its opponents.
 """
 
 from itertools import product
-from typing import Any
 
 import pytest
 from bs4 import BeautifulSoup
@@ -13,6 +12,7 @@ from bs4 import BeautifulSoup
 from domain.columns import MATCHES_PER_SECTION, PER_MATCH_FIELDS
 from scrapers import detail_parsers
 from scrapers.constants import PREFERRED_BOOKMAKER
+from scrapers.detail_parsers import HistoryRecord
 
 # A made-up odds table in the page's layout: a header, then each bookmaker's initial row with
 # the live row after it. The preferred bookmaker is the second block.
@@ -35,34 +35,58 @@ def _record(
     ft: tuple[int, int],
     ht: tuple[int, int] = (0, 0),
     corner_ft: tuple[int, int] | None = None,
-) -> dict[str, Any]:
-    """One parsed history row, with every key the helpers read."""
+) -> HistoryRecord:
+    """One parsed history row."""
 
-    return {
-        "match_id": f"{home_id}-{away_id}",
-        "league_id": 1,
-        "date": "2026-01-03 15:00:00",
-        "league": "Test League",
-        "home_id": home_id,
-        "away_id": away_id,
-        "home_name": f"Team {home_id}",
-        "away_name": f"Team {away_id}",
-        "ht_score": f"{ht[0]}-{ht[1]}",
-        "ft_score": f"{ft[0]}-{ft[1]}",
-        "ht_home": ht[0],
-        "ht_away": ht[1],
-        "ft_home": ft[0],
-        "ft_away": ft[1],
-        "odds_home": 2.0,
-        "odds_draw": 3.0,
-        "odds_away": 4.0,
-        "corner_ft": corner_ft,
-        "corner_ht": None,
-    }
+    return HistoryRecord(
+        match_id=f"{home_id}-{away_id}",
+        league_id=1,
+        date="2026-01-03 15:00:00",
+        league="Test League",
+        home_id=home_id,
+        away_id=away_id,
+        home_name=f"Team {home_id}",
+        away_name=f"Team {away_id}",
+        ht_score=f"{ht[0]}-{ht[1]}",
+        ft_score=f"{ft[0]}-{ft[1]}",
+        ht_home=ht[0],
+        ht_away=ht[1],
+        ft_home=ft[0],
+        ft_away=ft[1],
+        odds_home=2.0,
+        odds_draw=3.0,
+        odds_away=4.0,
+        corner_ft=corner_ft,
+        corner_ht=None,
+    )
 
 
 # Most recent first: a home win 2-1, an away draw 1-1, a home loss 0-3.
 RECORDS = [_record(1, 2, (2, 1)), _record(3, 1, (1, 1)), _record(1, 4, (0, 3))]
+
+# A made-up played history row in the page's layout, without the match id, league id and
+# date attributes and with an empty league cell.
+_BARE_HISTORY_ROW = """
+<table><tr>
+  <td></td><td></td>
+  <td><a onclick="soccerDbPage.team(7)">Seven</a></td>
+  <td><span class="fscore_1">2-1</span><span class="hscore_1">(1-1)</span></td>
+  <td><a onclick="soccerDbPage.team(8)">Eight</a></td>
+  <td>5-2 (2-0)</td><td>1.90</td><td>3.50</td><td>4.20</td>
+</tr></table>
+"""
+
+
+def test_a_history_row_without_its_attributes_keeps_them_missing() -> None:
+    row = BeautifulSoup(_BARE_HISTORY_ROW, "html.parser").select_one("tr")
+    assert row is not None
+
+    record = detail_parsers.parse_history_row(row)
+
+    assert record is not None
+    assert (record.match_id, record.league_id, record.date, record.league) == (None,) * 4
+    assert (record.home_id, record.away_id, record.ft_home, record.ht_away) == (7, 8, 2, 1)
+    assert (record.corner_ft, record.odds_away) == ((5, 2), 4.20)
 
 
 def test_subject_team_id_is_the_team_in_most_rows() -> None:
@@ -94,7 +118,7 @@ def test_aggregate_form_window_keeps_the_most_recent() -> None:
 
 @pytest.mark.parametrize(("records", "subject"), [([], 1), (RECORDS, None)])
 def test_aggregate_form_without_data_is_all_none(
-    records: list[dict[str, Any]], subject: int | None
+    records: list[HistoryRecord], subject: int | None
 ) -> None:
     form = detail_parsers.aggregate_form(records, subject)
     assert form["played"] == 0

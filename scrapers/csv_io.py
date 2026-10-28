@@ -31,7 +31,7 @@ def league_slug(country: str, league_name: str) -> str:
 
 
 def write_ordered_csv(rows: list[dict[str, Any]], csv_path: str, columns: list[str]) -> None:
-    """Write rows to csv_path with columns in the given order (missing cols dropped)."""
+    """Write rows to csv_path with columns in the given order (missing columns dropped)."""
 
     os.makedirs(os.path.dirname(csv_path) or ".", exist_ok=True)
     ordered_df = pd.DataFrame(rows)

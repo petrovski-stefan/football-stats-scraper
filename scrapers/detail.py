@@ -1,8 +1,8 @@
-"""Second-stage scraper: render each match's detail page and produce one wide
-feature row per match, keyed by `match_id`.
+"""The detail-page scraper: renders each match's detail page into one wide row per match,
+keyed by `match_id`.
 
-Enrichment (now): match ids come from the finished-match league CSVs in `data/archived/raw/`.
-A future prediction mode can feed upcoming ids to `scrape_match_detail` unchanged.
+Reads the match ids of the base league CSVs in `data/archived/raw/`. `scrape_match_detail`
+itself takes any match id, finished or not.
 
 Writes only `data/archived/raw/<league>_<season>_detail.csv`. The join against the base league
 CSV is not a scrape and lives in `features/enrich.py` — run that afterwards to refresh
@@ -50,7 +50,8 @@ _POOL = BrowserPool()
 
 
 def scrape_match_detail(driver: webdriver.Chrome, match_id: str) -> dict[str, Any]:
-    """Mode-agnostic core: render the detail page and return a validated feature dict."""
+    """One match's detail row: the fields that `MatchDetail` validates, then the per-match
+    history blocks. Any match id works, finished or not."""
 
     get_detail_page(driver, match_id)
     soup = BeautifulSoup(driver.page_source, "html.parser")
@@ -91,7 +92,8 @@ def _done_ids(detail_path: str) -> set[str]:
 
 @dataclass(frozen=True)
 class _Scraped:
-    """One detail page's result: its row, or the error that stopped it (row None)."""
+    """One detail page's result: its row (None when it failed), or the error that stopped
+    it (None when it succeeded)."""
 
     match_id: str
     row: dict[str, Any] | None
@@ -115,14 +117,15 @@ def enrich_league(
     limit: int | None,
     csv_lock: threading.Lock,
 ) -> None:
-    """Scrape one league CSV's pending detail pages, at most `limit`, appending each row."""
+    """Scrape one league CSV's pending detail pages, at most `limit` (None: all of them),
+    appending each row."""
 
-    league = os.path.splitext(os.path.basename(base_path))[0]
+    league, season = paths.split_league_season(base_path)
     detail_path = paths.detail_path(base_path)
 
     base_df = pd.read_csv(base_path)
     base_df["match_id"] = base_df["match_id"].astype(str)
-    all_ids = list(dict.fromkeys(base_df["match_id"]))  # preserve order, dedup
+    all_ids = list(dict.fromkeys(base_df["match_id"]))  # each id once, in file order
 
     done = _done_ids(detail_path)
     pending = [match_id for match_id in all_ids if match_id not in done]
@@ -130,8 +133,9 @@ def enrich_league(
         pending = pending[:limit]
 
     logger.info(
-        "%s: %d matches, %d done, scraping %d",
+        "%s %s: %d matches, %d done, scraping %d",
         league,
+        season,
         len(all_ids),
         len(done),
         len(pending),
@@ -161,7 +165,8 @@ def enrich_league(
 
 
 def enrich_finished(limit: int | None = None) -> None:
-    """Scrape the pending detail pages of every base league CSV, at most `limit` per CSV."""
+    """Scrape the pending detail pages of every base league CSV, at most `limit` per CSV
+    (None: all of them)."""
 
     csv_lock = threading.Lock()
     with _POOL, ThreadPoolExecutor(max_workers=WORKERS) as pool:

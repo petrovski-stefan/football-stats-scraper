@@ -105,11 +105,9 @@ def load_leagues(path: str = LEAGUES_FILE) -> list[LeagueConfig]:
 def get_league_seasons(
     selection: Selection | None = None, path: str = LEAGUES_FILE
 ) -> list[LeagueSeason]:
-    """The chosen league-seasons, in file order. An unknown league code is an error.
-
-    The file is the record of which league-seasons the corpus is meant to contain;
-    `enabled` parks a season without deleting it.
-    """
+    """The chosen league-seasons, in file order; `selection` None takes the `enabled`
+    seasons, so `enabled` parks a season without deleting it. An unknown league code is an
+    error."""
 
     chosen = selection or Selection()
     leagues = load_leagues(path)

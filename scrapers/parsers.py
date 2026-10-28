@@ -317,6 +317,6 @@ def parse_schedulis_row(row: Tag) -> dict[str, Any] | None:
 
 
 def tag_text(tag: Tag | None) -> str:
-    """The tag's stripped text; "" for no tag."""
+    """The tag's stripped text; "" when `tag` is None, as for a tag with no text."""
 
     return tag.get_text(strip=True) if tag is not None else ""

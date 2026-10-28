@@ -106,7 +106,8 @@ DETAIL_AWAY_RECENT_ROWS = "tr[id^='tr2_']"
 DETAIL_H2H_ROWS = "tr[id^='tr3_']"
 DETAIL_V3_TABLE = "table#table_v3"  # presence marks the widget as rendered
 # History-row cells (shared by v1/v2/v3 rows). Positional layout: 0=league 1=date
-# 2=home 3=score"FT (HT)" 4=away 5=corner"FT (HT)" 6/7/8 = 1X2 home/draw/away odds.
+# 2=home 3=score"FT (HT)" 4=away 5=corner"FT (HT)" 6/7/8 = 1X2 home/draw/away odds. Read
+# from the page with the detail scraper on 2026-07-26; no measurement since is on record.
 HIST_LEAGUE_TD = 0
 HIST_CORNER_TD = 5
 HIST_ODDS_TDS = (6, 7, 8)
@@ -122,6 +123,10 @@ HIST_FT_SCORE = "span[class^='fscore']"  # e.g. "3-2"
 HIST_HT_SCORE = "span[class^='hscore']"  # e.g. "(1-2)"
 # Live Odds Comparison: one bookmaker spans Initial/Live/In-Play rows; 1X2 cells carry data-e="1".
 DETAIL_ODDS_TABLE_CANDIDATES = "table.team-table-other"
+# The candidate that is the 1X2 odds table: its text holds both of these.
+DETAIL_ODDS_TABLE_MARKERS = ("1X2", "Company")
+# The first cell of a bookmaker's later rows; every other row is a bookmaker's initial row.
+DETAIL_ODDS_LATER_ROWS = ("Live", "In-Play")
 DETAIL_ODDS_1X2_CELLS = "td[data-e='1']"  # 3 per row: home / draw / away
 PREFERRED_BOOKMAKER = "Bet365"
 # --- Live page (MATCH_HOST/match/live-<id>) -----------------------------------
@@ -135,6 +140,10 @@ LIVE_EVENT_ROW = "tr"
 # Goals are NOT detected by icon — a penalty carries a different one and would be missed.
 # They are detected by the running score in the row text; VAR rows never carry one.
 LIVE_EVENT_ICON = "img"
+# Inside a substitution's content cell, the icon `alt` that marks the next player link as the
+# player coming on, or going off.
+LIVE_SUB_IN_ALT = "Sub in"
+LIVE_SUB_OUT_ALT = "Sub out"
 
 # Other analysis blocks.
 DETAIL_STRENGTH_BLOCK = "[class*='strength']"

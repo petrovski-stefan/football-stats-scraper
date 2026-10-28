@@ -143,9 +143,7 @@ def wait_for_schedule_rows(driver: webdriver.Chrome, timeout: int = DEFAULT_TIME
     )
 
 
-def get_detail_page(
-    driver: webdriver.Chrome, match_id: str, timeout: int = DEFAULT_TIMEOUT
-) -> None:
+def get_detail_page(driver: webdriver.Chrome, match_id: str) -> None:
     """Load a match detail page and wait for its H2H widgets and odds table.
 
     The v1/v2/v3 tables lazy-load, so we scroll the page to trigger them and wait
@@ -153,25 +151,23 @@ def get_detail_page(
     """
 
     open_page(driver, DETAIL_URL.format(match_id=match_id))
-    WebDriverWait(driver, timeout).until(
+    WebDriverWait(driver, DEFAULT_TIMEOUT).until(
         EC.presence_of_element_located((By.CSS_SELECTOR, DETAIL_V3_TABLE))
     )
 
     _scroll_page(driver)
-    WebDriverWait(driver, timeout).until(
+    WebDriverWait(driver, DEFAULT_TIMEOUT).until(
         EC.presence_of_element_located((By.CSS_SELECTOR, DETAIL_ODDS_TABLE_CANDIDATES))
     )
 
     # The rows are only a readiness signal: a home team without recent matches never shows
     # any, and its page is still parsed.
     with contextlib.suppress(TimeoutException):
-        WebDriverWait(driver, timeout).until(
-            lambda browser: len(browser.find_elements(By.CSS_SELECTOR, DETAIL_HOME_RECENT_ROWS)) > 0
-        )
+        WebDriverWait(driver, DEFAULT_TIMEOUT).until(_shows_home_recent_rows)
     time.sleep(DETAIL_SETTLE_PAUSE)
 
 
-def get_live_page(driver: webdriver.Chrome, match_id: str, timeout: int = DEFAULT_TIMEOUT) -> None:
+def get_live_page(driver: webdriver.Chrome, match_id: str) -> None:
     """Load a match's live page and wait until its event list shows, or the timeout passes."""
 
     open_page(driver, LIVE_URL.format(match_id=match_id))
@@ -181,7 +177,7 @@ def get_live_page(driver: webdriver.Chrome, match_id: str, timeout: int = DEFAUL
     # match times out with nothing rendered; `qa/goals.py` tells that apart from a failed load
     # by reconciling against the stored score.
     with contextlib.suppress(TimeoutException):
-        WebDriverWait(driver, timeout).until(_shows_a_minute)
+        WebDriverWait(driver, DEFAULT_TIMEOUT).until(_shows_a_minute)
 
 
 def _scroll_page(driver: webdriver.Chrome) -> None:
@@ -222,7 +218,7 @@ def wait_for_odds(driver: webdriver.Chrome, timeout: int = ODDS_TIMEOUT) -> bool
     return True
 
 
-def switch_odds_type(driver: webdriver.Chrome, kind: str, timeout: int = DEFAULT_TIMEOUT) -> bool:
+def switch_odds_type(driver: webdriver.Chrome, kind: str) -> bool:
     """Switch the schedule odds column to "1x2", "ah" or "ou" (the page opens on AH).
 
     The choice holds across round clicks. False, with no error, when the type is absent or the
@@ -241,7 +237,7 @@ def switch_odds_type(driver: webdriver.Chrome, kind: str, timeout: int = DEFAULT
     driver.execute_script(_CLICK_JS, type_items[0])  # type: ignore[no-untyped-call]
     switched = True
     try:
-        WebDriverWait(driver, timeout).until(lambda browser: _odds_label(browser) == label)
+        WebDriverWait(driver, DEFAULT_TIMEOUT).until(lambda browser: _odds_label(browser) == label)
     except TimeoutException:
         switched = False
 
@@ -250,7 +246,7 @@ def switch_odds_type(driver: webdriver.Chrome, kind: str, timeout: int = DEFAULT
     # Wait for the cells themselves to change. The middle cell is a draw price under
     # 1X2 and a line under AH/OU, so consecutive types never share it in practice.
     with contextlib.suppress(TimeoutException):
-        WebDriverWait(driver, timeout).until(
+        WebDriverWait(driver, DEFAULT_TIMEOUT).until(
             lambda browser: _first_row_odds(browser) not in (before, [])
         )
     time.sleep(SETTLE_PAUSE)
@@ -258,19 +254,17 @@ def switch_odds_type(driver: webdriver.Chrome, kind: str, timeout: int = DEFAULT
     return switched
 
 
-def click_stage(driver: webdriver.Chrome, stage_id: str, timeout: int = DEFAULT_TIMEOUT) -> None:
+def click_stage(driver: webdriver.Chrome, stage_id: str) -> None:
     """Show one stage tab's schedule and wait until its rows replace the previous stage's.
 
     The click loads the stage's current round. The stage already on screen is not clicked:
     nothing would change, so the row-swap wait would sit out its whole timeout.
     """
 
-    _click_schedule_tab(driver, STAGE_SPAN.format(stage=stage_id), STAGE_ACTIVE_CLASS, timeout)
+    _click_schedule_tab(driver, STAGE_SPAN.format(stage=stage_id), STAGE_ACTIVE_CLASS)
 
 
-def sync_standings_to_stage(
-    driver: webdriver.Chrome, stage_id: str, timeout: int = DEFAULT_TIMEOUT
-) -> bool:
+def sync_standings_to_stage(driver: webdriver.Chrome, stage_id: str) -> bool:
     """Point the standings table at `stage_id`'s sub-table; return whether it shows it.
 
     The sub-table picker ignores the stage tabs (`scrapers/CLAUDE.md` §2), so on False the
@@ -284,7 +278,6 @@ def sync_standings_to_stage(
         driver,
         (By.CSS_SELECTOR, SUB_STANDING_ITEM.format(stage=stage_id)),
         lambda browser: _standing_sub(browser) == stage_id,
-        timeout,
     )
 
 
@@ -292,7 +285,6 @@ def click_round(
     driver: webdriver.Chrome,
     round_number: int,
     stage_id: str | None = None,
-    timeout: int = DEFAULT_TIMEOUT,
 ) -> None:
     """Click a round button and wait until its schedule list has re-rendered.
 
@@ -305,10 +297,10 @@ def click_round(
     else:
         selector = STAGE_ROUND_SPAN.format(stage=stage_id, round=round_number)
 
-    _click_schedule_tab(driver, selector, ROUND_ACTIVE_CLASS, timeout)
+    _click_schedule_tab(driver, selector, ROUND_ACTIVE_CLASS)
 
 
-def show_total_standings(driver: webdriver.Chrome, timeout: int = DEFAULT_TIMEOUT) -> bool:
+def show_total_standings(driver: webdriver.Chrome) -> bool:
     """Show the standings' `Total` view and return whether it is on screen.
 
     `Total` is the table now, so the final table of a finished season. A page opens on it and
@@ -322,20 +314,17 @@ def show_total_standings(driver: webdriver.Chrome, timeout: int = DEFAULT_TIMEOU
         driver,
         (By.XPATH, STANDING_TOTAL_ITEM),
         lambda browser: _standing_label(browser) == STANDING_TOTAL_LABEL,
-        timeout,
     )
 
 
-def _click_schedule_tab(
-    driver: webdriver.Chrome, selector: str, active_class: str, timeout: int
-) -> None:
+def _click_schedule_tab(driver: webdriver.Chrome, selector: str, active_class: str) -> None:
     """Click a stage or round button and wait until the schedule rows have re-rendered.
 
     The click marks the button with `active_class` and swaps the schedule rows; we wait
     on both to be sure the new rows are in place. A button already active is not clicked.
     """
 
-    span = WebDriverWait(driver, timeout).until(
+    span = WebDriverWait(driver, DEFAULT_TIMEOUT).until(
         EC.presence_of_element_located((By.CSS_SELECTOR, selector))
     )
     if _has_class(span, active_class):
@@ -344,26 +333,25 @@ def _click_schedule_tab(
     first_id_before = _first_row_match_id(driver)
     driver.execute_script(_CLICK_JS, span)  # type: ignore[no-untyped-call]
 
-    WebDriverWait(driver, timeout).until(
+    WebDriverWait(driver, DEFAULT_TIMEOUT).until(
         lambda browser: _tab_is_active(browser, selector, active_class)
     )
 
     # The active tab already proves the click. If the old rows stay on screen, their match
     # ids repeat in the file, and `qa.validate` fails the duplicate key.
     with contextlib.suppress(TimeoutException):
-        WebDriverWait(driver, timeout).until(
+        WebDriverWait(driver, DEFAULT_TIMEOUT).until(
             lambda browser: _rows_swapped(browser, first_id_before)
         )
 
-    wait_for_schedule_rows(driver, timeout)
+    wait_for_schedule_rows(driver)
     time.sleep(CLICK_SETTLE_PAUSE)
 
 
 def _select_standings(
     driver: webdriver.Chrome,
-    item: tuple[str, str],
+    entry_locator: tuple[str, str],
     applied: Callable[[webdriver.Chrome], bool],
-    timeout: int,
 ) -> bool:
     """Click a standings picker entry, found by `(By.<kind>, locator)`, and wait for the
     table to apply it.
@@ -371,15 +359,15 @@ def _select_standings(
     False when the entry is absent or the table never shows it applied.
     """
 
-    entries = driver.find_elements(*item)
+    entries = driver.find_elements(*entry_locator)
     if not entries:
         return False
 
     driver.execute_script(_CLICK_JS, entries[0])  # type: ignore[no-untyped-call]
     is_applied = True
     try:
-        WebDriverWait(driver, timeout).until(applied)
-        WebDriverWait(driver, timeout).until(
+        WebDriverWait(driver, DEFAULT_TIMEOUT).until(applied)
+        WebDriverWait(driver, DEFAULT_TIMEOUT).until(
             EC.presence_of_element_located((By.CSS_SELECTOR, STANDING_ROWS))
         )
     except TimeoutException:
@@ -412,11 +400,17 @@ def _first_row_match_id(driver: webdriver.Chrome) -> str | None:
 
 def _rows_swapped(driver: webdriver.Chrome, first_id_before: str | None) -> bool:
     """Whether the first schedule row is now another match than `first_id_before`, or no
-    row is on screen."""
+    row is on screen. `first_id_before` is None when no row was on screen before the click."""
 
     first_id = _first_row_match_id(driver)
 
     return first_id != first_id_before or first_id is None
+
+
+def _shows_home_recent_rows(driver: webdriver.Chrome) -> bool:
+    """Whether the detail page shows at least one row of the home side's recent matches."""
+
+    return len(driver.find_elements(By.CSS_SELECTOR, DETAIL_HOME_RECENT_ROWS)) > 0
 
 
 def _shows_a_minute(driver: webdriver.Chrome) -> bool:
@@ -449,20 +443,20 @@ def _standing_sub(driver: webdriver.Chrome) -> str | None:
     return boxes[0].get_attribute("data-st-sub") if boxes else None
 
 
-def _standing_label(driver: webdriver.Chrome) -> str:
-    """The standings dropdown's label, such as "Total"; "" when it is not on screen."""
+def _standing_label(driver: webdriver.Chrome) -> str | None:
+    """The standings dropdown's label, such as "Total"; None when it is not on screen."""
 
     elements = driver.find_elements(By.CSS_SELECTOR, STANDING_BOX_LABEL)
 
-    return elements[0].text.strip() if elements else ""
+    return elements[0].text.strip() if elements else None
 
 
-def _odds_label(driver: webdriver.Chrome) -> str:
-    """The odds column's header label, such as "1X2"; "" when it is not on screen."""
+def _odds_label(driver: webdriver.Chrome) -> str | None:
+    """The odds column's header label, such as "1X2"; None when it is not on screen."""
 
     elements = driver.find_elements(By.CSS_SELECTOR, ODDS_LABEL)
 
-    return elements[0].text.strip() if elements else ""
+    return elements[0].text.strip() if elements else None
 
 
 def _is_number(text: str) -> bool:

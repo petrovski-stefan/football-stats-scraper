@@ -25,10 +25,7 @@ from bs4 import BeautifulSoup, Tag
 from domain.event import EVENT_KINDS, SUBSTITUTION
 from domain.goal import MAX_MINUTE, MAX_STOPPAGE
 from scrapers import live_rows
-from scrapers.constants import LIVE_EVENT_ICON
-
-SUB_IN_ALT = "Sub in"
-SUB_OUT_ALT = "Sub out"
+from scrapers.constants import LIVE_EVENT_ICON, LIVE_SUB_IN_ALT, LIVE_SUB_OUT_ALT
 
 
 def parse_match_events(soup: BeautifulSoup) -> list[dict[str, Any]]:
@@ -38,8 +35,7 @@ def parse_match_events(soup: BeautifulSoup) -> list[dict[str, Any]]:
     tells them apart as the goal scrape does, by whether anything came back for the match.
 
     Returns:
-        One dict per event: `event_index`, `minute`, `stoppage`, `side`, `kind`, `player` and
-        `player_off`.
+        One dict per event, with the fields of `domain/event.py:Event` but the two ids.
     """
 
     found: list[dict[str, Any]] = []
@@ -97,36 +93,38 @@ def _when(event: dict[str, Any]) -> tuple[int, int]:
     return (event["minute"], event["stoppage"])
 
 
-def _players(row: live_rows.LiveRow) -> tuple[str, str]:
-    """(subject, player_off); for a card the subject is the booked player.
-
-    A substitution's links go to the marker ("Sub in", "Sub out") that last preceded them, not
-    to their position; a page without markers falls back to document order, in then out."""
+def _players(row: live_rows.LiveRow) -> tuple[str | None, str | None]:
+    """(subject, player_off); for a card the subject is the booked player. A name the page
+    does not show is None. A substitution's links go to the marker ("Sub in", "Sub out") that
+    last preceded them; a page without markers falls back to document order, in then out."""
 
     cell = row.content_cell()
     if cell is None:
-        return "", ""
+        return None, None
 
     names = [a.get_text(strip=True) for a in cell.find_all("a") if a.get_text(strip=True)]
+    first = names[0] if names else None
     if row.kind != SUBSTITUTION:
-        return (names[0] if names else ""), ""
+        return first, None
 
     on, off = _by_marker(cell)
-    if on or off:
+    if on is not None or off is not None:
         return on, off
 
-    return (names[0] if names else ""), (names[1] if len(names) > 1 else "")
+    return first, (names[1] if len(names) > 1 else None)
 
 
-def _by_marker(cell: Tag) -> tuple[str, str]:
-    """Walk the cell in order, attributing each player link to the last marker seen."""
+def _by_marker(cell: Tag) -> tuple[str | None, str | None]:
+    """The players on and off, each link given to the last marker seen before it; None for a
+    side that no marked link names."""
 
-    on = off = ""
-    marker = ""
+    on: str | None = None
+    off: str | None = None
+    marker: str | None = None
     for node in cell.find_all([LIVE_EVENT_ICON, "a"]):
         if node.name == LIVE_EVENT_ICON:
             alt = node.get("alt")
-            if isinstance(alt, str) and alt.strip() in (SUB_IN_ALT, SUB_OUT_ALT):
+            if isinstance(alt, str) and alt.strip() in (LIVE_SUB_IN_ALT, LIVE_SUB_OUT_ALT):
                 marker = alt.strip()
             continue
 
@@ -134,9 +132,9 @@ def _by_marker(cell: Tag) -> tuple[str, str]:
         if not name:
             continue
 
-        if marker == SUB_IN_ALT and not on:
+        if marker == LIVE_SUB_IN_ALT and on is None:
             on = name
-        elif marker == SUB_OUT_ALT and not off:
+        elif marker == LIVE_SUB_OUT_ALT and off is None:
             off = name
 
     return on, off

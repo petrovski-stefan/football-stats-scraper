@@ -81,7 +81,8 @@ from scrapers.parsers import (
 
 logger = logging.getLogger(__name__)
 
-# League-seasons scraped at once, as in `scrapers/detail.py`.
+# League-seasons scraped at once, each in its own Chrome: 4 since 2026-10-08 (`scrapers/CLAUDE.md`
+# §1). A run of 2026-10-09 measured about 46 round views a minute with the pause below.
 WORKERS = 4
 
 # The first page load of a league can be slow: one took more than the default 20 s on
@@ -113,7 +114,7 @@ class _StagePass:
     stage: _Stage
 
 
-@dataclass
+@dataclass(frozen=True)
 class _Scrape:
     """One league-season's stage-1 rows: the finished matches and the final table."""
 
@@ -530,7 +531,8 @@ def summarize(outcomes: list[Outcome], on_disk: list[LeagueSeason]) -> int:
 def scrape_all(
     selection: Selection | None = None, *, force: bool = False, list_only: bool = False
 ) -> int:
-    """Scrape the chosen league-seasons into their stage-1 files; return the failure count."""
+    """Scrape the chosen league-seasons into their stage-1 files; return the failure count.
+    `selection` None takes the `enabled` seasons of the config."""
 
     to_scrape, on_disk = plan_jobs(
         get_league_seasons(selection), scraped_league_seasons(), force=force
