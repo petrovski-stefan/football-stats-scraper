@@ -24,7 +24,7 @@ from analysis import corpus, report, stats
 from analysis.methods import yardstick
 from ml import boosting, rows, score
 
-SPLITS = ((2024, 2025), (2025, 2024))  # (training cohort, test cohort)
+SPLITS = ((2024, 2025), (2025, 2024))  # (training cohort, test cohort), chosen on 2026-10-19
 TOP_N = (100, 250, 500, 1000)  # the N of `notes/WORKING/PLAN_2026-10-19_ML_TEST.md` step 5
 SHAP_TOP = 25  # the fields listed by their SHAP values, chosen on 2026-10-19
 YARDSTICK = "m_comes_back"  # the yardstick's comeback chance of the side

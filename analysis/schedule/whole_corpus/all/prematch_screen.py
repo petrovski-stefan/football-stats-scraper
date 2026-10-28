@@ -22,15 +22,21 @@ from analysis import card, corpus, report, stats
 from analysis.methods import shin, yardstick
 from domain.clock import BERLIN, parse_instant
 
-MIN_PLAYED = 5  # both teams have played this many matches of the stage
+MIN_PLAYED = 5  # both teams have played this many matches of the stage, chosen on 2026-10-19
+
+# The priors, set by the old run of 2026-10-09 and not tuned here
+# (`notes/ANALYSIS/SCHEDULE/WHOLE_CORPUS/ALL/PREMATCH_SCREEN.md`).
 PRIOR_WEIGHT = 10.0  # pseudo-counts of a shrunk HT/FT record rate
-COMPLETION_PRIOR = 0.083  # the old run's prior of a completion and of a blown lead
-NOT_WON_PRIOR = 0.26  # the old run's prior of a lead not won
+COMPLETION_PRIOR = 0.083  # the prior of a completion and of a blown lead
+NOT_WON_PRIOR = 0.26  # the prior of a lead not won
 TEAM_PRIOR_WEIGHT = 40.0  # pseudo-matches of a team's comeback rate last season
+
+# The dead rubber and the midweek, chosen on 2026-10-19.
 LATE_SEASON = 0.8  # a dead rubber is this far into the stage or later
 MID_TABLE = (0.3, 0.7)  # a dead rubber has both teams' rank shares in this range
 MIDWEEK = (1, 2, 3)  # Tuesday to Thursday, Berlin time
 TOP_N = (100, 250, 500, 1000)  # the N of `notes/WORKING/PLAN_2026-10-19_ML_TEST.md` step 5
+# The logit fit's limits, no measurement on record.
 LOGIT_CLIP = 1e-6  # a 0 or 1 field value stays this far inside, so its log odds stay finite
 LOGIT_MAX_ITERATIONS = 200  # the most Newton steps the joint logit fit may take
 

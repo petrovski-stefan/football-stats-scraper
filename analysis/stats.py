@@ -9,19 +9,22 @@ import numpy as np
 import pandas as pd
 from scipy.stats import binomtest, chi2, norm
 
-# The 95% interval: its level, its 2.5% and 97.5% quantiles, and the normal z of its upper end.
+# The 95% interval, a convention: its level, its 2.5% and 97.5% quantiles, and the normal z
+# of its upper end.
 INTERVAL_LEVEL = 0.95
 INTERVAL_LOW = 0.025
 INTERVAL_HIGH = 0.975
 Z95 = float(norm.ppf(INTERVAL_HIGH))
 
-# A log loss keeps each chance this far from 0 and 1, so that log(0) never occurs.
+# A log loss keeps each chance this far from 0 and 1, so that log(0) never occurs
+# (no measurement on record).
 LOG_LOSS_CLIP = 1e-12
 
 # The resamples of a cluster bootstrap, chosen on 2026-10-18.
 BOOTSTRAP_DRAWS = 2000
 
-# Two floats closer than this are equal: far below the step of any odds, line or goal count.
+# Two floats closer than this are equal: far below the step of any odds, line or goal count
+# (no measurement on record).
 FLOAT_TOLERANCE = 1e-9
 
 # The power search of `detectable_tau`: the conventional 80% power at p < 0.05, on 2000

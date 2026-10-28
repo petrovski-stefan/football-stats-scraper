@@ -49,7 +49,8 @@ from features.stage_io import read_stage_csv, write_stage_csv
 logger = logging.getLogger(__name__)
 
 # A match counts in another's table only if it kicked off at least this long before. A
-# normal match is over about 1 h 55 min after kickoff.
+# normal match is over about 1 h 55 min after kickoff. The user's rule, 2026-10-06
+# (`notes/FIELDS/SCHEDULE_3_MULTI.md`).
 FINISHED_AFTER = timedelta(hours=2, minutes=30)
 
 # A match this many days or more from its round's median kickoff was rescheduled. Measured on

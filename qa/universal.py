@@ -14,9 +14,10 @@ from qa.report import Report
 # A parser whose selector broke does not raise — the section is best-effort and nullable,
 # so it silently yields a column of None. Any column this empty is treated as breakage.
 # Legitimately sparse columns sit far below it (the deepest history blocks reach ~44%).
+# The 95% itself: no measurement on record.
 DEAD_COLUMN_THRESHOLD = 0.95
 # A failure message names this many of the offending items, so that a long list does not
-# bury the message.
+# bury the message (no measurement on record).
 LISTED_IN_MESSAGE = 8
 
 

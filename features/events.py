@@ -61,7 +61,7 @@ from features import history
 from features.goals import Goals
 
 # A substitution at or after this minute is "late" — a closing change rather than a
-# reaction to how the match is going.
+# reaction to how the match is going. Set on 2026-09-23, no measurement on record.
 LATE_SUB_MINUTE = 70
 
 # One column block per kind. The kind is implied by the column, so entries carry only the

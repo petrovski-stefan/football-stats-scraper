@@ -19,6 +19,7 @@ from qa.report import Report
 
 # Slack on the populated-rate gradient: a team with exactly N prior matches makes a
 # small non-monotonicity legitimate. A real indexing bug inverts the ordering outright.
+# The 0.02 itself: no measurement on record.
 DEPTH_TOLERANCE = 0.02
 
 

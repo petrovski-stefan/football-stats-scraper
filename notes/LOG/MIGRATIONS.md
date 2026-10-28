@@ -471,3 +471,8 @@ If code or a note cites a module, path or column that doesn't exist, it predates
   - `goals.py` (old pipeline): `_block_ids` returns its ids, and no longer changes its caller's dict. `_store_rows` copies the rows, and takes the lock itself, so `scrape_goals` nests 3 deep. `scraped_at` stays UTC, with a one-off exception: its field doc says UTC (`notes/FIELDS/LIVE_1_RAW.md` L1.20).
   - `goal_parsers.py`, `live_rows.py`, `event_parsers.py` (old pipeline): the goal limits come from `domain/goal.py`. `_score_rows` gives a frozen dataclass. A missing icon label or player name is None, not `""`. "Sub in" and "Sub out" are `constants.LIVE_SUB_IN_ALT` and `LIVE_SUB_OUT_ALT`. The Chelsea example in the module docstring follows the measurement of 2026-09-28 (`scrapers/CLAUDE.md` §7).
   - `schedule.py`: `_Scrape` is frozen. `WORKERS` cites its date and the measured pace. `links.py`, `parsers.py`, `csv_io.py`: docstrings only.
+- **Each chosen number has a source now: the scan finds 0 of the 60 breaches of this rule** (`CODING_STYLE.md` §6; the user). Only comments changed, in 26 files of `analysis/`, `features/`, `ml/` and `qa/`.
+  - A date is the date of the commit that added the number (`git log -S`). A preregistered number cites `notes/RECORD/PREREGISTRATION.md`.
+  - The priors of `prematch_screen.py` cite the old run of 2026-10-09, as their analysis doc does. `FINISHED_AFTER` cites the user's rule of 2026-10-06.
+  - `goals.py:LATE_MINUTE` cited "HANDOFF S9", which does not exist. It cites `notes/HISTORY/HANDOFF.md`, next steps item 7, now.
+  - A number named in a later clean-up, with no older source, says "no measurement on record". The 95 % interval, the deciles and the 15-minute periods are conventions.

@@ -25,6 +25,7 @@ class DeficitBand:
     label: str
 
 
+# The deficit bands and the goal rows, chosen on 2026-10-19; 99 is a deficit that never occurs.
 DEFICITS = (DeficitBand(1, 1, "1"), DeficitBand(2, 2, "2"), DeficitBand(3, 99, "3 or more"))
 MANY_GOALS = 10  # totals of this many goals or more share one row
 

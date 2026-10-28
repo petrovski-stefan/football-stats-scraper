@@ -13,7 +13,7 @@ import pandas as pd
 from domain.columns import STAGE_TEXT_COLUMNS
 
 # A failure message names this many of the offending items, so that a long list does not
-# bury the message.
+# bury the message (no measurement on record).
 LISTED_IN_MESSAGE = 5
 
 

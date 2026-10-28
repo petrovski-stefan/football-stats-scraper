@@ -52,6 +52,7 @@ ROLES = (
     "ahead, then loses",
 )
 # The calibration by strength: the team's own Shin win chance, and the quantities it checks.
+# The edges were chosen on 2026-10-19.
 WIN_EDGES = (0.0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 1.0)
 CALIBRATED = (
     "comes back",

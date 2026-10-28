@@ -24,6 +24,7 @@ class LineBand:
 
 # A 1X2 book below 1.00 is arbitrage-free-impossible; above 1.20 means the column is not
 # 1X2 at all — most likely Asian Handicap, which is what the schedule page defaults to.
+# These limits and the two below: no measurement on record.
 OVERROUND_MIN = 1.00
 OVERROUND_MAX = 1.20
 # Two-way Asian books run much tighter than a three-way 1X2 book.

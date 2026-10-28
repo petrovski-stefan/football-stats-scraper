@@ -34,7 +34,8 @@ LISTED_IN_MESSAGE = 5
 
 # Generous bands, per match, both teams combined. Deliberately wide: leagues differ a lot
 # (northern European leagues book around 3 a match, southern ones closer to 5), so these
-# are smoke tests for wholesale breakage, not claims about any particular league.
+# are smoke tests for wholesale breakage, not claims about any particular league. Set on
+# 2026-09-23, no measurement on record.
 YELLOW_PER_MATCH = (2.0, 7.0)
 RED_PER_MATCH = (0.0, 0.5)
 SUBS_PER_MATCH = (4.0, 11.0)

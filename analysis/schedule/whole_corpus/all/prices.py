@@ -32,7 +32,8 @@ class HandicapBand:
 
 
 OU = ["s1_odds_ou_open_line", "s1_odds_ou_open_over", "s1_odds_ou_open_under"]
-MIN_LINE_MATCHES = 200  # an O/U line with fewer matches gets no row of its own
+# Chosen on 2026-10-19: an O/U line with fewer matches gets no row of its own.
+MIN_LINE_MATCHES = 200
 # The AH line is positive when the home team gives the handicap (S1.22).
 # A line is a multiple of 0.25. Each band: HandicapBand(label, lowest line, highest line).
 AH_BANDS = (

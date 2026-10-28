@@ -20,7 +20,7 @@ from scipy.stats import poisson
 from analysis import corpus, report, stats, units
 from analysis.methods import shin, yardstick
 
-BAND = 0.05  # the width of a chance band in the near grouping
+BAND = 0.05  # the width of a chance band in the near grouping, chosen on 2026-10-19
 # (name, the columns whose values must all be equal inside a group)
 GROUPINGS = (
     ("exact 1X2 prices", shin.ODDS),
@@ -35,9 +35,11 @@ QUANTITIES = (
     stats.Ratio("is_comeback", "m_cb", "comeback"),
     stats.Ratio("seven", "m_seven", "7+ goals"),
 )
-THRESHOLDS = (2, 3)  # groups that hold at least this many events
+THRESHOLDS = (2, 3)  # groups that hold at least this many events, chosen on 2026-10-19
 SMALLEST_TAIL = "smallest tail p"
 NULL_DRAWS = 1000  # the draws of the null, chosen on 2026-10-19
+
+# The three numbers of the test across groups, chosen on 2026-10-19.
 MIN_EXPECTED = 5.0  # a group with fewer expected events gets no place in the test across groups
 COHORT_FLOOR = 3.0  # the expected events a group needs in each cohort to be carried over
 TOP_SHARE = 0.2  # the share of groups chosen in one cohort

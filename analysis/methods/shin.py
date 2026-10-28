@@ -19,7 +19,7 @@ ODDS = ["s1_odds_1x2_open_home", "s1_odds_1x2_open_draw", "s1_odds_1x2_open_away
 PROPORTIONAL = ["s2_mkt_p_home", "s2_mkt_p_draw", "s2_mkt_p_away"]
 PROBABILITIES = ["shin_p_home", "shin_p_draw", "shin_p_away"]
 KEYS = ["match_id", "s1_league_id", "s1_league_name", "s1_season", "season_cohort"]
-# Decimal-odds bands of an outcome's price, from favorites to long shots.
+# Decimal-odds bands of an outcome's price, from favorites to long shots (chosen on 2026-10-18).
 PRICE_EDGES = (1.0, 1.3, 1.6, 2.0, 2.6, 3.5, 5.5, 8.0, 13.0, np.inf)
 
 

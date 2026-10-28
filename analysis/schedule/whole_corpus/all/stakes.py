@@ -19,6 +19,7 @@ import pandas as pd
 from analysis import corpus, report, stats
 from analysis.methods import yardstick
 
+# The stake bands, chosen on 2026-10-19.
 LATE = 5  # F1: matches left, this one included
 CLOSE = 3  # F1: points behind the nearest team above
 FELL = 2  # F2: places lost since the odds opened

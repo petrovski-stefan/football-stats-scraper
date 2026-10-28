@@ -30,15 +30,18 @@ F11_DEFICIT = -1.27
 F11_VENUE = 0.001
 F11_INTERCEPT = 0.9591
 
-# The intercept search: steps of 0.0001 from -2 to 4, a range that holds `F11_INTERCEPT`.
+# The intercept search: steps of 0.0001 from -2 to 4, a range that holds `F11_INTERCEPT`
+# (no measurement on record).
 INTERCEPT_GRID_LOW = -2.0
 INTERCEPT_GRID_HIGH = 4.0
 INTERCEPT_GRID_POINTS = 60001
 
-# The import's bar: every octile of the curve within 3 percentage points of F4's table.
+# The import's bar: every octile of the curve within 3 percentage points of F4's table
+# (no measurement on record).
 OCTILE_TOLERANCE = 0.03
 
-# F4's published table: trailing team's median closing odds, n, observed completion.
+# F4's published table: trailing team's median closing odds, n, observed completion
+# (`notes/RECORD/PREREGISTRATION.md` §10, A3).
 F4_OCTILES: list[tuple[float, int, float]] = [
     (1.65, 1303, 0.256),
     (2.10, 1366, 0.149),

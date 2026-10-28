@@ -26,7 +26,7 @@ from features import goals as goal_features
 logger = logging.getLogger(__name__)
 
 # A failure message names this many of the offending items, so that a long list does not
-# bury the message.
+# bury the message (no measurement on record).
 LISTED_IN_MESSAGE = 5
 
 

@@ -26,6 +26,7 @@ COUNTS = (
 GOALS = "s3_round_pre_avg_goals"
 LINE = "s3_round_pre_avg_ou_line"
 OPENING_LINE = "s1_odds_ou_open_line"
+# The levels and the line floor, chosen on 2026-10-19.
 LEVELS = (1, 2, 3)  # the shares of "at least this many"
 MIN_LINE_MATCHES = 500  # an opening line with fewer matches gets no row of its own
 

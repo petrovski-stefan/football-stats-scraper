@@ -36,14 +36,16 @@ from features import goals as goal_features
 TRAIN_SEASONS = ("2023-2024", "2024-2025")
 TEST_SEASONS = ("2025-2026",)
 
-# Preregistered: last-6 form window, 5-round burn-in (rounds 1-5 carry no features).
+# Preregistered: last-6 form window, 5-round burn-in (rounds 1-5 carry no features)
+# (notes/RECORD/PREREGISTRATION.md §4).
 FORM_WINDOW = 6
 BURN_IN_ROUNDS = 5
 # Preregistered: family E counts competitive matches in the last 14 days
 # (notes/RECORD/PREREGISTRATION.md §4).
 CONGESTION_DAYS = 14
 
-# The self-check's two computations agree when they differ by less than float noise.
+# The self-check's two computations agree when they differ by less than float noise
+# (no measurement on record).
 SELF_CHECK_TOLERANCE = 1e-9
 
 # Rolling as-of-round team quantities: (source column in the long frame, output name).

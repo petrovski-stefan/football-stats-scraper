@@ -24,7 +24,7 @@ GOALS = (
     stats.Ratio("goals_home", "lam_home", "home goals"),
     stats.Ratio("goals_away", "lam_away", "away goals"),
 )
-POOR_FIT = 0.05  # a fit error above this is listed
+POOR_FIT = 0.05  # a fit error above this is listed, chosen on 2026-10-18
 POOR_FITS_LISTED = 5  # the worst fits printed, chosen on 2026-10-18
 FIT_ERROR_QUANTILES = (0.5, 0.9, 0.99, 1.0)  # the quantiles printed, chosen on 2026-10-18
 COMEBACK_EVENT = stats.Ratio("is_comeback", "m_cb", "comeback, either side")

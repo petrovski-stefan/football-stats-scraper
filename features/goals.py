@@ -41,7 +41,8 @@ import pandas as pd
 from domain.columns import MATCHES_PER_SECTION
 from features import history
 
-# A goal at or after this minute is "late". 75 is HANDOFF S9's proposed cutoff.
+# A goal at or after this minute is "late". 75 is the proposed cutoff of
+# `notes/HISTORY/HANDOFF.md` (next steps, item 7).
 LATE_MINUTE = 75
 # The run-up to half-time: goals here create the deficit a comeback must overturn.
 PRE_HT_FROM, PRE_HT_TO = 36, 45
@@ -54,7 +55,7 @@ GOALLESS = "-"
 # Tier-3 time buckets, inclusive on both ends in BASE minutes. A goal at 45+3' is minute
 # 45 and lands in 31_45; 90+7' is minute 90 and lands in 76_90. Note `late_goal_rate` uses
 # `>= 75` (HANDOFF S9's cutoff) and so straddles 61_75 and 76_90 -- the two are not a
-# partition of each other and are not meant to be.
+# partition of each other and are not meant to be. The 15-minute periods are a convention.
 BUCKETS = ((0, 15), (16, 30), (31, 45), (46, 60), (61, 75), (76, 90))
 
 

@@ -10,7 +10,7 @@ import pandas as pd
 
 from analysis import stats
 
-# The rows of a calibration table go in deciles of their chance.
+# The rows of a calibration table go in deciles of their chance, a convention.
 CALIBRATION_BINS = 10
 
 

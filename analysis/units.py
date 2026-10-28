@@ -21,7 +21,7 @@ from analysis import stats
 
 LUCK_DRAWS = 2000  # the draws of the luck line, chosen on 2026-10-19
 NULL_Q_DRAWS = 100  # the draws of `null_q`, chosen on 2026-10-19
-NULL_DRAWS = 200  # the shuffles of `level_row` (`permuted_qs`)
+NULL_DRAWS = 200  # the shuffles of `level_row` (`permuted_qs`), chosen on 2026-10-19
 
 
 @dataclass(frozen=True)

@@ -23,6 +23,7 @@ from analysis import card, corpus, report, units
 from analysis.methods import yardstick
 from domain.clock import parse_instant
 
+# The numbers of this block were chosen on 2026-10-19.
 ROUND = "round"
 LEAGUE_SEASON = "cluster"
 EVERYTHING = "all"  # the column of one unit that holds every match
