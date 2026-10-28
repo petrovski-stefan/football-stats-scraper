@@ -33,10 +33,9 @@ def _record(
     home_id: int,
     away_id: int,
     ft: tuple[int, int],
-    ht: tuple[int, int] = (0, 0),
     corner_ft: tuple[int, int] | None = None,
 ) -> HistoryRecord:
-    """One parsed history row."""
+    """One parsed history row, 0-0 at half-time."""
 
     return HistoryRecord(
         match_id=f"{home_id}-{away_id}",
@@ -47,10 +46,10 @@ def _record(
         away_id=away_id,
         home_name=f"Team {home_id}",
         away_name=f"Team {away_id}",
-        ht_score=f"{ht[0]}-{ht[1]}",
+        ht_score="0-0",
         ft_score=f"{ft[0]}-{ft[1]}",
-        ht_home=ht[0],
-        ht_away=ht[1],
+        ht_home=0,
+        ht_away=0,
         ft_home=ft[0],
         ft_away=ft[1],
         odds_home=2.0,

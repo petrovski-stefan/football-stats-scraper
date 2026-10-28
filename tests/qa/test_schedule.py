@@ -35,7 +35,7 @@ def _season(teams: int = 4, legs: int = 2) -> pd.DataFrame:
     single = _rounds(teams)
     for leg in range(legs):
         for offset, matches in enumerate(single):
-            number = leg * len(single) + offset
+            round_index = leg * len(single) + offset
             for first_team, second_team in matches:
                 home, away = (
                     (first_team, second_team) if leg % 2 == 0 else (second_team, first_team)
@@ -45,8 +45,8 @@ def _season(teams: int = 4, legs: int = 2) -> pd.DataFrame:
                         "match_id": str(len(rows) + 1),
                         "s1_season": "2025-2026",
                         "s1_stage": "",
-                        "s1_round": number + 1,
-                        "s1_date": to_berlin(_START + timedelta(days=7 * number)),
+                        "s1_round": round_index + 1,
+                        "s1_date": to_berlin(_START + timedelta(days=7 * round_index)),
                         "s1_home_team_id": home,
                         "s1_away_team_id": away,
                         "s1_ht_home_goals": 0,

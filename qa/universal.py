@@ -11,6 +11,9 @@ import pandas as pd
 
 from qa.report import Report
 
+# The column that identifies a match in every file.
+KEY = "match_id"
+
 # A parser whose selector broke does not raise — the section is best-effort and nullable,
 # so it silently yields a column of None. Any column this empty is treated as breakage.
 # Legitimately sparse columns sit far below it (the deepest history blocks reach ~44%).
@@ -42,32 +45,30 @@ def check_required_columns(report: Report, df: pd.DataFrame, expected: Sequence[
     )
 
 
-def check_primary_key(report: Report, df: pd.DataFrame, key: str = "match_id") -> None:
-    """The key column exists, is fully populated, and identifies rows uniquely.
+def check_primary_key(report: Report, df: pd.DataFrame) -> None:
+    """The `KEY` column exists, is fully populated, and identifies rows uniquely.
 
     Values are normalized to stripped strings first so the same id compares equal
     whatever dtype pandas inferred for a given file.
     """
 
-    if key not in df.columns:
-        report.fail(f"missing primary key column {key!r}")
+    if KEY not in df.columns:
+        report.fail(f"missing primary key column {KEY!r}")
         return
 
-    column = df[key]
+    column = df[KEY]
     null_count = int(column.isna().sum())
-    report.check(null_count == 0, f"{null_count} rows with a null {key}")
+    report.check(null_count == 0, f"{null_count} rows with a null {KEY}")
 
     normalized = column.dropna().astype(str).str.strip()
     blank_count = int((normalized == "").sum())
-    report.check(blank_count == 0, f"{blank_count} rows with a blank {key}")
+    report.check(blank_count == 0, f"{blank_count} rows with a blank {KEY}")
 
     duplicate_count = int(normalized.duplicated().sum())
-    report.check(duplicate_count == 0, f"{duplicate_count} duplicate {key}")
+    report.check(duplicate_count == 0, f"{duplicate_count} duplicate {KEY}")
 
 
-def check_unique_across(
-    report: Report, ids: Mapping[str, Collection[str]], key: str = "match_id"
-) -> None:
+def check_unique_across(report: Report, ids: Mapping[str, Collection[str]]) -> None:
     """No id appears in more than one file. `ids` maps each file's name to its ids; a repeat
     inside one file is `check_primary_key`'s job.
 
@@ -81,7 +82,7 @@ def check_unique_across(
 
     shared = sorted((key_value, names) for key_value, names in files.items() if len(names) > 1)
     example = f", e.g. {shared[0][0]} in {shared[0][1]}" if shared else ""
-    report.check(not shared, f"{len(shared)} {key} values in more than one file{example}")
+    report.check(not shared, f"{len(shared)} {KEY} values in more than one file{example}")
 
 
 def check_declared(

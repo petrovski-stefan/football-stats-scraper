@@ -102,9 +102,9 @@ def test_split_schedule_name_inverts_schedule_path(league: str, season: str) -> 
 
 @given(_SLUGS, _YEARS, _IS_CROSS_YEAR, _STAGES)
 def test_any_league_and_season_survive_the_file_name(
-    league: str, year: int, cross_year: bool, stage: int
+    league: str, year: int, is_cross_year: bool, stage: int
 ) -> None:
-    season = f"{year}-{year + 1}" if cross_year else str(year)
+    season = f"{year}-{year + 1}" if is_cross_year else str(year)
     assert paths.split_schedule_name(paths.schedule_path(stage, league, season)) == (league, season)
 
 

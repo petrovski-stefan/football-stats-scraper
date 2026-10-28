@@ -13,12 +13,18 @@ another clock.
 On Windows the zone data comes from the `tzdata` package, which pandas requires.
 """
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from zoneinfo import ZoneInfo
 
 BERLIN = ZoneInfo("Europe/Berlin")
 
 SECONDS_PER_DAY = 86400
+
+
+def today() -> date:
+    """Today's date on the Berlin clock."""
+
+    return datetime.now(BERLIN).date()
 
 
 def to_berlin(moment: datetime) -> str:

@@ -56,10 +56,10 @@ def _round_label(key: Hashable) -> str:
     """Readable name for a groupby key, hiding the empty `stage` single-table leagues use."""
 
     parts = key if isinstance(key, tuple) else (key,)
-    stage, number = (parts[0], parts[-1]) if len(parts) > 1 else ("", parts[0])
+    stage, round_number = (parts[0], parts[-1]) if len(parts) > 1 else ("", parts[0])
     prefix = "" if pd.isna(stage) or not str(stage).strip() else f"{stage} "
 
-    return f"{prefix}round {number}"
+    return f"{prefix}round {round_number}"
 
 
 def _check_round_row_counts(report: Report, base_df: pd.DataFrame) -> None:

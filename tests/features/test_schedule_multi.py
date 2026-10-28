@@ -94,13 +94,13 @@ def test_round_offsets_leave_a_friday_to_monday_round_alone() -> None:
 
 
 @pytest.mark.parametrize(
-    ("late", "flagged"),
+    ("late", "is_flagged"),
     [
         (timedelta(days=RESCHEDULED_AFTER_DAYS), True),
         (timedelta(days=RESCHEDULED_AFTER_DAYS) - timedelta(minutes=1), False),
     ],
 )
-def test_round_offsets_flag_a_match_played_off_its_round(late: timedelta, flagged: bool) -> None:
+def test_round_offsets_flag_a_match_played_off_its_round(late: timedelta, is_flagged: bool) -> None:
     schedule_df = _frame(
         *(_match(f"on{k}", _START, (2 * k, 2 * k + 1), (0, 0)) for k in range(1, 4)),
         _match("late", _START + late, (90, 91), (0, 0)),
@@ -110,7 +110,7 @@ def test_round_offsets_flag_a_match_played_off_its_round(late: timedelta, flagge
     offsets_df = round_offsets(schedule_df)
 
     assert offsets_df.at["late", "s3_days_off_round"] == pytest.approx(late / timedelta(days=1))
-    assert bool(offsets_df.at["late", "s3_is_rescheduled"]) is flagged
+    assert bool(offsets_df.at["late", "s3_is_rescheduled"]) is is_flagged
     assert offsets_df.at["early", "s3_days_off_round"] == pytest.approx(-30)
     assert bool(offsets_df.at["early", "s3_is_rescheduled"])
     assert not any(offsets_df.at[m, "s3_is_rescheduled"] for m in ("on1", "on2", "on3"))
@@ -378,13 +378,13 @@ def test_a_result_is_news_only_after_the_odds_opened(gap: timedelta, change: int
 
 
 def _with_events(
-    match: dict[str, object], *, comeback: bool = False, goals: int = 2, line: float = 2.5
+    match: dict[str, object], *, is_comeback: bool = False, goals: int = 2, line: float = 2.5
 ) -> dict[str, object]:
     """The match with its comeback flag, total goals and opening O/U line."""
 
     return {
         **match,
-        "s2_is_comeback": comeback,
+        "s2_is_comeback": is_comeback,
         "s2_total_goals": goals,
         "s1_odds_ou_open_line": line,
     }
@@ -400,7 +400,7 @@ def _counts(round_so_far_df: pd.DataFrame, match_id: str) -> list[int]:
 
 def test_round_so_far_counts_the_finished_round_mates() -> None:
     schedule_df = _frame(
-        _with_events(_match("a", _START, (1, 2), (3, 2)), comeback=True, goals=5),
+        _with_events(_match("a", _START, (1, 2), (3, 2)), is_comeback=True, goals=5),
         _with_events(_match("b", _START, (3, 4), (5, 2)), goals=SEVEN_PLUS_GOALS),
         _with_events(_match("c", _START + FINISHED_AFTER, (5, 6), (0, 0))),
         _with_events(_match("d", _START + timedelta(hours=1), (7, 8), (0, 0))),
@@ -418,7 +418,7 @@ def test_round_so_far_counts_the_finished_round_mates() -> None:
 
 def test_a_comeback_with_seven_goals_is_one_rare_event() -> None:
     schedule_df = _frame(
-        _with_events(_match("a", _START, (1, 2), (4, 3)), comeback=True, goals=SEVEN_PLUS_GOALS),
+        _with_events(_match("a", _START, (1, 2), (4, 3)), is_comeback=True, goals=SEVEN_PLUS_GOALS),
         _with_events(_match("b", _START + timedelta(days=1), (3, 4), (0, 0))),
     )
     assert _counts(round_so_far(schedule_df), "b") == [1, 1, 1, 1]
@@ -486,7 +486,9 @@ def test_a_round_mate_without_a_line_counts_but_stays_out_of_both_averages() -> 
 
 def test_round_so_far_keeps_each_stages_round_apart() -> None:
     schedule_df = _frame(
-        _with_events(_match("a", _START, (1, 2), (3, 2), stage="Apertura"), comeback=True, goals=5),
+        _with_events(
+            _match("a", _START, (1, 2), (3, 2), stage="Apertura"), is_comeback=True, goals=5
+        ),
         _with_events(_match("b", _START + timedelta(days=1), (3, 4), (0, 0), stage="Clausura")),
     )
     assert _counts(round_so_far(schedule_df), "b") == [0, 0, 0, 0]
@@ -529,13 +531,13 @@ def _return_leg(rounds: list[list[tuple[int, int]]]) -> list[list[tuple[int, int
     return return_leg
 
 
-def _made_up_season(seed: int = 7) -> list[dict[str, object]]:
+def _made_up_season() -> list[dict[str, object]]:
     """Six teams, a double round robin of 10 rounds: two kickoffs at once, then a third exactly
     `FINISHED_AFTER`, a minute less, 1 h or 4 h later; one match 10 days late, one a month
     early. The minute-less gap catches a window that counts a match too soon.
     """
 
-    rng = random.Random(seed)
+    rng = random.Random(7)
     teams = list(range(1, 7))
     single = []
     for _ in range(len(teams) - 1):
@@ -640,9 +642,9 @@ def _numbered(rounds: list[list[tuple[int, int]]]) -> list[tuple[int, int, int]]
     """Each fixture as (round, home, away), the rounds numbered from 1."""
 
     fixtures = []
-    for number, pairs in enumerate(rounds, 1):
+    for round_number, pairs in enumerate(rounds, 1):
         for home, away in pairs:
-            fixtures.append((number, home, away))
+            fixtures.append((round_number, home, away))
 
     return fixtures
 
@@ -681,8 +683,8 @@ def test_no_score_or_odds_of_an_unfinished_match_reaches_a_row_of_a_generated_se
 
     rng = random.Random(seed)
     rows = []
-    for i, ((number, home, away), slot) in enumerate(zip(_FIXTURES, order, strict=True)):
-        fixture = _match(f"m{i}", kickoffs[slot], (home, away), (0, 0), round_number=number)
+    for i, ((round_number, home, away), slot) in enumerate(zip(_FIXTURES, order, strict=True)):
+        fixture = _match(f"m{i}", kickoffs[slot], (home, away), (0, 0), round_number=round_number)
         rows.append({**fixture, **_results_and_odds(rng)})
 
     assert _leaks(rows, rng) == {}

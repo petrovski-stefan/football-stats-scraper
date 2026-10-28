@@ -1,12 +1,13 @@
 """`domain/clock.py`: Berlin time with its offset, written and read back."""
 
-from datetime import UTC, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta, timezone, tzinfo
 
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from domain.clock import BERLIN, parse_berlin, parse_instant, to_berlin
+from domain import clock
+from domain.clock import BERLIN, parse_berlin, parse_instant, to_berlin, today
 
 # Aware UTC instants, to the minute.
 _INSTANTS = st.datetimes(datetime(1990, 1, 1), datetime(2100, 1, 1), timezones=st.just(UTC)).map(
@@ -36,6 +37,21 @@ def test_to_berlin_writes_berlin_time_with_its_offset(moment: datetime, text: st
 def test_any_instant_to_the_minute_survives_writing_and_reading(moment: datetime) -> None:
     # Every clock change from 1990 to 2100 is in range: the written offset keeps the instant.
     assert parse_instant(to_berlin(moment)) == moment
+
+
+class _LateEvening(datetime):
+    """A clock frozen at 23:30 UTC on 31 January: already 1 February in Berlin."""
+
+    @classmethod
+    def now(cls, tz: tzinfo | None = None) -> "_LateEvening":
+        """The frozen instant on the clock `tz`; None is the machine's own, as in `datetime.now`."""
+
+        return cls(2026, 1, 31, 23, 30, tzinfo=UTC).astimezone(tz)
+
+
+def test_today_is_the_date_on_the_berlin_clock(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(clock, "datetime", _LateEvening)
+    assert today() == date(2026, 2, 1)
 
 
 def test_to_berlin_refuses_a_naive_datetime() -> None:

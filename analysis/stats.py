@@ -23,6 +23,9 @@ LOG_LOSS_CLIP = 1e-12
 # The resamples of a cluster bootstrap, chosen on 2026-10-18.
 BOOTSTRAP_DRAWS = 2000
 
+# The seed of every random draw, so that a rerun prints the same numbers (any fixed value works).
+SEED = 0
+
 # Two floats closer than this are equal: far below the step of any odds, line or goal count
 # (no measurement on record).
 FLOAT_TOLERANCE = 1e-9
@@ -68,8 +71,6 @@ def wilson_ci(successes: int, trials: int) -> tuple[float, float]:
 def cluster_bootstrap_ci(
     values: "pd.Series[float]",
     clusters: "pd.Series[Any]",
-    draws: int = BOOTSTRAP_DRAWS,
-    seed: int = 0,
 ) -> tuple[float, float]:
     """95% interval for the mean of `values`, resampling whole clusters.
 
@@ -79,15 +80,13 @@ def cluster_bootstrap_ci(
 
     counted = values.notna().astype(float)
 
-    return cluster_bootstrap_ratio_ci(values, counted, clusters, draws=draws, seed=seed)
+    return cluster_bootstrap_ratio_ci(values, counted, clusters)
 
 
 def cluster_bootstrap_ratio_ci(
     numerator: "pd.Series[float]",
     denominator: "pd.Series[float]",
     clusters: "pd.Series[Any]",
-    draws: int = BOOTSTRAP_DRAWS,
-    seed: int = 0,
 ) -> tuple[float, float]:
     """95% interval for sum(numerator) / sum(denominator), resampling whole clusters.
 
@@ -97,7 +96,7 @@ def cluster_bootstrap_ratio_ci(
 
     tops = numerator.groupby(clusters).sum().to_numpy()
     bottoms = denominator.groupby(clusters).sum().to_numpy()
-    picks = np.random.default_rng(seed).integers(0, len(tops), size=(draws, len(tops)))
+    picks = np.random.default_rng(SEED).integers(0, len(tops), size=(BOOTSTRAP_DRAWS, len(tops)))
     ratios = tops[picks].sum(axis=1) / bottoms[picks].sum(axis=1)
     low, high = np.quantile(ratios, [INTERVAL_LOW, INTERVAL_HIGH])
 
@@ -174,14 +173,12 @@ def heterogeneity(means: "pd.Series[float]", variances: "pd.Series[float]") -> H
 
 def detectable_tau(
     variances: "pd.Series[float]",
-    power: float = DETECTION_POWER,
     draws: int = DETECTION_DRAWS,
-    seed: int = 0,
     groups: "pd.Series[Any] | None" = None,
 ) -> float:
-    """The between-unit sd that `heterogeneity` finds at p < 0.05 with the given power, by
-    bisection over tau on draws from the normal random-effects model (each unit normal
-    around one mean, with its own variance plus tau^2).
+    """The between-unit sd that `heterogeneity` finds at p < 0.05 with the power
+    `DETECTION_POWER`, by bisection over tau on draws from the normal random-effects model
+    (each unit normal around one mean, with its own variance plus tau^2).
 
     Args:
         groups: a group per unit (such as its league), Q then within each group (`within_tested`).
@@ -193,7 +190,7 @@ def detectable_tau(
     member = np.zeros((len(unit_variances), codes.max() + 1))
     member[np.arange(len(unit_variances)), codes] = 1.0
 
-    normal_draws = np.random.default_rng(seed).standard_normal((draws, len(unit_variances)))
+    normal_draws = np.random.default_rng(SEED).standard_normal((draws, len(unit_variances)))
     critical = chi2.isf(DETECTION_ALPHA, len(unit_variances) - member.shape[1])
 
     def found(between_unit_sd: float) -> float:
@@ -208,7 +205,7 @@ def detectable_tau(
     low, high = 0.0, SEARCH_CEILING_SDS * float(np.sqrt(unit_variances.max()))
     for _ in range(BISECTION_STEPS):
         middle = (low + high) / 2
-        low, high = (middle, high) if found(middle) < power else (low, middle)
+        low, high = (middle, high) if found(middle) < DETECTION_POWER else (low, middle)
 
     return high
 

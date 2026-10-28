@@ -24,9 +24,10 @@ Run: `uv run python -m features.schedule_multi`
 import logging
 from collections import Counter
 from collections.abc import Hashable, Iterator
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from itertools import product
-from typing import Any, NamedTuple
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -73,7 +74,8 @@ OPEN_LEAD = timedelta(days=7)
 _ROUND_KEY = ["s1_stage", "s1_round"]
 
 
-class _Match(NamedTuple):
+@dataclass(frozen=True)
+class _Match:
     """One finished match of a stage, as the table builders read it."""
 
     row_label: Hashable

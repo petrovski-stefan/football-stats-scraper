@@ -24,20 +24,21 @@ def top_mask(score: np.ndarray, top_n: int) -> np.ndarray:
 
 
 def resampled_sums(
-    values: np.ndarray,
+    scores: np.ndarray,
     clusters: "pd.Series[Any]",
     draws: int = stats.BOOTSTRAP_DRAWS,
-    seed: int = 0,
 ) -> np.ndarray:
-    """The column sums of `values` (rows by columns) in each of `draws` resamples of whole
+    """The column sums of `scores` (matches by columns) in each of `draws` resamples of whole
     clusters: an array of draws by columns. All columns share each resample, so a difference
     of two columns stays paired; `analysis/stats.py:cluster_bootstrap_ratio_ci` takes one."""
 
     codes = pd.factorize(clusters)[0]
-    per_cluster = np.zeros((codes.max() + 1, values.shape[1]))
-    np.add.at(per_cluster, codes, values)
+    per_cluster = np.zeros((codes.max() + 1, scores.shape[1]))
+    np.add.at(per_cluster, codes, scores)
 
-    picks = np.random.default_rng(seed).integers(0, len(per_cluster), (draws, len(per_cluster)))
+    picks = np.random.default_rng(stats.SEED).integers(
+        0, len(per_cluster), (draws, len(per_cluster))
+    )
 
     return np.asarray(per_cluster[picks].sum(axis=1))
 

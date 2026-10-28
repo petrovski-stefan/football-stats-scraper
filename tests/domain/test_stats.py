@@ -14,7 +14,7 @@ _PRICES = st.floats(1.01, 1000.0)
 
 
 @pytest.mark.parametrize(
-    ("ht", "ft", "home", "away"),
+    ("ht", "ft", "is_home_comeback", "is_away_comeback"),
     [
         ((0, 1), (2, 1), True, False),  # home trailed at HT, won
         ((1, 0), (1, 2), False, True),  # away trailed at HT, won
@@ -25,11 +25,11 @@ _PRICES = st.floats(1.01, 1000.0)
     ],
 )
 def test_a_comeback_is_a_half_time_loser_who_wins(
-    ht: Score, ft: Score, home: bool, away: bool
+    ht: Score, ft: Score, is_home_comeback: bool, is_away_comeback: bool
 ) -> None:
-    assert stats.is_comeback_home(*ht, *ft) is home
-    assert stats.is_comeback_away(*ht, *ft) is away
-    assert stats.is_comeback(*ht, *ft) is (home or away)
+    assert stats.is_comeback_home(*ht, *ft) is is_home_comeback
+    assert stats.is_comeback_away(*ht, *ft) is is_away_comeback
+    assert stats.is_comeback(*ht, *ft) is (is_home_comeback or is_away_comeback)
 
 
 def test_no_score_is_a_comeback_for_both_sides(score_grid: list[tuple[Score, Score]]) -> None:
@@ -55,11 +55,13 @@ def test_team_result_gives_w_d_or_l_from_the_team_side(
 
 
 @pytest.mark.parametrize(
-    ("total", "line", "over"),
+    ("total", "line", "is_above_line"),
     [(3, 2.5, True), (2, 2.5, False), (7, 6.5, True), (6, 6.5, False)],
 )
-def test_is_over_means_more_goals_than_the_line(total: int, line: float, over: bool) -> None:
-    assert stats.is_over(total, line) is over
+def test_is_over_means_more_goals_than_the_line(
+    total: int, line: float, is_above_line: bool
+) -> None:
+    assert stats.is_over(total, line) is is_above_line
 
 
 def test_is_over_defaults_to_two_and_a_half() -> None:
@@ -68,10 +70,10 @@ def test_is_over_defaults_to_two_and_a_half() -> None:
 
 
 @pytest.mark.parametrize(
-    ("home", "away", "btts"), [(1, 1, True), (1, 0, False), (0, 2, False), (0, 0, False)]
+    ("home", "away", "both_score"), [(1, 1, True), (1, 0, False), (0, 2, False), (0, 0, False)]
 )
-def test_is_btts_needs_a_goal_from_each_side(home: int, away: int, btts: bool) -> None:
-    assert stats.is_btts(home, away) is btts
+def test_is_btts_needs_a_goal_from_each_side(home: int, away: int, both_score: bool) -> None:
+    assert stats.is_btts(home, away) is both_score
 
 
 @pytest.mark.parametrize(

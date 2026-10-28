@@ -229,11 +229,11 @@ def test_last_season_needs_two_cohorts() -> None:
     assert runner.last_season(screen_rows_df)["prev_league_oe"].isna().all()
 
 
-def synthetic_rows(size: int = 3000, seed: int = 0) -> pd.DataFrame:
+def synthetic_rows(size: int = 3000) -> pd.DataFrame:
     """Team rows in 20 league-seasons and two cohorts, with every field random and the
     comeback driven by `tb_ppg_diff` beyond the yardstick's chance."""
 
-    rng = np.random.default_rng(seed)
+    rng = np.random.default_rng(0)
     screen_rows_df = pd.DataFrame({field: rng.standard_normal(size) for field in runner.FAMILIES})
     for field in runner.BINARY:
         screen_rows_df[field] = (screen_rows_df[field] > 1).astype(float)
@@ -341,7 +341,7 @@ def test_split_rows_take_the_share_of_the_training_cohort(
 ) -> None:
     seen: dict[str, float | None] = {}
 
-    def frame(matches_df: pd.DataFrame, grid: object, share: float | None = None) -> pd.DataFrame:
+    def frame(matches_df: pd.DataFrame, _grid: object, share: float | None = None) -> pd.DataFrame:
         """Stand in for `yardstick.frame`: record the share asked for, change nothing."""
 
         seen["share"] = share
@@ -352,6 +352,7 @@ def test_split_rows_take_the_share_of_the_training_cohort(
     monkeypatch.setattr(runner, "screen_rows", lambda matches, model: model)
     monkeypatch.setattr(runner, "eligible", lambda screen_rows_df: screen_rows_df)
 
+    # A missing grid on purpose: the stand-in `frame` never reads it.
     screen_rows_df, share = runner.split_rows(toy_priced_matches_df, None, 2024)  # type: ignore[arg-type]
 
     train_df = toy_priced_matches_df[toy_priced_matches_df["season_cohort"] == 2024]

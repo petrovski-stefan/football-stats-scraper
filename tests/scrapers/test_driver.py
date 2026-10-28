@@ -41,6 +41,7 @@ def fake(monkeypatch: pytest.MonkeyPatch) -> _FakeDriver:
 def _open(fake: _FakeDriver, url: str) -> None:
     """Open `url` through `open_page` with the fake browser."""
 
+    # A fake browser in place of Chrome: it has only what `open_page` calls.
     driver.open_page(cast(webdriver.Chrome, cast(Any, fake)), url)
 
 

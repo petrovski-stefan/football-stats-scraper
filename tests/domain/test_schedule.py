@@ -101,6 +101,8 @@ def test_season_start_year_reads_both_label_forms_and_nothing_else(
 
 
 @given(_YEARS, _IS_CROSS_YEAR)
-def test_season_start_year_reads_any_year_in_both_label_forms(year: int, cross_year: bool) -> None:
-    label = f"{year}-{year + 1}" if cross_year else str(year)
+def test_season_start_year_reads_any_year_in_both_label_forms(
+    year: int, is_cross_year: bool
+) -> None:
+    label = f"{year}-{year + 1}" if is_cross_year else str(year)
     assert season_start_year(label) == year

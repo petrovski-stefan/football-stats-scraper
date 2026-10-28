@@ -9,7 +9,7 @@ from datetime import date
 import numpy as np
 import pandas as pd
 
-from domain import paths
+from domain import clock, paths
 from domain.schedule import season_start_year
 from features.stage_io import read_stage_csv
 
@@ -43,7 +43,7 @@ def corpus_line(corpus_df: pd.DataFrame, day: date | None = None) -> str:
     """`Corpus 2026-10-16: 144 league-seasons, 36,238 matches`: the line each doc copies."""
 
     league_seasons = corpus_df.groupby(LEAGUE_SEASON).ngroups
-    when = (day or date.today()).isoformat()
+    when = (day or clock.today()).isoformat()
 
     return f"Corpus {when}: {league_seasons} league-seasons, {len(corpus_df):,} matches"
 

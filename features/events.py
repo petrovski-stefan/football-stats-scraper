@@ -49,8 +49,8 @@ because A8 §4 discloses that holdout-season comeback labels were looked at whil
 family was being designed.
 """
 
+from dataclasses import dataclass
 from functools import partial
-from typing import NamedTuple
 
 import numpy as np
 import pandas as pd
@@ -92,7 +92,8 @@ FEATURE_SUFFIXES = (
 )
 
 
-class TimedEvent(NamedTuple):
+@dataclass(frozen=True)
+class TimedEvent:
     """One event, oriented to the subject team and placed in the match's scoreline."""
 
     minute: int
@@ -149,7 +150,6 @@ def build(
     detail_df: pd.DataFrame,
     store: dict[str, list[tuple[int, int, str, str]]],
     goal_store: GoalStore,
-    depth: int = MATCHES_PER_SECTION,
 ) -> pd.DataFrame:
     """One row per fixture: the aggregates for all three sections, plus every timeline.
 
@@ -159,7 +159,7 @@ def build(
 
     return history.build_frame(
         detail_df,
-        depth,
+        MATCHES_PER_SECTION,
         FEATURE_SUFFIXES,
         [(field, partial(_timeline, kind=kind)) for field, kind in TIMELINE_FIELDS],
         partial(_usable_events, detail_df, store, goal_store),

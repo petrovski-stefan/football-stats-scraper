@@ -49,6 +49,7 @@ def match_variance(
         return unit_value * expected * (1 - unit_value * expected)
     if kind == "share":
         return unit_value * (1 - unit_value) * expected
+
     raise ValueError(f"unknown kind {kind!r}")
 
 
@@ -133,14 +134,12 @@ def tested(df: pd.DataFrame, unit: str, quantity: Quantity) -> Across:
 def luck_line(
     expected: "pd.Series[float]",
     pooled: "float | np.ndarray",
-    draws: int = LUCK_DRAWS,
-    seed: int = 0,
 ) -> tuple[float, float]:
     """The lowest and highest unit value if every unit had `pooled` (one value, or one per
     unit, such as the value of its league): medians of Poisson draws."""
 
     means = pooled * expected.to_numpy(dtype=float)
-    counts = np.random.default_rng(seed).poisson(means, size=(draws, len(means)))
+    counts = np.random.default_rng(stats.SEED).poisson(means, size=(LUCK_DRAWS, len(means)))
     ratios = counts / expected.to_numpy(dtype=float)
 
     return float(np.median(ratios.min(axis=1))), float(np.median(ratios.max(axis=1)))
@@ -367,7 +366,6 @@ def null_q(
     part: str,
     quantity: Quantity,
     draws: int = NULL_Q_DRAWS,
-    seed: int = 0,
 ) -> tuple[float, float]:
     """The mean and sd of Q of `within_tested` when the outcomes come from the test's own null.
 
@@ -383,7 +381,7 @@ def null_q(
     means = (sums_df[observed] / sums_df[expected] * df[expected]).to_numpy(dtype=float)
     drawn_quantity = replace(quantity, observed="drawn")
 
-    rng = np.random.default_rng(seed)
+    rng = np.random.default_rng(stats.SEED)
     cochran_qs = []
     for _ in range(draws):
         if quantity.kind == "event":
@@ -403,7 +401,6 @@ def permuted_qs(
     part: str,
     quantity: Quantity,
     draws: int = NULL_DRAWS,
-    seed: int = 0,
 ) -> np.ndarray:
     """Q of `within_tested` in each draw with the parts shuffled inside their units.
 
@@ -411,7 +408,7 @@ def permuted_qs(
     the outcomes; a bias of the method is in the real Q and in the shuffled ones alike.
     """
 
-    rng = np.random.default_rng(seed)
+    rng = np.random.default_rng(stats.SEED)
     cochran_qs = []
     for _ in range(draws):
         shuffled_df = df.assign(**{part: shuffled_parts(df[unit], df[part], rng)})

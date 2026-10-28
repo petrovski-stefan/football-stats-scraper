@@ -360,7 +360,7 @@ def validate_archived() -> bool:
     return not failed and goals_ok is not False and events_ok is not False
 
 
-def main(argv: list[str] | None = None) -> None:
+def main() -> None:
     """Entry point: run the staged checks, or the archived ones, and exit 1 on any failure."""
 
     parser = argparse.ArgumentParser(description="Validate the scraped data.")
@@ -370,7 +370,7 @@ def main(argv: list[str] | None = None) -> None:
         help="check the old pipeline's files in data/archived/ instead of data/finished/",
     )
 
-    args = parser.parse_args(argv)
+    args = parser.parse_args()
     if not (validate_archived() if args.archived else validate_staged()):
         raise SystemExit(1)
 
