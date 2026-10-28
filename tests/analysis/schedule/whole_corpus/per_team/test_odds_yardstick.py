@@ -51,16 +51,16 @@ def role_rows_df() -> pd.DataFrame:
 
 
 def test_null_table_has_one_row_per_role_with_its_real_q(role_rows_df: pd.DataFrame) -> None:
-    results = {}
+    within_results = {}
     for quantity in runner.QUANTITIES:
-        results[quantity.label] = units.within_tested(
+        within_results[quantity.label] = units.within_tested(
             role_rows_df, runner.LEAGUE, runner.UNIT, quantity
         )
 
-    null_table_df = runner.null_table(role_rows_df, results)
+    null_table_df = runner.null_table(role_rows_df, within_results)
 
     assert null_table_df["quantity"].tolist() == list(runner.ROLES)
-    real = [results[label].cochran_q for label in runner.ROLES]
+    real = [within_results[label].cochran_q for label in runner.ROLES]
     assert null_table_df["Q"].tolist() == pytest.approx(real)
 
 

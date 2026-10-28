@@ -11,7 +11,7 @@ from analysis.methods import shin, yardstick
 from analysis.schedule.whole_corpus.all import prematch_screen as runner
 
 
-def standings(rows: int, **values: float) -> pd.DataFrame:
+def standings(rows: int, **counts: float) -> pd.DataFrame:
     """Stage-3 standings for both sides: each `<side>_<half>_<venue>_<stat>=value` given,
     every other count 1."""
 
@@ -21,7 +21,7 @@ def standings(rows: int, **values: float) -> pd.DataFrame:
             for venue in ("total", "home", "away"):
                 for name in ("rank", "played", "goals_for", "goal_diff", "points"):
                     key = f"{side}_{half}_{venue}_{name}"
-                    columns[f"s3_{side}_pre_{half}_{venue}_{name}"] = values.get(key, 1.0)
+                    columns[f"s3_{side}_pre_{half}_{venue}_{name}"] = counts.get(key, 1.0)
 
     return pd.DataFrame(columns, index=range(rows))
 

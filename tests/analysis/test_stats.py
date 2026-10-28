@@ -164,17 +164,24 @@ def _mh(flagged_rows_df: pd.DataFrame) -> stats.MantelHaenszel:
 def test_mantel_haenszel_of_one_table_is_its_odds_ratio_with_woolfs_interval() -> None:
     flagged_hits, flagged_misses, rest_hits, rest_misses = 10, 20, 30, 90
 
-    result = _mh(_flagged_rows([("s", flagged_hits, flagged_misses, rest_hits, rest_misses)]))
+    mantel_haenszel = _mh(
+        _flagged_rows([("s", flagged_hits, flagged_misses, rest_hits, rest_misses)])
+    )
 
-    assert result.odds_ratio == pytest.approx(
+    assert mantel_haenszel.odds_ratio == pytest.approx(
         flagged_hits * rest_misses / (flagged_misses * rest_hits)
     )
     half = stats.Z95 * math.sqrt(
         1 / flagged_hits + 1 / flagged_misses + 1 / rest_hits + 1 / rest_misses
     )
-    assert result.low == pytest.approx(1.5 * math.exp(-half))
-    assert result.high == pytest.approx(1.5 * math.exp(half))
-    assert (result.flagged, result.flagged_events, result.rest, result.rest_events) == (
+    assert mantel_haenszel.low == pytest.approx(1.5 * math.exp(-half))
+    assert mantel_haenszel.high == pytest.approx(1.5 * math.exp(half))
+    assert (
+        mantel_haenszel.flagged,
+        mantel_haenszel.flagged_events,
+        mantel_haenszel.rest,
+        mantel_haenszel.rest_events,
+    ) == (
         30,
         10,
         120,
@@ -196,9 +203,11 @@ def test_the_cmh_test_of_one_table_is_pearsons_scaled_by_n_minus_one() -> None:
         )
     )
 
-    result = _mh(_flagged_rows([("s", flagged_hits, flagged_misses, rest_hits, rest_misses)]))
+    mantel_haenszel = _mh(
+        _flagged_rows([("s", flagged_hits, flagged_misses, rest_hits, rest_misses)])
+    )
 
-    assert result.p_value == pytest.approx(
+    assert mantel_haenszel.p_value == pytest.approx(
         float(chi2.sf(pearson * (stratum_size - 1) / stratum_size, 1))
     )
 

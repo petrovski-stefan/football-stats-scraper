@@ -124,8 +124,8 @@ def _odds(one_x_two: _Cells, ou: _Cells, ah: _Cells) -> dict[str, float | None]:
     }
 
     cells: dict[str, float | None] = {}
-    for names, values in fields.items():
-        cells.update(zip(names, values, strict=True))
+    for names, cell_values in fields.items():
+        cells.update(zip(names, cell_values, strict=True))
 
     return cells
 

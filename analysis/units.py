@@ -36,19 +36,19 @@ class Quantity:
 
 
 def match_variance(
-    kind: str, value: "float | pd.Series[float]", expected: "pd.Series[float]"
+    kind: str, unit_value: "float | pd.Series[float]", expected: "pd.Series[float]"
 ) -> "pd.Series[float]":
-    """One match's variance of its observed value if its unit has the given value: "count" is
-    a Poisson count (goals), "event" a 0/1 with the chance value x expected, and "share" a
-    binomial over the match's goals (in `expected`), each in the first half with chance `value`.
+    """One match's variance of its observed value if its unit has the value `unit_value`:
+    "count" is a Poisson count (goals), "event" a 0/1 with the chance `unit_value` x expected,
+    and "share" a binomial of first-half goals with chance `unit_value` over `expected` goals.
     """
 
     if kind == "count":
-        return value * expected
+        return unit_value * expected
     if kind == "event":
-        return value * expected * (1 - value * expected)
+        return unit_value * expected * (1 - unit_value * expected)
     if kind == "share":
-        return value * (1 - value) * expected
+        return unit_value * (1 - unit_value) * expected
     raise ValueError(f"unknown kind {kind!r}")
 
 
@@ -195,12 +195,12 @@ def repeat_test(df: pd.DataFrame, unit: str, observed: str, expected: str, again
     other, both relative to its `against` group?"""
 
     cohort_values_df = cohort_values(df, unit, observed, expected, against)
-    result = spearmanr(cohort_values_df.iloc[:, 0], cohort_values_df.iloc[:, 1])
+    correlation_test = spearmanr(cohort_values_df.iloc[:, 0], cohort_values_df.iloc[:, 1])
 
     return Repeat(
-        correlation=float(result.statistic),
+        correlation=float(correlation_test.statistic),
         count=len(cohort_values_df),
-        p_value=float(result.pvalue),
+        p_value=float(correlation_test.pvalue),
     )
 
 
@@ -265,8 +265,7 @@ def within_tested(df: pd.DataFrame, unit: str, part: str, quantity: Quantity) ->
     the units, on the summed degrees of freedom; a part's variance uses its unit's value.
 
     Returns:
-        The test, tau^2 from the summed Q (DerSimonian-Laird), and each part shrunk toward
-        the mean of its unit.
+        The test, tau^2 from the summed Q (DerSimonian-Laird), each part shrunk to its unit.
     """
 
     dispersion_factor = dispersion(df, part, quantity)
@@ -345,11 +344,11 @@ def within_row(
     return row, tested
 
 
-def within_luck_row(label: str, result: Within) -> dict[str, float | str]:
+def within_luck_row(label: str, within_result: Within) -> dict[str, float | str]:
     """How far the raw part values reach, and how far they would reach by luck alone if every
     part had the value of its unit."""
 
-    part_values_df = result.part_values_df
+    part_values_df = within_result.part_values_df
     low, high = luck_line(part_values_df["expected"], part_values_df["owner_mean"].to_numpy())
 
     return {
@@ -458,15 +457,12 @@ def level_row(
     quantity: Quantity,
     draws: int = NULL_DRAWS,
 ) -> dict[str, float | str]:
-    """One test of the parts around their unit (`within_tested`) as a row of a summary.
-
-    tau comes from the excess of Q over the mean of the `draws` shuffles (`permuted_qs`), not
-    over the df, so a bias of Q is out of it.
+    """One test of the parts around their unit (`within_tested`) as a summary row: Q with its
+    chi-square p; the mean, sd and p of the `draws` shuffles (`permuted_qs`); and tau, from Q's
+    excess over the shuffles' mean, not over the df, so a bias of Q is out of it.
 
     Returns:
-        Q with its chi-square p; the shuffles' mean, sd and p (the share with a Q at least the
-        real one); tau and the spread found at 80%, against the pooled value and as a share of
-        a match's variance (`variance_share`).
+        Those, and the spread found at 80%: against the pooled value and as `variance_share`.
     """
 
     observed, expected = quantity.observed, quantity.expected

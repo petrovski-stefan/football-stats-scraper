@@ -279,19 +279,19 @@ def test_htft_counts_agree_with_the_standings() -> None:
                 side,
                 venue,
             )
-            for result, stat in zip(HTFT_RESULTS, ("won", "drawn", "lost"), strict=True):
-                by_ht = _cells(pre_kickoff_df, side, venue, (result,), every)
-                by_ft = _cells(pre_kickoff_df, side, venue, every, (result,))
+            for htft_result, stat in zip(HTFT_RESULTS, ("won", "drawn", "lost"), strict=True):
+                by_ht = _cells(pre_kickoff_df, side, venue, (htft_result,), every)
+                by_ft = _cells(pre_kickoff_df, side, venue, every, (htft_result,))
                 assert (by_ht == pre_kickoff_df[f"s3_{side}_pre_ht_{venue}_{stat}"]).all(), (
                     side,
                     venue,
-                    result,
+                    htft_result,
                     stat,
                 )
                 assert (by_ft == pre_kickoff_df[f"s3_{side}_pre_ft_{venue}_{stat}"]).all(), (
                     side,
                     venue,
-                    result,
+                    htft_result,
                     stat,
                 )
 

@@ -189,15 +189,9 @@ ROUND_GROUP = ["league_name", "season", "stage", "round"]
 
 
 def round_position(matches_df: pd.DataFrame) -> pd.DataFrame:
-    """Tie-aware position of each match in its round, from kickoff (`features/CLAUDE.md` §6).
-
-    In no preregistered family: FAMILIES and FILTER_FAMILIES are closed lists
-    (`notes/RECORD/PREREGISTRATION.md` §4).
-
-    Returns:
-        `earlier`: the round's matches that kick off strictly before this one (0 = joint first);
-        `later`: the same, strictly after (0 = joint last); `slot`: this match's wave of
-        kickoffs, 1..`slots`; `slots`: the round's distinct kickoff times.
+    """Tie-aware position of each match in its round (`features/CLAUDE.md` §6), in no family of
+    `PREREGISTRATION.md` §4: `earlier` and `later` count the round's matches strictly before
+    and after it (0 = joint first or last); `slot` is its kickoff wave, 1..`slots`.
     """
 
     # Only the frame's rows count: for a partly played round that is the finished subset,

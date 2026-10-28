@@ -144,9 +144,9 @@ def test_the_completion_counts_only_from_the_right_half_time_state(
 def test_top_teams_rank_by_the_distance_from_the_league(round_robin_df: pd.DataFrame) -> None:
     team_rows_df = card.team_rows(round_robin_df)
     quantity = units.Quantity("goals_for", "one", "goals scored", "count")
-    _, result = units.within_row(team_rows_df, card.TEAM_LEAGUE, card.TEAM_UNIT, quantity)
+    _, within_result = units.within_row(team_rows_df, card.TEAM_LEAGUE, card.TEAM_UNIT, quantity)
 
-    top_teams_df = card.top_teams(team_rows_df, result.part_values_df, top=3)
+    top_teams_df = card.top_teams(team_rows_df, within_result.part_values_df, top=3)
 
     assert len(top_teams_df) == 3
     distances = top_teams_df["shrunk - league"].tolist()
@@ -155,7 +155,7 @@ def test_top_teams_rank_by_the_distance_from_the_league(round_robin_df: pd.DataF
 
     renamed_df = card.top_teams(
         team_rows_df,
-        result.part_values_df,
+        within_result.part_values_df,
         top=3,
         observed_label="observed",
         expected_label="expected",

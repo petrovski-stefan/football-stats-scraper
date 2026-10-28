@@ -5,6 +5,7 @@ exceed full-time goals, what a plausible 1X2 overround looks like. Dataset-agnos
 checks (key, schema, dead columns) are applied by `qa/validate.py` from `qa/universal.py`.
 """
 
+from collections.abc import Hashable
 from typing import TYPE_CHECKING, Any
 
 import pandas as pd
@@ -51,7 +52,7 @@ def _rounds(base_df: pd.DataFrame) -> "DataFrameGroupBy[Any, Any]":
     return base_df.groupby(keys, dropna=False)
 
 
-def _round_label(key: Any) -> str:
+def _round_label(key: Hashable) -> str:
     """Readable name for a groupby key, hiding the empty `stage` single-table leagues use."""
 
     parts = key if isinstance(key, tuple) else (key,)

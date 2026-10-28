@@ -51,7 +51,12 @@ def _rebuild(matches_df: pd.DataFrame) -> Standings:
 
 
 def _check_team(
-    report: Report, label: str, standings: Standings, points: dict[int, int], page: Any
+    report: Report,
+    label: str,
+    standings: Standings,
+    points: dict[int, int],
+    # exception §8: an Any that types a DataFrame row
+    page: Any,
 ) -> None:
     """`points`: every team's rebuilt points, declared deductions included."""
 

@@ -23,8 +23,8 @@ Run: `uv run python -m features.schedule_multi`
 
 import logging
 from collections import Counter
-from collections.abc import Iterator
-from datetime import timedelta
+from collections.abc import Hashable, Iterator
+from datetime import datetime, timedelta
 from itertools import product
 from typing import Any, NamedTuple
 
@@ -76,8 +76,8 @@ _ROUND_KEY = ["s1_stage", "s1_round"]
 class _Match(NamedTuple):
     """One finished match of a stage, as the table builders read it."""
 
-    index: Any
-    kickoff: Any
+    row_label: Hashable
+    kickoff: datetime
     home: int
     away: int
     ft: tuple[int, int]
@@ -261,7 +261,7 @@ def _stakes(
     }
 
 
-def _finished_by(matches: list[_Match], start: int, instant: Any) -> int:
+def _finished_by(matches: list[_Match], start: int, instant: datetime) -> int:
     """The end of the matches, from `start` on, that kicked off at least `FINISHED_AFTER`
     before `instant`. Sorted by kickoff, so the counted matches are always a prefix."""
 
@@ -300,7 +300,7 @@ def _stage_tables(league_stage_df: pd.DataFrame) -> Iterator[tuple[Any, dict[str
         opened = end
 
         yield (
-            match.index,
+            match.row_label,
             {
                 **_lines(tables, match.home, "home"),
                 **_lines(tables, match.away, "away"),

@@ -78,7 +78,7 @@ def main() -> None:
         )
 
     print("\n== Leagues (sorted by name)")
-    print(league_table_df.to_string(index=False, float_format=lambda value: f"{value:.5f}"))
+    print(league_table_df.to_string(index=False, float_format=lambda cell: f"{cell:.5f}"))
 
 
 if __name__ == "__main__":

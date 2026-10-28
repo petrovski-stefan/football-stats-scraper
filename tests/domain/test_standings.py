@@ -104,14 +104,14 @@ def test_points_gaps_are_empty_on_an_empty_table() -> None:
 
 @given(_RESULTS)
 def test_any_run_of_results_keeps_the_tables_consistent(
-    results: list[tuple[int, int, int, int]],
+    match_results: list[tuple[int, int, int, int]],
 ) -> None:
     table = Standings(_TEAMS)
-    for match in results:
+    for match in match_results:
         table.add(*match)
 
     lines = {team: table.line("total", team) for team in _TEAMS}
-    assert sum(line.played for line in lines.values()) == 2 * len(results)
+    assert sum(line.played for line in lines.values()) == 2 * len(match_results)
     assert sum(line.won for line in lines.values()) == sum(line.lost for line in lines.values())
     assert sum(line.goal_diff for line in lines.values()) == 0
 
@@ -120,7 +120,7 @@ def test_any_run_of_results_keeps_the_tables_consistent(
         assert total.played == home.played + away.played, (team, total)
         assert total.points == home.points + away.points, (team, total)
 
-    if results:  # an empty table has no ranks
+    if match_results:  # an empty table has no ranks
         ranks = table.ranks("total")
         keys = {team: (line.points, line.goal_diff, line.goals_for) for team, line in lines.items()}
         assert min(ranks.values()) == 1

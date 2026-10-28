@@ -476,3 +476,9 @@ If code or a note cites a module, path or column that doesn't exist, it predates
   - The priors of `prematch_screen.py` cite the old run of 2026-10-09, as their analysis doc does. `FINISHED_AFTER` cites the user's rule of 2026-10-06.
   - `goals.py:LATE_MINUTE` cited "HANDOFF S9", which does not exist. It cites `notes/HISTORY/HANDOFF.md`, next steps item 7, now.
   - A number named in a later clean-up, with no older source, says "no measurement on record". The 95 % interval, the deciles and the 15-minute periods are conventions.
+- **The scan finds 0 generic names, 0 long `Args`/`Returns` entries and 0 loose `Any`s now** (`CODING_STYLE.md` §3.1, §7, §8; the user). Only names, types and docstrings changed. The tests did not change their checks.
+  - §3.1, 24 names in `analysis/` and `tests/`: `result`, `results`, `value` and `values` say what they hold now. Examples: `shin_fit`, `within_result`, `correlation_test`, `unit_value`, `quantity_tables`, `match_results`.
+  - §7, 7 entries in `analysis/methods/shin.py`, `analysis/units.py`, `season_phase.py`, `features/engine.py` and `features/history.py`: each `Args` or `Returns` entry has one line. The column lists moved into the prose.
+  - §8: `features/goals.py:_share` takes a `Callable[[int], bool]`. `qa/league.py:_round_label` takes a `Hashable`. `features/schedule_multi.py:_finished_by` takes a `datetime`.
+  - §8: `_Match.kickoff` is a `datetime`. `_Match.index` is `row_label: Hashable`, because a typed `index` field clashes with `tuple.index`.
+  - §8: `qa/final_table.py:_check_team(page)` keeps its `Any`. It is a DataFrame row, so it has the one-off exception comment.

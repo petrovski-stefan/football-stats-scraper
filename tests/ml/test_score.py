@@ -17,11 +17,11 @@ def test_top_mask_takes_the_highest_scores_and_keeps_the_row_order_in_a_tie() ->
 
 
 def test_resampled_sums_resample_whole_clusters() -> None:
-    values = np.array([[1.0, 1.0], [2.0, 1.0], [3.0, 1.0]])
-    one = score.resampled_sums(values, pd.Series(["a", "a", "a"]), draws=5)
+    match_scores = np.array([[1.0, 1.0], [2.0, 1.0], [3.0, 1.0]])
+    one = score.resampled_sums(match_scores, pd.Series(["a", "a", "a"]), draws=5)
     assert one.tolist() == [[6.0, 3.0]] * 5
 
-    two = score.resampled_sums(values, pd.Series(["a", "a", "b"]), draws=200)
+    two = score.resampled_sums(match_scores, pd.Series(["a", "a", "b"]), draws=200)
 
     # Each resample holds two clusters: a + a, a + b, b + a or b + b.
     assert set(map(tuple, two.tolist())) <= {(6.0, 4.0), (6.0, 3.0), (6.0, 2.0)}

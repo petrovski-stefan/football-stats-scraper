@@ -99,7 +99,7 @@ def shuffle_table(team_rows_df: pd.DataFrame) -> pd.DataFrame:
     )
 
 
-def null_table(team_rows_df: pd.DataFrame, results: dict[str, units.Within]) -> pd.DataFrame:
+def null_table(team_rows_df: pd.DataFrame, within_results: dict[str, units.Within]) -> pd.DataFrame:
     """For each role quantity: its real Q, and Q when the outcomes come from the test's own
     null (`units.null_q`), in sds of the null draws."""
 
@@ -110,12 +110,12 @@ def null_table(team_rows_df: pd.DataFrame, results: dict[str, units.Within]) -> 
             continue
 
         mean, standard_deviation = units.null_q(team_rows_df, LEAGUE, UNIT, quantity)
-        real = results[label].cochran_q
+        real = within_results[label].cochran_q
         quantity_rows.append(
             {
                 "quantity": label,
                 "Q": real,
-                "df": float(results[label].degrees_of_freedom),
+                "df": float(within_results[label].degrees_of_freedom),
                 "null Q mean": mean,
                 "null Q sd": standard_deviation,
                 "real - null, in sd": (real - mean) / standard_deviation,

@@ -75,7 +75,7 @@ def with_own_share(yardstick_df: pd.DataFrame) -> pd.DataFrame:
 
 def league_table(
     yardstick_df: pd.DataFrame,
-    values: dict[str, pd.DataFrame],
+    quantity_tables: dict[str, pd.DataFrame],
     columns: tuple[report.ValueColumn, ...],
 ) -> pd.DataFrame:
     """Per league, in the order of the names: its matches and each column asked for."""
@@ -85,7 +85,9 @@ def league_table(
         {"league": grouped["s1_league_name"].first(), "matches": grouped.size()}
     )
     for value_column in columns:
-        league_table_df[value_column.header] = values[value_column.quantity][value_column.column]
+        league_table_df[value_column.header] = quantity_tables[value_column.quantity][
+            value_column.column
+        ]
 
     return league_table_df.sort_values("league")
 

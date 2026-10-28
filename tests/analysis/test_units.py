@@ -135,8 +135,8 @@ def seasons_df() -> pd.DataFrame:
 def test_within_tested_uses_each_units_value_and_shrinks_toward_it(
     seasons_df: pd.DataFrame,
 ) -> None:
-    result = units.within_tested(seasons_df, UNIT, "part", GOALS_PER_MATCH)
-    part_values_df = result.part_values_df
+    within_result = units.within_tested(seasons_df, UNIT, "part", GOALS_PER_MATCH)
+    part_values_df = within_result.part_values_df
     dispersion = units.dispersion(seasons_df, "part", GOALS_PER_MATCH)
 
     # Unit 1 has the value 2 and unit 2 the value 3.25; each part has 2 matches.
@@ -153,7 +153,7 @@ def test_within_tested_uses_each_units_value_and_shrinks_toward_it(
         shrunk = float(part_values_df.at[part, "shrunk"])
         assert min(raw, mean) - 1e-12 <= shrunk <= max(raw, mean) + 1e-12, part
 
-    assert result.tau_squared >= 0.0
+    assert within_result.tau_squared >= 0.0
 
 
 def test_cohort_values_against_a_group_and_the_repeat_test() -> None:
@@ -193,16 +193,18 @@ def test_within_tested_sums_the_parts_of_each_unit(seasons_df: pd.DataFrame) -> 
 def test_within_row_tests_the_teams_around_their_league(round_robin_df: pd.DataFrame) -> None:
     team_rows_df = card.team_rows(round_robin_df)
 
-    row, result = units.within_row(team_rows_df, card.TEAM_LEAGUE, card.TEAM_UNIT, GOALS_SCORED)
+    row, within_result = units.within_row(
+        team_rows_df, card.TEAM_LEAGUE, card.TEAM_UNIT, GOALS_SCORED
+    )
 
     assert row["df"] == 8.0 - 2.0  # 8 teams in 2 leagues
     assert row["repeat n"] == 8.0
     assert isinstance(row["p"], str)
 
-    against = result.part_values_df["shrunk"] - result.part_values_df["owner_mean"]
+    against = within_result.part_values_df["shrunk"] - within_result.part_values_df["owner_mean"]
     assert float(row["shrunk - league min"]) == pytest.approx(against.min())
 
-    luck = units.within_luck_row("goals scored", result)
+    luck = units.within_luck_row("goals scored", within_result)
     assert float(luck["luck min"]) <= float(luck["luck max"])
 
 
@@ -247,11 +249,11 @@ def test_within_tested_leaves_out_the_parts_that_tell_nothing() -> None:
     )
     quantity = units.Quantity("won", "behind", "behind, then wins", "event")
 
-    result = units.within_tested(unit_rows_df, UNIT, "part", quantity)
+    within_result = units.within_tested(unit_rows_df, UNIT, "part", quantity)
 
-    assert result.part_values_df.index.tolist() == ["1a", "1b"]
-    assert result.degrees_of_freedom == 1
-    assert np.isfinite(result.cochran_q)
+    assert within_result.part_values_df.index.tolist() == ["1a", "1b"]
+    assert within_result.degrees_of_freedom == 1
+    assert np.isfinite(within_result.cochran_q)
 
 
 def test_shuffled_parts_stay_inside_their_unit_and_keep_their_size() -> None:

@@ -37,10 +37,10 @@ def count_table(matches_df: pd.DataFrame) -> pd.DataFrame:
 
     rows = []
     for column, label in COUNTS:
-        values = matches_df[column]
-        row: dict[str, object] = {"field": label, "share 0": float((values == 0).mean())}
-        row.update({f"share {n}+": float((values >= n).mean()) for n in LEVELS})
-        row.update({"mean": float(values.mean()), "max": int(values.max())})
+        counts = matches_df[column]
+        row: dict[str, object] = {"field": label, "share 0": float((counts == 0).mean())}
+        row.update({f"share {n}+": float((counts >= n).mean()) for n in LEVELS})
+        row.update({"mean": float(counts.mean()), "max": int(counts.max())})
         rows.append(row)
 
     return pd.DataFrame(rows)

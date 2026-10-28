@@ -66,24 +66,24 @@ def price_table(scored_df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(band_rows)
 
 
-def show(title: str, values: dict[str, float]) -> None:
+def show(title: str, summary: dict[str, float]) -> None:
     """Print one summary block."""
 
-    print(f"\n== {title}: {int(values['matches']):,} matches")
+    print(f"\n== {title}: {int(summary['matches']):,} matches")
     print(
-        f"z: median {values['z_median']:.5f} (IQR {values['z_q1']:.5f} to "
-        f"{values['z_q3']:.5f}), mean {values['z_mean']:.5f}"
+        f"z: median {summary['z_median']:.5f} (IQR {summary['z_q1']:.5f} to "
+        f"{summary['z_q3']:.5f}), mean {summary['z_mean']:.5f}"
     )
     print(
-        f"margin: median {values['margin_median']:.5f}; "
-        f"Spearman(z, margin) {values['z_margin_spearman']:.3f}"
+        f"margin: median {summary['margin_median']:.5f}; "
+        f"Spearman(z, margin) {summary['z_margin_spearman']:.3f}"
     )
 
     for score, label in (("ll", "log loss"), ("brier", "Brier")):
         print(
-            f"{label}: proportional {values[f'{score}_prop']:.6f}, "
-            f"Shin {values[f'{score}_shin']:.6f}, gain {values[f'{score}_gain']:.6f} "
-            f"[{values[f'{score}_gain_low']:.6f}, {values[f'{score}_gain_high']:.6f}]"
+            f"{label}: proportional {summary[f'{score}_prop']:.6f}, "
+            f"Shin {summary[f'{score}_shin']:.6f}, gain {summary[f'{score}_gain']:.6f} "
+            f"[{summary[f'{score}_gain_low']:.6f}, {summary[f'{score}_gain_high']:.6f}]"
         )
 
 
@@ -105,7 +105,7 @@ def main() -> None:
         show(f"Season cohort {cohort}", summary(cohort_df))
 
     print("\n== Observed vs implied rate by price band (every outcome of every match)")
-    print(price_table(scored_df).to_string(index=False, float_format=lambda value: f"{value:.4f}"))
+    print(price_table(scored_df).to_string(index=False, float_format=lambda cell: f"{cell:.4f}"))
 
 
 if __name__ == "__main__":

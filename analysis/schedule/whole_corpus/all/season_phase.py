@@ -31,12 +31,9 @@ MIN_ROUND_MATCHES = 600
 
 
 def phases(matches_df: pd.DataFrame) -> pd.DataFrame:
-    """Per match: its round, the rounds of its stage, and its phase in three ways.
-
-    Returns:
-        `round`, `rounds`, `third` (the third of the stage by round number), `third_kickoff`
-        (the third by kickoff order inside the stage: a match played late counts where it was
-        played) and `edge` (the first or last `EDGE_ROUNDS` rounds of the stage, or the middle).
+    """Per match: its `round`, the `rounds` of its stage, and its phase in three ways: `third`
+    by round number, `third_kickoff` by kickoff order inside the stage (a match played late
+    counts where it was played), and `edge` (the first or last `EDGE_ROUNDS` rounds, or the middle).
     """
 
     keys = [matches_df["s1_league_id"], matches_df["s1_season"], matches_df["s1_stage"]]

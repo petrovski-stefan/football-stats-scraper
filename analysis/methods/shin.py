@@ -42,10 +42,10 @@ def shin_row(home: float, draw: float, away: float) -> ShinResult:
     if any(math.isnan(price) for price in odds):
         return ShinResult(p_home=math.nan, p_draw=math.nan, p_away=math.nan, insider_share=math.nan)
 
-    result = calculate_implied_probabilities(odds, full_output=True)
-    p_home, p_draw, p_away = result.implied_probabilities
+    shin_fit = calculate_implied_probabilities(odds, full_output=True)
+    p_home, p_draw, p_away = shin_fit.implied_probabilities
 
-    return ShinResult(p_home=p_home, p_draw=p_draw, p_away=p_away, insider_share=result.z)
+    return ShinResult(p_home=p_home, p_draw=p_draw, p_away=p_away, insider_share=shin_fit.z)
 
 
 def shin_frame(matches_df: pd.DataFrame) -> pd.DataFrame:
@@ -59,13 +59,12 @@ def shin_frame(matches_df: pd.DataFrame) -> pd.DataFrame:
 
 
 def scored(matches_df: pd.DataFrame) -> pd.DataFrame:
-    """Every match with all three opening 1X2 prices, scored on its full-time result.
+    """Every match with all three opening 1X2 prices, scored on its full-time result: the keys,
+    the prices, both methods' probabilities, z, the bookmaker's margin, each method's log loss
+    and Brier score, and `cluster`, the league-season.
 
     Returns:
-        Per match: the keys, the prices, both methods' probabilities, z, the bookmaker's
-        margin, each method's log loss and Brier score, Shin's gain over proportional
-        (proportional loss minus Shin loss: above 0 means Shin scored better) and `cluster`,
-        the league-season.
+        Also Shin's gain: proportional loss minus Shin loss, above 0 when Shin scored better.
     """
 
     priced_df = matches_df.dropna(subset=ODDS)

@@ -126,10 +126,8 @@ def build_frame[T](
     when its match fed the aggregate, and the event kinds cannot drift apart on what counted.
 
     Args:
-        timelines: a `(column field, renderer)` pair per string to emit: one for goals, one per
-            kind for events, so a red card is not buried among substitutions.
-        resolve: `(prefix, row)` to one history match's contents from the subject team's view,
-            None when unusable.
+        timelines: a `(column field, renderer)` pair per string: one for goals, one per event kind.
+        resolve: `(prefix, row)` to one history match from the subject team's view, or None.
     """
 
     built: dict[str, Any] = {}

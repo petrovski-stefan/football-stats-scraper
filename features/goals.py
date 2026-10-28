@@ -32,8 +32,8 @@ What timing buys that the existing half-split features do not:
     `HANDOFF` §9 item 7 proposed as a better "comeback-prone" measure than comeback counts.
 """
 
+from collections.abc import Callable
 from functools import partial
-from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -211,7 +211,7 @@ def _rates(blocks: list[Goals | None]) -> dict[str, float]:
     return rates
 
 
-def _share(minutes: list[int], predicate: Any) -> float:
+def _share(minutes: list[int], predicate: Callable[[int], bool]) -> float:
     """Share of `minutes` satisfying `predicate`; NaN when there is nothing to divide by.
 
     NaN rather than 0.0 on an empty list, so "this team conceded no late goals" is not
