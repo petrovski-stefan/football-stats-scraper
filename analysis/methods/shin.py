@@ -34,12 +34,16 @@ class ShinResult:
     insider_share: float
 
 
+def implied_sum(prices_df: pd.DataFrame) -> "pd.Series[float]":
+    """The sum of the inverse prices of one market per match; NaN when a price is missing."""
+
+    return (1.0 / prices_df).sum(axis=1, skipna=False)
+
+
 def margin(prices_df: pd.DataFrame) -> "pd.Series[float]":
-    """The bookmaker's margin of one market per match: the sum of the inverse prices, minus 1.
+    """The bookmaker's margin of one market per match: its `implied_sum`, minus 1."""
 
-    NaN when a price is missing."""
-
-    return (1.0 / prices_df).sum(axis=1, skipna=False) - 1.0
+    return implied_sum(prices_df) - 1.0
 
 
 def shin_row(home: float, draw: float, away: float) -> ShinResult:

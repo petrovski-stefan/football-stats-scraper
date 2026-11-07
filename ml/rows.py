@@ -7,19 +7,20 @@ reads the odds fields only (`ODDS`); model B reads them and every field of `sche
 The team ids are not fields (`notes/WORKING/PLAN_2026-10-19_ML_TEST.md` §2, decision 6).
 """
 
+from itertools import product
+
 import numpy as np
 import pandas as pd
 
 from analysis import card
 from analysis.methods import shin
 from domain.clock import BERLIN, parse_instant
+from domain.columns import HTFT_RESULTS, STANDING_VENUES
 
 TARGET = "comes_back"
 SIDES = (("home", "away"), ("away", "home"))
 HALVES = ("ft", "ht")
-VENUES = ("total", "home", "away")
 RATE_STATS = ("won", "drawn", "lost", "goals_for", "goal_diff", "points")
-RESULTS = ("w", "d", "l")
 STAKES = ("pre_matches_left", "pre_pts_to_above", "pre_pts_to_below", "rank_change_since_open")
 ROUND_SO_FAR = (
     "s3_match_index_in_round",
@@ -73,7 +74,7 @@ def odds_fields(
             "p_over": matches_df["s2_implied_over"],
             "ah_line_T": sign * matches_df["s1_odds_ah_open_line"],
             "p_ah_T": ah_home if side == "home" else 1.0 - ah_home,
-            "implied_sum_1x2": (1.0 / matches_df[shin.ODDS]).sum(axis=1),
+            "implied_sum_1x2": shin.implied_sum(matches_df[shin.ODDS]),
             "m_cb_T": yardstick_df[f"m_cb_{side}"],
             "m_cb_O": yardstick_df[f"m_cb_{other}"],
             "m_behind_T": yardstick_df[f"m_{side}_behind"],
@@ -93,7 +94,7 @@ def table_fields(matches_df: pd.DataFrame, side: str, who: str) -> dict[str, "pd
     matches played; then its second-half goals and goal difference per match (FT minus HT)."""
 
     team_fields: dict[str, pd.Series[float]] = {}
-    for venue in VENUES:
+    for venue in STANDING_VENUES:
         played = matches_df[f"s3_{side}_pre_ft_{venue}_played"].astype(float)
         for half in HALVES:
             base = f"s3_{side}_pre_{half}_{venue}"
@@ -119,12 +120,11 @@ def record_fields(matches_df: pd.DataFrame, side: str, who: str) -> dict[str, "p
     stakes (S3.11 to S3.13)."""
 
     team_fields: dict[str, pd.Series[float]] = {}
-    for venue in VENUES:
+    for venue in STANDING_VENUES:
         played = matches_df[f"s3_{side}_pre_ft_{venue}_played"].astype(float)
-        for ht in RESULTS:
-            for ft in RESULTS:
-                count = matches_df[f"s3_{side}_pre_htft_{venue}_{ht}_{ft}"]
-                team_fields[f"{who}_htft_{venue}_{ht}_{ft}_pg"] = per_game(count, played)
+        for ht_result, ft_result in product(HTFT_RESULTS, HTFT_RESULTS):
+            count = matches_df[f"s3_{side}_pre_htft_{venue}_{ht_result}_{ft_result}"]
+            team_fields[f"{who}_htft_{venue}_{ht_result}_{ft_result}_pg"] = per_game(count, played)
 
     for stake in STAKES:
         team_fields[f"{who}_{stake}"] = matches_df[f"s3_{side}_{stake}"].astype(float)

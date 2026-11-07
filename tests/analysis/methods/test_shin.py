@@ -10,6 +10,15 @@ import pytest
 from analysis.methods import shin
 
 
+def test_implied_sum_adds_the_inverse_prices_and_needs_them_all() -> None:
+    prices_df = pd.DataFrame({"over": [2.0, 2.0], "under": [4.0, math.nan]})
+
+    implied = shin.implied_sum(prices_df)
+
+    assert implied.iloc[0] == pytest.approx(0.75)
+    assert math.isnan(implied.iloc[1])
+
+
 def test_margin_is_the_sum_of_the_inverse_prices_minus_one() -> None:
     prices_df = pd.DataFrame({"over": [2.0, 1.9, 2.0], "under": [2.0, 1.9, math.nan]})
 

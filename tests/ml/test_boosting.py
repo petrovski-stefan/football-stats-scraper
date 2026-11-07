@@ -7,6 +7,7 @@ import pytest
 from ml import boosting
 
 SMALL_GRID = ({"num_leaves": 4, "min_data_in_leaf": 50, "feature_fraction": 1.0},)
+SMALL_SEARCH = boosting.Search(SMALL_GRID, max_trees=300)
 
 
 @pytest.fixture
@@ -40,12 +41,10 @@ def test_group_folds_put_each_group_in_one_test_fold() -> None:
 
 def test_tune_fit_and_predict_find_a_clear_signal(signal_df: pd.DataFrame) -> None:
     fields = ["x", "noise"]
-    tuned = boosting.tune(
-        signal_df, fields, "y", signal_df["group"], grid=SMALL_GRID, max_trees=300
-    )
+    tuned = boosting.tune(signal_df, fields, "y", signal_df["group"], SMALL_SEARCH)
 
     assert tuned.trees > 0
-    assert tuned.params["num_leaves"] == 4
+    assert tuned.settings["num_leaves"] == 4
     assert len(tuned.settings_df) == len(SMALL_GRID)
 
     booster = boosting.fit(signal_df, fields, "y", tuned)
@@ -57,9 +56,7 @@ def test_tune_fit_and_predict_find_a_clear_signal(signal_df: pd.DataFrame) -> No
 
 def test_contributions_name_the_field_that_carries_the_signal(signal_df: pd.DataFrame) -> None:
     fields = ["x", "noise"]
-    tuned = boosting.tune(
-        signal_df, fields, "y", signal_df["group"], grid=SMALL_GRID, max_trees=300
-    )
+    tuned = boosting.tune(signal_df, fields, "y", signal_df["group"], SMALL_SEARCH)
     booster = boosting.fit(signal_df, fields, "y", tuned)
     shap_df = boosting.contributions(booster, signal_df, fields)
 

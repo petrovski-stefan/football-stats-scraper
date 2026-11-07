@@ -50,8 +50,8 @@ def ranked() -> _Ranked:
 
 
 def test_top_n_table_counts_the_hits_and_the_difference(ranked: _Ranked) -> None:
-    outcomes, scores, clusters = ranked.outcomes, ranked.scores, ranked.clusters
-    top_n_df = score.top_n_table(outcomes, scores, clusters, (3,), "flat", draws=200).set_index(
+    scored_rows = score.ScoredRows(ranked.outcomes, ranked.clusters)
+    top_n_df = score.top_n_table(scored_rows, ranked.scores, (3,), "flat", draws=200).set_index(
         "ranking"
     )
 
@@ -68,13 +68,14 @@ def test_top_n_table_counts_the_hits_and_the_difference(ranked: _Ranked) -> None
 
 
 def test_log_loss_rows_and_the_loss_table(ranked: _Ranked) -> None:
-    outcomes, clusters = ranked.outcomes, ranked.clusters
+    outcomes = ranked.outcomes
     assert score.log_loss_rows(np.array([1.0, 0.0]), np.array([0.5, 0.5])) == pytest.approx(
         [np.log(2), np.log(2)]
     )
 
     chances = {"base": np.full(10, 0.3), "better": np.where(outcomes == 1, 0.6, 0.15)}
-    loss_df = score.loss_table(outcomes, chances, clusters, "base", draws=200).set_index("model")
+    scored_rows = score.ScoredRows(outcomes, ranked.clusters)
+    loss_df = score.loss_table(scored_rows, chances, "base", draws=200).set_index("model")
     assert loss_df.at["better", "- base"] < 0
     assert loss_df.at["base", "O/E"] == pytest.approx(1.0)
     assert loss_df.at["base", "- base"] == 0.0

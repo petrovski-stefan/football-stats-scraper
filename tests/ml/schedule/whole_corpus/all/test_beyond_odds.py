@@ -14,6 +14,7 @@ from ml.schedule.whole_corpus.all import beyond_odds as runner
 COARSE = np.round(np.arange(0.1, 4.01, 0.1), 2)
 # One small setting and few trees: the real grid takes too long on a test table.
 SMALL_GRID = ({"num_leaves": 4, "min_data_in_leaf": 50, "feature_fraction": 1.0},)
+SMALL_SEARCH = boosting.Search(SMALL_GRID, max_trees=20)
 FIELDS_B = [*rows.ODDS, "T_ft_total_rank", rows.LEAGUE]
 
 
@@ -21,7 +22,7 @@ FIELDS_B = [*rows.ODDS, "T_ft_total_rank", rows.LEAGUE]
 def quick_tuning(monkeypatch: pytest.MonkeyPatch) -> None:
     """Make `boosting.tune` try `SMALL_GRID` only, with at most 20 trees."""
 
-    monkeypatch.setattr(boosting, "tune", partial(boosting.tune, grid=SMALL_GRID, max_trees=20))
+    monkeypatch.setattr(boosting, "tune", partial(boosting.tune, search=SMALL_SEARCH))
 
 
 @pytest.fixture
@@ -122,7 +123,10 @@ def test_importance_ranks_the_fields_and_marks_the_odds() -> None:
 def test_tuning_table_shows_the_chosen_setting_of_each_model() -> None:
     setting = boosting.GRID[0]
     tuned = boosting.Tuned(
-        params=boosting.BASE | setting, trees=42, cv_loss=0.118, settings_df=pd.DataFrame()
+        settings=boosting.BASE | setting,
+        trees=42,
+        cross_validated_loss=0.118,
+        settings_df=pd.DataFrame(),
     )
 
     tuning_df = runner.tuning_table({"A": tuned})

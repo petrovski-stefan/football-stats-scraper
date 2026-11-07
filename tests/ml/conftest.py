@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from domain.columns import HTFT_RESULTS, STANDING_VENUES
 from ml import rows
 
 TABLE_STATS = ("rank", "played", "won", "drawn", "lost", "goals_for", "goal_diff", "points")
@@ -47,7 +48,7 @@ def table_columns(side: str, counts: np.ndarray) -> dict[str, np.ndarray]:
 
     return {
         f"s3_{side}_pre_{half}_{venue}_{stat}": counts
-        for half, venue, stat in product(rows.HALVES, rows.VENUES, TABLE_STATS)
+        for half, venue, stat in product(rows.HALVES, STANDING_VENUES, TABLE_STATS)
     }
 
 
@@ -57,7 +58,7 @@ def record_columns(side: str, counts: np.ndarray) -> dict[str, np.ndarray]:
 
     records = {
         f"s3_{side}_pre_htft_{venue}_{ht_result}_{ft_result}": counts
-        for venue, ht_result, ft_result in product(rows.VENUES, rows.RESULTS, rows.RESULTS)
+        for venue, ht_result, ft_result in product(STANDING_VENUES, HTFT_RESULTS, HTFT_RESULTS)
     }
 
     return records | {f"s3_{side}_{stake}": counts + 100 for stake in rows.STAKES}

@@ -36,9 +36,9 @@ The scan finds its own breaches again on each run, so only the breaches of the r
   - **Decision for the user:** are the names of the page's own attributes (`matchid`, `data-t`, `data-o`, `data-st-sub`, `stage`, `round`, `score`) selectors, so that they go to `scrapers/constants.py` (10 sites)? Are plain HTML names (`td`, `tr`, `a`, `span`, `class`, `alt`, `title`, `onclick`, `textContent`) an exception kind of §9 (18 sites)? This also answers the `"span"` item of group 16.
 - [x] `features/` (2026-11-07): read and fixed. The scan passes all 120 items of `features/` (`notes/LOG/MIGRATIONS.md`, 2026-11-07). Open: `tests/features/` waits for the `tests/` read pass.
 - [x] `analysis/` (2026-11-07): read and fixed. The scan passes all items of `analysis/` (`notes/LOG/MIGRATIONS.md`, 2026-11-07).
-- [ ] `ml/`
+- [x] `ml/` (2026-11-07): read and fixed. The scan passes all items of `ml/` (`notes/LOG/MIGRATIONS.md`, 2026-11-07).
 - [ ] `qa/`
-- [ ] `tests/`. From the stats review of 2026-11-07 (§12): `tests/analysis/methods/test_yardstick.py` checks `favorite_p` with the same `max` as the code, and `tests/analysis/schedule/whole_corpus/all/test_prices.py` checks `gap closed` with values read from the table under test. Work out both by hand.
+- [ ] `tests/`. From the stats review of 2026-11-07 (§12): `tests/analysis/methods/test_yardstick.py` checks `favorite_p` with the same `max` as the code, and `tests/analysis/schedule/whole_corpus/all/test_prices.py` checks `gap closed` with values read from the table under test. `tests/analysis/methods/test_shin.py` checks `ll_gain` and `brier_gain` with the same subtraction as the code. `tests/ml/schedule/whole_corpus/all/test_beyond_odds.py` and `tests/analysis/schedule/whole_corpus/all/test_prematch_screen.py` get the expected share from the same call as the code. Work out all of them by hand.
 
 ---
 

@@ -16,8 +16,8 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-import statsmodels.api as sm
 from scipy import stats as scipy_stats
+from statsmodels.api import Logit
 
 from analysis import card, corpus, report, stats
 from analysis.methods import shin, yardstick
@@ -432,7 +432,7 @@ def fit_logit(outcomes: np.ndarray, design: np.ndarray, clusters: "pd.Series[Any
     """A logistic regression with its covariance clustered by league-season."""
 
     groups = pd.factorize(clusters)[0]
-    model = sm.Logit(outcomes, design)
+    model = Logit(outcomes, design)
 
     return model.fit(disp=0, cov_type="cluster", cov_kwds={"groups": groups})
 
@@ -536,8 +536,8 @@ def out_of_sample(train_df: pd.DataFrame, test_df: pd.DataFrame) -> dict[str, np
 
     train_comes_back = train_df["comes_back"].to_numpy(dtype=float)
     fields = joint_fields()
-    base = sm.Logit(train_comes_back, baseline(train_df, "m_cb")).fit(disp=0)
-    joint = sm.Logit(train_comes_back, joint_design(train_df, train_df, fields)).fit(
+    base = Logit(train_comes_back, baseline(train_df, "m_cb")).fit(disp=0)
+    joint = Logit(train_comes_back, joint_design(train_df, train_df, fields)).fit(
         disp=0, maxiter=LOGIT_MAX_ITERATIONS
     )
 

@@ -3,6 +3,7 @@ calibration. Each interval resamples whole league-seasons, because the matches o
 league-season are not independent (`notes/ANALYSIS/CLAUDE.md` §5, rule 5).
 """
 
+from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
@@ -12,6 +13,14 @@ from analysis import stats
 
 # The rows of a calibration table go in deciles of their chance, a convention.
 CALIBRATION_BINS = 10
+
+
+@dataclass(frozen=True)
+class ScoredRows:
+    """The rows that a model is scored on: the 0/1 outcome of each, and its league-season."""
+
+    outcomes: np.ndarray
+    clusters: "pd.Series[Any]"
 
 
 def top_mask(score: np.ndarray, top_n: int) -> np.ndarray:
@@ -52,9 +61,8 @@ def interval(values: np.ndarray) -> tuple[float, float]:
 
 
 def top_n_table(
-    outcomes: np.ndarray,
+    scored_rows: ScoredRows,
     scores: dict[str, np.ndarray],
-    clusters: "pd.Series[Any]",
     top_n_sizes: tuple[int, ...],
     reference: str,
     draws: int = stats.BOOTSTRAP_DRAWS,
@@ -63,6 +71,7 @@ def top_n_table(
     and the difference to the share of the `reference` ranking with its interval. Each
     resample keeps the rows that the full set put in the top N."""
 
+    outcomes, clusters = scored_rows.outcomes, scored_rows.clusters
     names = list(scores)
     reference_index = names.index(reference)
     table_rows = []
@@ -81,7 +90,7 @@ def top_n_table(
         for i, name in enumerate(names):
             hits = float(hit_columns[i].sum())
             low, high = interval(shares[:, i])
-            diff_low, diff_high = interval(shares[:, i] - shares[:, reference_index])
+            difference_low, difference_high = interval(shares[:, i] - shares[:, reference_index])
             table_rows.append(
                 {
                     "N": top_n,
@@ -91,8 +100,8 @@ def top_n_table(
                     "low": low,
                     "high": high,
                     f"- {reference}": hits / top_n - reference_share,
-                    "diff low": diff_low,
-                    "diff high": diff_high,
+                    "diff low": difference_low,
+                    "diff high": difference_high,
                     "random": top_n * float(np.mean(outcomes)),
                 }
             )
@@ -101,7 +110,7 @@ def top_n_table(
 
 
 def log_loss_rows(outcomes: np.ndarray, chances: np.ndarray) -> np.ndarray:
-    """The log loss of each row's chance, with the chance kept inside (1e-12, 1 - 1e-12)."""
+    """The log loss of each row's chance, kept `stats.LOG_LOSS_CLIP` away from 0 and 1."""
 
     clipped = np.clip(chances, stats.LOG_LOSS_CLIP, 1.0 - stats.LOG_LOSS_CLIP)
 
@@ -109,15 +118,15 @@ def log_loss_rows(outcomes: np.ndarray, chances: np.ndarray) -> np.ndarray:
 
 
 def loss_table(
-    outcomes: np.ndarray,
+    scored_rows: ScoredRows,
     chances: dict[str, np.ndarray],
-    clusters: "pd.Series[Any]",
     reference: str,
     draws: int = stats.BOOTSTRAP_DRAWS,
 ) -> pd.DataFrame:
     """For each model: its mean log loss, its observed over expected count (O/E), and its
     log loss minus that of the `reference` model, with the interval of the difference."""
 
+    outcomes, clusters = scored_rows.outcomes, scored_rows.clusters
     names = list(chances)
     losses = np.column_stack([log_loss_rows(outcomes, chances[name]) for name in names])
     sums = resampled_sums(np.column_stack([losses, np.ones(len(outcomes))]), clusters, draws)

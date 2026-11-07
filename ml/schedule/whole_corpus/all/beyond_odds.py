@@ -16,7 +16,7 @@ Run: `uv run python -m ml.schedule.whole_corpus.all.beyond_odds`
 
 from dataclasses import dataclass
 
-import lightgbm as lgb
+import lightgbm
 import numpy as np
 import pandas as pd
 
@@ -49,7 +49,7 @@ class Fitted:
 
     fields: list[str]
     tuned: boosting.Tuned
-    booster: lgb.Booster
+    booster: lightgbm.Booster
 
 
 def models(fields_b: list[str]) -> dict[str, list[str]]:
@@ -76,13 +76,13 @@ def importance(contributions_df: pd.DataFrame) -> pd.DataFrame:
     """Each field's mean absolute SHAP value, its share of the total, and whether it is an
     odds field (model A reads it) or not, largest first."""
 
-    mean_abs = contributions_df.abs().mean()
+    mean_absolute = contributions_df.abs().mean()
     importance_df = pd.DataFrame(
         {
-            "field": mean_abs.index,
-            "mean |SHAP|": mean_abs.to_numpy(),
-            "share": (mean_abs / mean_abs.sum()).to_numpy(),
-            "odds": [field in rows.ODDS for field in mean_abs.index],
+            "field": mean_absolute.index,
+            "mean |SHAP|": mean_absolute.to_numpy(),
+            "share": (mean_absolute / mean_absolute.sum()).to_numpy(),
+            "odds": [field in rows.ODDS for field in mean_absolute.index],
         }
     )
 
@@ -94,9 +94,14 @@ def tuning_table(tuned: dict[str, boosting.Tuned]) -> pd.DataFrame:
 
     table_rows = []
     for name, tuning in tuned.items():
-        chosen = {key: tuning.params[key] for key in boosting.GRID[0]}
+        chosen = {key: tuning.settings[key] for key in boosting.GRID[0]}
         table_rows.append(
-            {"model": name, **chosen, "trees": tuning.trees, "cv loss": tuning.cv_loss}
+            {
+                "model": name,
+                **chosen,
+                "trees": tuning.trees,
+                "cv loss": tuning.cross_validated_loss,
+            }
         )
 
     return pd.DataFrame(table_rows)
@@ -160,13 +165,14 @@ def run_split(
         report.show(f"{title}: every setting of model {name}", model.tuned.settings_df)
 
     base_rate = np.full(len(test_df), train_df[rows.TARGET].mean())
+    scored_rows = score.ScoredRows(comes_back, test_df["cluster"])
     report.show(
         f"{title}: log loss",
-        score.loss_table(comes_back, {"base rate": base_rate, **chances}, test_df["cluster"], "A"),
+        score.loss_table(scored_rows, {"base rate": base_rate, **chances}, "A"),
     )
     report.show(
         f"{title}: comebacks in the top N",
-        score.top_n_table(comes_back, chances, test_df["cluster"], TOP_N, "A"),
+        score.top_n_table(scored_rows, chances, TOP_N, "A"),
     )
 
     for name in ("A", "B"):
