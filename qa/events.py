@@ -27,9 +27,9 @@ from qa.report import Report
 
 # Five per team is the competition limit across the corpus; a concussion substitute can add
 # a sixth (match 2789190, `qa/CLAUDE.md` §3). Seven is a regression, never a fixture.
-MAX_SUBS_PER_SIDE = 6
+MAX_SUBSTITUTIONS_PER_SIDE = 6
 # A failure message names this many of the offending items, so that a long list does not
-# bury the message.
+# bury the message (no measurement on record).
 LISTED_IN_MESSAGE = 5
 
 # Generous bands, per match, both teams combined. Deliberately wide: leagues differ a lot
@@ -38,7 +38,7 @@ LISTED_IN_MESSAGE = 5
 # 2026-09-23, no measurement on record.
 YELLOW_PER_MATCH = (2.0, 7.0)
 RED_PER_MATCH = (0.0, 0.5)
-SUBS_PER_MATCH = (4.0, 11.0)
+SUBSTITUTIONS_PER_MATCH = (4.0, 11.0)
 # The fewest matches for which the bands are checked, not only printed (set with the check,
 # 2026-09-23).
 MIN_MATCHES_FOR_RATES = 200
@@ -53,9 +53,9 @@ MIN_MATCHES_FOR_RATES = 200
 # Cards deliberately get NO such check: away sides are genuinely cautioned more (measured
 # +4.01pp on yellows here, a well-documented asymmetry) and the size of that varies by
 # league, so a tolerance tight enough to be useful would fire on real football.
-SUB_SIDE_TOLERANCE = 0.05
+SUBSTITUTION_SIDE_TOLERANCE = 0.05
 # The fewest substitutions for which the split is checked (set with the check, 2026-09-23).
-MIN_SUBS_FOR_SIDE_CHECK = 500
+MIN_SUBSTITUTIONS_FOR_SIDE_CHECK = 500
 
 
 def validate(report: Report, events_df: pd.DataFrame, attempt_log_df: pd.DataFrame) -> None:
@@ -65,7 +65,7 @@ def validate(report: Report, events_df: pd.DataFrame, attempt_log_df: pd.DataFra
     _check_columns(report, events_df)
     _check_sequences(report, events_df)
     _check_rates(report, events_df, attempt_log_df)
-    _check_sub_side_balance(report, events_df)
+    _check_substitution_side_balance(report, events_df)
 
 
 def _check_columns(report: Report, events_df: pd.DataFrame) -> None:
@@ -79,9 +79,12 @@ def _check_columns(report: Report, events_df: pd.DataFrame) -> None:
         bad_minute_df.empty, f"{len(bad_minute_df)} events with a minute outside 1..{MAX_MINUTE}"
     )
 
-    bad_stop_df = events_df[(events_df["stoppage"] < 0) | (events_df["stoppage"] > MAX_STOPPAGE)]
+    bad_stoppage_df = events_df[
+        (events_df["stoppage"] < 0) | (events_df["stoppage"] > MAX_STOPPAGE)
+    ]
     report.check(
-        bad_stop_df.empty, f"{len(bad_stop_df)} events with stoppage outside 0..{MAX_STOPPAGE}"
+        bad_stoppage_df.empty,
+        f"{len(bad_stoppage_df)} events with stoppage outside 0..{MAX_STOPPAGE}",
     )
 
     bad_side_df = events_df[~events_df["side"].isin(["home", "away"])]
@@ -101,24 +104,27 @@ def _check_sequences(report: Report, events_df: pd.DataFrame) -> None:
     if events_df.empty:
         return
 
-    offenders: dict[str, list[str]] = {"order": [], "index": [], "subs": []}
+    faults_by_match: dict[str, list[str]] = {}
     for match_id, match_events_df in events_df.groupby(events_df["match_id"].astype(str)):
-        for fault in _match_faults(match_events_df):
-            offenders[fault].append(str(match_id))
+        faults_by_match[str(match_id)] = _match_faults(match_events_df)
 
-    report.check(not offenders["order"], f"{len(offenders['order'])} matches not ordered by minute")
+    unordered = universal.matches_with_fault(faults_by_match, "order")
+    broken_index = universal.matches_with_fault(faults_by_match, "index")
+    too_many = universal.matches_with_fault(faults_by_match, "substitutions")
+
+    report.check(not unordered, f"{len(unordered)} matches not ordered by minute")
+    report.check(not broken_index, f"{len(broken_index)} matches with a broken event_index")
     report.check(
-        not offenders["index"], f"{len(offenders['index'])} matches with a broken event_index"
-    )
-    report.check(
-        not offenders["subs"],
-        f"{len(offenders['subs'])} matches where one side made more than "
-        f"{MAX_SUBS_PER_SIDE} substitutions — side detection or dedupe has regressed: "
-        f"{sorted(offenders['subs'])[:LISTED_IN_MESSAGE]}",
+        not too_many,
+        f"{len(too_many)} matches where one side made more than "
+        f"{MAX_SUBSTITUTIONS_PER_SIDE} substitutions — side detection or dedupe has regressed: "
+        f"{sorted(too_many)[:LISTED_IN_MESSAGE]}",
     )
 
-    subs_df = events_df[events_df["kind"] == SUBSTITUTION]
-    incomplete_df = subs_df[subs_df["player"].isna() | subs_df["player_off"].isna()]
+    substitutions_df = events_df[events_df["kind"] == SUBSTITUTION]
+    incomplete_df = substitutions_df[
+        substitutions_df["player"].isna() | substitutions_df["player_off"].isna()
+    ]
     report.check(
         incomplete_df.empty,
         f"{len(incomplete_df)} substitutions missing the player coming on or off",
@@ -126,7 +132,7 @@ def _check_sequences(report: Report, events_df: pd.DataFrame) -> None:
 
 
 def _match_faults(match_events_df: pd.DataFrame) -> list[str]:
-    """The checks one match's events fail, of "order", "index" and "subs"; empty when none."""
+    """The checks one match's events fail: "order", "index", "substitutions"; empty when none."""
 
     ordered_df = match_events_df.sort_values("event_index")
     keys = list(
@@ -145,9 +151,12 @@ def _match_faults(match_events_df: pd.DataFrame) -> list[str]:
     if indices != list(range(1, len(indices) + 1)):
         faults.append("index")
 
-    subs_df = ordered_df[ordered_df["kind"] == SUBSTITUTION]
-    if not subs_df.empty and int(subs_df.groupby("side").size().max()) > MAX_SUBS_PER_SIDE:
-        faults.append("subs")
+    substitutions_df = ordered_df[ordered_df["kind"] == SUBSTITUTION]
+    if (
+        not substitutions_df.empty
+        and int(substitutions_df.groupby("side").size().max()) > MAX_SUBSTITUTIONS_PER_SIDE
+    ):
+        faults.append("substitutions")
 
     return faults
 
@@ -162,7 +171,10 @@ def _check_rates(report: Report, events_df: pd.DataFrame, attempt_log_df: pd.Dat
     rates = {
         YELLOW_CARD: (float((events_df["kind"] == YELLOW_CARD).sum()) / matches, YELLOW_PER_MATCH),
         RED_CARD: (float((events_df["kind"] == RED_CARD).sum()) / matches, RED_PER_MATCH),
-        SUBSTITUTION: (float((events_df["kind"] == SUBSTITUTION).sum()) / matches, SUBS_PER_MATCH),
+        SUBSTITUTION: (
+            float((events_df["kind"] == SUBSTITUTION).sum()) / matches,
+            SUBSTITUTIONS_PER_MATCH,
+        ),
     }
 
     for kind, (rate, _) in rates.items():
@@ -180,17 +192,17 @@ def _check_rates(report: Report, events_df: pd.DataFrame, attempt_log_df: pd.Dat
         )
 
 
-def _check_sub_side_balance(report: Report, events_df: pd.DataFrame) -> None:
-    """Substitutions must split ~50/50 between home and away — see SUB_SIDE_TOLERANCE."""
+def _check_substitution_side_balance(report: Report, events_df: pd.DataFrame) -> None:
+    """Substitutions must split ~50/50 between home and away — see SUBSTITUTION_SIDE_TOLERANCE."""
 
-    subs_df = events_df[events_df["kind"] == SUBSTITUTION]
-    if len(subs_df) < MIN_SUBS_FOR_SIDE_CHECK:
+    substitutions_df = events_df[events_df["kind"] == SUBSTITUTION]
+    if len(substitutions_df) < MIN_SUBSTITUTIONS_FOR_SIDE_CHECK:
         return
 
-    away = float(subs_df["side"].eq("away").mean())
+    away = float(substitutions_df["side"].eq("away").mean())
     print(f"    (info) substitution side split {1 - away:.2%} home / {away:.2%} away")
     report.check(
-        abs(away - 0.5) <= SUB_SIDE_TOLERANCE,
-        f"substitutions split {away:.1%} away, more than {SUB_SIDE_TOLERANCE:.0%} from the "
-        f"50/50 every competition's equal allowance guarantees — side detection has broken",
+        abs(away - 0.5) <= SUBSTITUTION_SIDE_TOLERANCE,
+        f"substitutions split {away:.1%} away, more than {SUBSTITUTION_SIDE_TOLERANCE:.0%} from "
+        f"the 50/50 every competition's equal allowance guarantees — side detection has broken",
     )

@@ -22,4 +22,4 @@ def test_a_history_date_that_does_not_parse_fails() -> None:
 
 def test_a_missing_history_date_is_not_a_parse_failure() -> None:
     report = _report_on({"home_last1_date": [None], "home_last2_date": ["2025-01-01"]})
-    assert report.ok
+    assert report.has_passed

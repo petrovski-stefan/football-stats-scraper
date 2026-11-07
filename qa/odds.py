@@ -33,10 +33,9 @@ TWO_WAY_OVERROUND_MAX = 1.12
 OU_LINE_MIN = 1.5
 # The largest plausible lines grow as the 1X2 favorite gets shorter (the user, 2026-10-10):
 # a 1.02 favorite carries a 4.5 handicap and a 6.5 total, a 1.60 favorite nothing near
-# either. Each band runs from its favorite price up to the next band's. The middle band keeps
-# the fixed limits used before; on the 2026-10-09 corpus (58,772 matches) the largest lines
-# were 6 and 7 in the first band and a 2.5 handicap in the last. A row without both 1X2 win
-# prices uses the band holding NO_PRICE_BAND.
+# either. Each band runs from its favorite price up to the next band's. On the 2026-10-09 corpus
+# (58,772 matches) the largest lines were 6 and 7 in the first band and a 2.5 handicap in the
+# last. A row without both 1X2 win prices uses the band holding NO_PRICE_BAND.
 LINE_LIMITS: tuple[LineBand, ...] = (
     LineBand(favorite_from=1.00, largest_ah=7.0, largest_ou=8.5),
     LineBand(favorite_from=1.10, largest_ah=4.0, largest_ou=5.5),
@@ -47,7 +46,8 @@ NO_PRICE_BAND = 1.10
 QUARTER = 0.25
 # Slack for float rounding when a line is held to that grid; a misread line is off by far more.
 GRID_TOLERANCE = 1e-9
-# Share of rows whose AH sign may disagree with the 1X2 favorite before it is a finding.
+# Share of rows whose AH sign may disagree with the 1X2 favorite before it is a finding. Set on
+# 2026-10-08, no measurement on record.
 AH_SIGN_TOLERANCE = 0.02
 # The smallest share of a table's rows that must carry all three markets (the user,
 # 2026-10-10). The kept leagues price every match but the rare one the bookmaker skipped,

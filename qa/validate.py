@@ -62,8 +62,9 @@ def _ids(df: pd.DataFrame) -> list[str]:
 
 
 def read_staged(path: str, columns: list[str] | None = None) -> pd.DataFrame:
-    """A staged file, all its columns or only `columns`, with its text columns kept as text:
-    an empty stage stays ""."""
+    """A staged file with its text columns kept as text: an empty stage stays "".
+
+    `columns` names the columns to read; None reads them all."""
 
     header = set(pd.read_csv(path, nrows=0).columns)
     read_columns = header if columns is None else header & set(columns)
@@ -182,19 +183,19 @@ def _goal_truth() -> pd.DataFrame:
     detail files), without which only ~20% of the goal store could be checked.
     """
 
-    frames = [pd.read_csv(path, usecols=SCORE_COLUMNS) for path in paths.base_league_csvs()]
+    score_tables = [pd.read_csv(path, usecols=SCORE_COLUMNS) for path in paths.base_league_csvs()]
     for base in paths.base_league_csvs():
         detail_path = paths.detail_path(base)
         if not os.path.exists(detail_path):
             continue
 
         detail_df = pd.read_csv(detail_path, low_memory=False)
-        frames.extend(_history_scores(detail_df))
+        score_tables.extend(_history_scores(detail_df))
 
-    if not frames:
+    if not score_tables:
         return pd.DataFrame(columns=SCORE_COLUMNS)
 
-    truth_df = pd.concat(frames, ignore_index=True).dropna(subset=["match_id"])
+    truth_df = pd.concat(score_tables, ignore_index=True).dropna(subset=["match_id"])
 
     return truth_df.drop_duplicates("match_id", keep="first")
 

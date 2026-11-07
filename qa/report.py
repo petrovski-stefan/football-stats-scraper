@@ -16,7 +16,7 @@ class Report:
         self.issues: list[str] = []
 
     def check(self, passed: bool, message: str) -> None:
-        """Record `message` as a failure when `ok` is false."""
+        """Record `message` as a failure when `passed` is false."""
 
         if not passed:
             self.issues.append(message)
@@ -27,7 +27,7 @@ class Report:
         self.issues.append(message)
 
     @property
-    def ok(self) -> bool:
+    def has_passed(self) -> bool:
         """True while no failure is recorded."""
 
         return not self.issues
@@ -35,9 +35,9 @@ class Report:
     def flush(self) -> bool:
         """Print the verdict and every failure. Returns True when the subject passed."""
 
-        status = "PASS" if self.ok else f"FAIL ({len(self.issues)})"
+        status = "PASS" if self.has_passed else f"FAIL ({len(self.issues)})"
         print(f"[{status}] {self.label}")
         for issue in self.issues:
             print(f"    - {issue}")
 
-        return self.ok
+        return self.has_passed

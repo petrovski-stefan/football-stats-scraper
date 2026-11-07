@@ -33,7 +33,7 @@ _ADDED: dict[int, list[str]] = {
 # none by more than 1 unit in the last place; an exact comparison would fail them all.
 TOLERANCE = 1e-9
 # A failure message names this many of the offending items, so that a long list does not
-# bury the message.
+# bury the message (no measurement on record).
 LISTED_IN_MESSAGE = 5
 # Each market's stage-2 flag, and the stage-2 values computed from its cells
 # (`notes/FIELDS/SCHEDULE_2_ROW.md`).
@@ -117,13 +117,12 @@ def check_carried(
     shared = earlier_by_id_df.index.intersection(later_by_id_df.index)
     shared_columns = set(earlier_by_id_df.columns) & set(later_by_id_df.columns)
     names = [column for column in columns if column in shared_columns]
-    differ = {
-        column: int(
-            (~_same(earlier_by_id_df.loc[shared, column], later_by_id_df.loc[shared, column])).sum()
-        )
-        for column in names
-    }
-    changed = {column: n for column, n in differ.items() if n}
+    changed: dict[str, int] = {}
+    for column in names:
+        same = _same(earlier_by_id_df.loc[shared, column], later_by_id_df.loc[shared, column])
+        differing = int((~same).sum())
+        if differing:
+            changed[column] = differing
 
     report.check(
         not changed,
@@ -222,5 +221,6 @@ def check_no_orphans(
     )
 
     report.check(
-        not orphans, f"{len(orphans)} stage-{stage} files without a stage-1 file {orphans[:3]}"
+        not orphans,
+        f"{len(orphans)} stage-{stage} files without a stage-1 file {orphans[:LISTED_IN_MESSAGE]}",
     )

@@ -58,7 +58,9 @@ def _check_team(
     # exception §8: an Any that types a DataFrame row
     page: Any,
 ) -> None:
-    """`points`: every team's rebuilt points, declared deductions included."""
+    """One team's counts and rank on the page against the rebuilt table.
+
+    `points` holds every team's rebuilt points, declared deductions included."""
 
     team = int(page.team_id)
     ours = standings.line("total", team)

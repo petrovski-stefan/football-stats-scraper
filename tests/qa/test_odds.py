@@ -188,7 +188,7 @@ def test_coverage_below_the_floor_fails() -> None:
 def test_coverage_skips_a_table_without_the_odds_columns() -> None:
     report = Report("test")
     check_coverage(report, pd.DataFrame({"match_id": ["1"]}), _COLUMNS)
-    assert report.ok
+    assert report.has_passed
 
 
 def test_the_coverage_floor_is_a_share() -> None:

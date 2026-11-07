@@ -16,15 +16,15 @@ def _report() -> Report:
 def test_check_not_empty_fails_an_empty_table() -> None:
     report = _report()
     universal.check_not_empty(report, pd.DataFrame({"a": [1]}))
-    assert report.ok
+    assert report.has_passed
     universal.check_not_empty(report, pd.DataFrame({"a": []}))
-    assert not report.ok
+    assert not report.has_passed
 
 
 def test_check_required_columns_names_the_missing_ones() -> None:
     report = _report()
     universal.check_required_columns(report, pd.DataFrame({"a": [1]}), ["a"])
-    assert report.ok
+    assert report.has_passed
     universal.check_required_columns(report, pd.DataFrame({"a": [1]}), ["a", "b", "c"])
     assert report.issues == ["2 declared column(s) missing: ['b', 'c']"]
 
@@ -32,7 +32,7 @@ def test_check_required_columns_names_the_missing_ones() -> None:
 def test_check_primary_key_passes_unique_ids() -> None:
     report = _report()
     universal.check_primary_key(report, pd.DataFrame({"match_id": ["1", "2", "3"]}))
-    assert report.ok
+    assert report.has_passed
 
 
 def test_check_primary_key_missing_column() -> None:
@@ -60,7 +60,7 @@ def test_check_unique_across_fails_an_id_in_two_files() -> None:
 
     # A repeat inside one file is `check_primary_key`'s job, not this check's.
     universal.check_unique_across(report, {"a.csv": ["1", "2", "2"], "b.csv": ["3"]})
-    assert report.ok
+    assert report.has_passed
 
     universal.check_unique_across(report, {"a.csv": ["1", "2"], "b.csv": ["2", "3"]})
     assert report.issues == [
@@ -73,7 +73,7 @@ def test_check_declared_names_the_files_with_an_undeclared_id() -> None:
     universal.check_declared(
         report, {"a.csv": ["1", "1"], "b.csv": ["2"]}, {"1", "2", "3"}, "stray id"
     )
-    assert report.ok
+    assert report.has_passed
     universal.check_declared(report, {"a.csv": ["1"], "b.csv": ["2", "4"]}, {"1", "2"}, "stray id")
     assert report.issues == ["1 files with a stray id ['b.csv']"]
 
@@ -89,30 +89,38 @@ def test_check_no_dead_columns() -> None:
     report = _report()
     universal.check_no_dead_columns(report, with_dead_column_df, optional={"dead"})
 
-    assert report.ok
+    assert report.has_passed
 
 
 def test_check_no_dead_columns_leaves_an_empty_table_to_check_not_empty() -> None:
     report = _report()
     universal.check_no_dead_columns(report, pd.DataFrame({"a": []}))
-    assert report.ok
+    assert report.has_passed
 
 
 def test_check_no_dead_columns_respects_the_threshold() -> None:
     half_empty_df = pd.DataFrame({"half": [1, np.nan]})
     report = _report()
     universal.check_no_dead_columns(report, half_empty_df, threshold=0.6)
-    assert report.ok
+    assert report.has_passed
     universal.check_no_dead_columns(report, half_empty_df, threshold=0.5)
-    assert not report.ok
+    assert not report.has_passed
 
 
 def test_check_ids_covered_counts_the_ids_missing_from_the_store() -> None:
     report = _report()
     universal.check_ids_covered(report, {"1", "2"}, {"1", "2", "3"}, "the store")
-    assert report.ok
+    assert report.has_passed
     universal.check_ids_covered(report, {"1", "4"}, {"1"}, "the store")
     assert report.issues == ["1 ids missing from the store"]
+
+
+def test_matches_with_fault_lists_only_the_matches_that_have_it() -> None:
+    faults_by_match = {"1": ["order"], "2": [], "3": ["order", "index"]}
+
+    assert universal.matches_with_fault(faults_by_match, "order") == ["1", "3"]
+    assert universal.matches_with_fault(faults_by_match, "index") == ["3"]
+    assert universal.matches_with_fault(faults_by_match, "side") == []
 
 
 def test_check_attempt_log_agreeing() -> None:
@@ -120,7 +128,7 @@ def test_check_attempt_log_agreeing() -> None:
     attempt_log_df = pd.DataFrame({"match_id": ["1", "2", "3"], "goals": [2, 1, 0]})
     report = _report()
     universal.check_attempt_log(report, store_df, attempt_log_df, "goals")
-    assert report.ok
+    assert report.has_passed
 
 
 def test_check_attempt_log_catches_each_disagreement() -> None:

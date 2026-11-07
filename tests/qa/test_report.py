@@ -10,14 +10,14 @@ def test_report_records_only_failures() -> None:
     report.check(True, "never recorded")
     report.check(False, "first failure")
     assert report.issues == ["first failure"]
-    assert report.ok is False
+    assert report.has_passed is False
 
 
 def test_fail_always_records_its_message() -> None:
     report = Report("test subject")
     report.fail("a failure")
     assert report.issues == ["a failure"]
-    assert report.ok is False
+    assert report.has_passed is False
 
 
 def test_flush_prints_the_verdict(capsys: pytest.CaptureFixture[str]) -> None:

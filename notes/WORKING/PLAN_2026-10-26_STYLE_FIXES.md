@@ -37,7 +37,7 @@ The scan finds its own breaches again on each run, so only the breaches of the r
 - [x] `features/` (2026-11-07): read and fixed. The scan passes all 120 items of `features/` (`notes/LOG/MIGRATIONS.md`, 2026-11-07). Open: `tests/features/` waits for the `tests/` read pass.
 - [x] `analysis/` (2026-11-07): read and fixed. The scan passes all items of `analysis/` (`notes/LOG/MIGRATIONS.md`, 2026-11-07).
 - [x] `ml/` (2026-11-07): read and fixed. The scan passes all items of `ml/` (`notes/LOG/MIGRATIONS.md`, 2026-11-07).
-- [ ] `qa/`
+- [x] `qa/` (2026-11-07): read and fixed. The scan passes all items of `qa/` (`notes/LOG/MIGRATIONS.md`, 2026-11-07).
 - [ ] `tests/`. From the stats review of 2026-11-07 (§12): `tests/analysis/methods/test_yardstick.py` checks `favorite_p` with the same `max` as the code, and `tests/analysis/schedule/whole_corpus/all/test_prices.py` checks `gap closed` with values read from the table under test. `tests/analysis/methods/test_shin.py` checks `ll_gain` and `brier_gain` with the same subtraction as the code. `tests/ml/schedule/whole_corpus/all/test_beyond_odds.py` and `tests/analysis/schedule/whole_corpus/all/test_prematch_screen.py` get the expected share from the same call as the code. Work out all of them by hand.
 
 ---

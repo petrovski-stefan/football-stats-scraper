@@ -37,7 +37,8 @@ STAGED_ODDS = OddsColumns(
     ah_home="s1_odds_ah_open_home",
     ah_away="s1_odds_ah_open_away",
 )
-# No team plays two league matches this close together.
+# No team plays two league matches this close together. Set on 2026-10-08, no measurement on
+# record.
 MIN_GAP_BETWEEN_MATCHES = timedelta(hours=24)
 # A round of at least this many matches must have odds on one of them. One unpriced match
 # is the bookmaker's choice; a whole round without odds is a page that did not show them

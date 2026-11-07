@@ -67,12 +67,12 @@ def _run(schedule_df: pd.DataFrame, page: list[dict[str, object]]) -> Report:
 
 
 def test_an_equal_table_passes() -> None:
-    assert _run(_SCHEDULE_DF, _PAGE).ok
+    assert _run(_SCHEDULE_DF, _PAGE).has_passed
 
 
 def test_tied_teams_may_appear_in_either_order() -> None:
     swapped = [_PAGE[0], {**_PAGE[1], "s1_rank": 3}, {**_PAGE[2], "s1_rank": 2}, _PAGE[3]]
-    assert _run(_SCHEDULE_DF, swapped).ok
+    assert _run(_SCHEDULE_DF, swapped).has_passed
 
 
 def test_teams_level_on_points_may_appear_in_either_order() -> None:
@@ -86,13 +86,13 @@ def test_teams_level_on_points_may_appear_in_either_order() -> None:
         _line(2, 4, (1, 0, 0, 1, -3, 0)),
     ]
 
-    assert _run(schedule_df, page).ok
+    assert _run(schedule_df, page).has_passed
 
 
 def test_a_points_deduction_fails() -> None:
     deducted = [{**_PAGE[0], "s1_points": 0}, *_PAGE[1:]]
     report = _run(_SCHEDULE_DF, deducted)
-    assert not report.ok
+    assert not report.has_passed
     assert "Team 1" in report.issues[0]
 
 
@@ -107,13 +107,13 @@ def test_a_declared_deduction_passes(monkeypatch: pytest.MonkeyPatch) -> None:
         _line(2, 4, (1, 0, 0, 1, -2, 0)),
     ]
 
-    assert _run(_SCHEDULE_DF, page).ok
+    assert _run(_SCHEDULE_DF, page).has_passed
 
 
 def test_a_deduction_declared_with_the_wrong_amount_fails(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(deductions, "POINTS_DEDUCTIONS", {(_LEAGUE, _SEASON, "", 1): -1})
     deducted = [{**_PAGE[0], "s1_points": 0}, *_PAGE[1:]]
-    assert not _run(_SCHEDULE_DF, deducted).ok
+    assert not _run(_SCHEDULE_DF, deducted).has_passed
 
 
 def test_the_pages_own_total_is_what_the_page_is_held_to(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -123,15 +123,15 @@ def test_the_pages_own_total_is_what_the_page_is_held_to(monkeypatch: pytest.Mon
 
     # The page takes 1 of the 3 points off team 1, which stays top.
     partly = [{**_PAGE[0], "s1_points": 2}, *_PAGE[1:]]
-    assert _run(_SCHEDULE_DF, partly).ok
+    assert _run(_SCHEDULE_DF, partly).has_passed
 
     fully = [{**_PAGE[0], "s1_points": 0}, *_PAGE[1:]]
-    assert not _run(_SCHEDULE_DF, fully).ok
+    assert not _run(_SCHEDULE_DF, fully).has_passed
 
 
 def test_a_rank_outside_the_block_level_on_points_fails() -> None:
     wrong = [{**_PAGE[0], "s1_rank": 2}, *_PAGE[1:]]
-    assert not _run(_SCHEDULE_DF, wrong).ok
+    assert not _run(_SCHEDULE_DF, wrong).has_passed
 
 
 def test_a_missing_match_shows_as_a_team_missing_from_the_page() -> None:
@@ -142,7 +142,7 @@ def test_a_missing_match_shows_as_a_team_missing_from_the_page() -> None:
 def test_no_final_table_fails() -> None:
     report = Report("test")
     check(report, _SCHEDULE_DF, pd.DataFrame())
-    assert not report.ok
+    assert not report.has_passed
 
 
 def test_a_stage_with_a_table_but_no_matches_fails() -> None:
@@ -160,7 +160,7 @@ def test_each_stage_is_held_against_its_own_matches() -> None:
         _line(1, 2, (1, 0, 0, 1, -1, 0), "Clausura"),
     ]
 
-    assert _run(schedule_df, page).ok
+    assert _run(schedule_df, page).has_passed
 
 
 def test_a_deduction_counts_only_in_its_own_stage(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -175,4 +175,4 @@ def test_a_deduction_counts_only_in_its_own_stage(monkeypatch: pytest.MonkeyPatc
         _line(2, 2, (1, 0, 0, 1, -1, 0), "Clausura"),
     ]
 
-    assert _run(schedule_df, page).ok
+    assert _run(schedule_df, page).has_passed

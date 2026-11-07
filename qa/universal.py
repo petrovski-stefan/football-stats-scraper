@@ -25,7 +25,7 @@ LISTED_IN_MESSAGE = 8
 
 
 def check_not_empty(report: Report, df: pd.DataFrame) -> None:
-    """The file exists but holds no rows — a scrape that produced nothing."""
+    """The table holds rows: a file without any is a scrape that produced nothing."""
 
     report.check(not df.empty, "file has no rows")
 
@@ -98,7 +98,13 @@ def check_declared(
 
     allowed = set(declared)
     stray = sorted(name for name, values in found.items() if not set(values) <= allowed)
-    report.check(not stray, f"{len(stray)} files with a {what} {stray[:3]}")
+    report.check(not stray, f"{len(stray)} files with a {what} {stray[:LISTED_IN_MESSAGE]}")
+
+
+def matches_with_fault(faults_by_match: Mapping[str, Collection[str]], fault: str) -> list[str]:
+    """The matches whose faults include `fault`."""
+
+    return [match_id for match_id, faults in faults_by_match.items() if fault in faults]
 
 
 def check_no_dead_columns(
@@ -147,8 +153,11 @@ def check_attempt_log(
         count_field: the log's column with each match's row count.
     """
 
-    dupes = int(attempt_log_df["match_id"].duplicated().sum())
-    report.check(dupes == 0, f"{dupes} duplicate match_id in the attempt log (would re-scrape)")
+    duplicate_count = int(attempt_log_df["match_id"].duplicated().sum())
+    report.check(
+        duplicate_count == 0,
+        f"{duplicate_count} duplicate match_id in the attempt log (would re-scrape)",
+    )
 
     logged = set(attempt_log_df["match_id"].astype(str))
     orphans = set(store_df["match_id"].astype(str)) - logged

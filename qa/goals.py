@@ -30,7 +30,7 @@ from qa.report import Report
 SECOND_HALF_SHARE_MIN = 0.52
 SECOND_HALF_SHARE_MAX = 0.59
 # A failure message names this many of the offending items, so that a long list does not
-# bury the message.
+# bury the message (no measurement on record).
 LISTED_IN_MESSAGE = 5
 # The fewest goals for which the share is checked, not only printed (set with the check,
 # 2026-09-23).
@@ -80,9 +80,10 @@ def _check_columns(report: Report, goals_df: pd.DataFrame) -> None:
         bad_minute_df.empty, f"{len(bad_minute_df)} goals with a minute outside 1..{MAX_MINUTE}"
     )
 
-    bad_stop_df = goals_df[(goals_df["stoppage"] < 0) | (goals_df["stoppage"] > MAX_STOPPAGE)]
+    bad_stoppage_df = goals_df[(goals_df["stoppage"] < 0) | (goals_df["stoppage"] > MAX_STOPPAGE)]
     report.check(
-        bad_stop_df.empty, f"{len(bad_stop_df)} goals with stoppage outside 0..{MAX_STOPPAGE}"
+        bad_stoppage_df.empty,
+        f"{len(bad_stoppage_df)} goals with stoppage outside 0..{MAX_STOPPAGE}",
     )
 
     bad_side_df = goals_df[~goals_df["side"].isin(["home", "away"])]
@@ -97,18 +98,19 @@ def _check_sequences(report: Report, goals_df: pd.DataFrame) -> None:
     if goals_df.empty:
         return
 
-    offenders: dict[str, list[str]] = {"order": [], "index": [], "side": []}
+    faults_by_match: dict[str, list[str]] = {}
     for match_id, match_goals_df in goals_df.groupby(goals_df["match_id"].astype(str)):
-        for fault in _match_faults(match_goals_df):
-            offenders[fault].append(str(match_id))
+        faults_by_match[str(match_id)] = _match_faults(match_goals_df)
 
-    report.check(not offenders["order"], f"{len(offenders['order'])} matches not ordered by minute")
+    unordered = universal.matches_with_fault(faults_by_match, "order")
+    broken_index = universal.matches_with_fault(faults_by_match, "index")
+    wrong_side = universal.matches_with_fault(faults_by_match, "side")
+
+    report.check(not unordered, f"{len(unordered)} matches not ordered by minute")
+    report.check(not broken_index, f"{len(broken_index)} matches with a broken goal_index")
     report.check(
-        not offenders["index"], f"{len(offenders['index'])} matches with a broken goal_index"
-    )
-    report.check(
-        not offenders["side"],
-        f"{len(offenders['side'])} matches where `side` disagrees with which score advanced",
+        not wrong_side,
+        f"{len(wrong_side)} matches where `side` disagrees with which score advanced",
     )
 
 

@@ -93,14 +93,14 @@ def _check_round_index(report: Report, base_df: pd.DataFrame) -> None:
     report.check(unparseable == 0, f"{unparseable} rows with an unparseable date (they sort last)")
 
     partial: dict[str, str] = {}
-    for key, round_df in _rounds(base_df.assign(_dt=dates)):
+    for key, round_df in _rounds(base_df.assign(_kickoff=dates)):
         label = _round_label(key)
         total = _round_size(report, label, round_df)
         if total is None:
             continue
 
         _check_index_range(report, label, round_df["match_index_in_round"], total)
-        ordered_df = round_df.sort_values(["_dt", "home_team_name", "away_team_name"])
+        ordered_df = round_df.sort_values(["_kickoff", "home_team_name", "away_team_name"])
         _check_index_order(report, label, ordered_df)
         _check_tied_kickoff_blocks(report, label, ordered_df)
 
@@ -153,7 +153,7 @@ def _check_tied_kickoff_blocks(report: Report, label: str, ordered_df: pd.DataFr
     the tie structure `features/engine.py:round_position` derives independently.
     """
 
-    for kickoff, tied_df in ordered_df.groupby("_dt", dropna=False):
+    for kickoff, tied_df in ordered_df.groupby("_kickoff", dropna=False):
         span = tied_df["match_index_in_round"]
         if len(tied_df) > 1 and int(span.max()) - int(span.min()) + 1 != len(tied_df):
             report.fail(
@@ -214,13 +214,13 @@ def _check_standings_positions(report: Report, base_df: pd.DataFrame) -> None:
     from the wrong element.
     """
 
-    num_teams = len(set(base_df["home_team_id"]) | set(base_df["away_team_id"]))
+    team_count = len(set(base_df["home_team_id"]) | set(base_df["away_team_id"]))
     positions_df = base_df[["home_team_position", "away_team_position"]].dropna()
     out_of_range_df = positions_df[
-        (positions_df < 1).any(axis=1) | (positions_df > num_teams).any(axis=1)
+        (positions_df < 1).any(axis=1) | (positions_df > team_count).any(axis=1)
     ]
 
     report.check(
         out_of_range_df.empty,
-        f"{len(out_of_range_df)} rows with a standings position outside 1..{num_teams}",
+        f"{len(out_of_range_df)} rows with a standings position outside 1..{team_count}",
     )
