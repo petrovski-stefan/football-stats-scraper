@@ -34,7 +34,7 @@ The scan finds its own breaches again on each run, so only the breaches of the r
 - [x] `domain/` (2026-10-27): read and fixed. All 81 items pass (`notes/LOG/MIGRATIONS.md`, 2026-10-27).
 - [x] `scrapers/` (2026-10-28): read and fixed. The scan passes all 169 items (`notes/LOG/MIGRATIONS.md`, 2026-10-28). One item is open:
   - **Decision for the user:** are the names of the page's own attributes (`matchid`, `data-t`, `data-o`, `data-st-sub`, `stage`, `round`, `score`) selectors, so that they go to `scrapers/constants.py` (10 sites)? Are plain HTML names (`td`, `tr`, `a`, `span`, `class`, `alt`, `title`, `onclick`, `textContent`) an exception kind of §9 (18 sites)? This also answers the `"span"` item of group 16.
-- [ ] `features/`
+- [x] `features/` (2026-11-07): read and fixed. The scan passes all 120 items of `features/` (`notes/LOG/MIGRATIONS.md`, 2026-11-07). Open: `tests/features/` waits for the `tests/` read pass.
 - [ ] `analysis/`
 - [ ] `ml/`
 - [ ] `qa/`
@@ -68,11 +68,6 @@ The scan finds its own breaches again on each run, so only the breaches of the r
 ### 2. §10: errors
 
 - `scrapers/detail.py:105` and `scrapers/goals.py:259` catch `Exception` around one job. The callers (`detail.py:142`, `goals.py:324`) log with `logger.warning`, so there is no traceback. The run does not exit non-zero at the end. §10 needs `logger.exception` and a non-zero exit (`scrapers/schedule.py:_run_job` is the model).
-
-### 3. §9: a rule outside its home
-
-- **Comeback:** `features/chain.py:177–181` (`trailing_states`) calculates "completed" by hand. Fix: use `domain/stats`.
-- The comeback item touches `features/`, so `/stats-review` is due after the fix.
 
 ### 10. §9 and §10: a value that does not parse is read as missing
 
@@ -115,4 +110,4 @@ The check of `analysis/` on 2026-10-25 found the items from **Comeback** to **Le
 1. Group 10, after the user's decision.
 2. Group 15. An item without a decision does not wait for the decisions.
 3. Group 16, then `/stats-review`. The **Round offset** item waits for the user's decision.
-4. The other open items are in the old pipeline: groups 2 and 3. Fix them with P4–P5, or in a clean-up pass of their own.
+4. The other open item is in the old pipeline: group 2. Fix it with P4–P5, or in a clean-up pass of its own.

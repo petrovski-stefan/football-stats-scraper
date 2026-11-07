@@ -16,27 +16,29 @@ from typing import Any
 import pandas as pd
 
 from domain import scope
+from domain.columns import MATCHES_PER_SECTION, PER_MATCH_SECTIONS
 
-SECTIONS = ("home", "away", "h2h")
 # Cell values that mean "the subject played at home" once stringified by pandas.
 _TRUTHY = ("true", "1", "1.0")
 
 
-def cell(detail_df: pd.DataFrame, column: str, row: int) -> str:
-    """A history-block cell as a clean string; "" when the column or value is absent.
+def cell(detail_df: pd.DataFrame, column: str, row: int) -> str | None:
+    """A history-block cell as clean text; None when the column or value is absent or blank.
 
     Trailing ".0" is stripped because pandas reads an integer column with any gap in it as
     float, which turns a match id into "2789133.0" and breaks every lookup keyed on it.
     """
 
     if column not in detail_df.columns:
-        return ""
+        return None
 
     raw_value = detail_df[column].iloc[row]
     if raw_value is None or pd.isna(raw_value):
-        return ""
+        return None
 
     text = str(raw_value).strip()
+    if not text:
+        return None
 
     return text[:-2] if text.endswith(".0") else text
 
@@ -48,10 +50,22 @@ def subject_is_home(detail_df: pd.DataFrame, prefix: str, row: int) -> bool | No
     have no orientation, and a guess would invert half the rows."""
 
     raw = cell(detail_df, f"{prefix}is_home", row)
-    if raw == "":
+    if raw is None:
         return None
 
     return raw.lower() in _TRUTHY
+
+
+def is_subject(side: str, *, is_home: bool) -> bool:
+    """Whether something on `side` ("home" or "away") belongs to the section's subject team."""
+
+    return (side == "home") == is_home
+
+
+def timeline_entry(minute: int, stoppage: int, tag: str) -> str:
+    """One entry of a timeline: `18GF`, or `45+3GF` with stoppage time."""
+
+    return f"{minute}+{stoppage}{tag}" if stoppage else f"{minute}{tag}"
 
 
 def match_key(detail_df: pd.DataFrame, prefix: str, row: int) -> str | None:
@@ -79,7 +93,7 @@ def score_matches(detail_df: pd.DataFrame, prefix: str, row: int, home: int, awa
 
     stored_home = cell(detail_df, f"{prefix}ft_home_goals", row)
     stored_away = cell(detail_df, f"{prefix}ft_away_goals", row)
-    if stored_home == "" or stored_away == "":
+    if stored_home is None or stored_away is None:
         return True
 
     return (home, away) == (int(stored_home), int(stored_away))
@@ -96,7 +110,7 @@ def feature_names(suffixes: Sequence[str]) -> list[str]:
     """`<section>_<suffix>` for every section, in order."""
 
     names: list[str] = []
-    for section in SECTIONS:
+    for section in PER_MATCH_SECTIONS:
         names.extend(f"{section}_{suffix}" for suffix in suffixes)
 
     return names
@@ -106,7 +120,7 @@ def timeline_names(field: str, depth: int) -> list[str]:
     """`<section>_last<n>_<field>` for every section and depth, in order."""
 
     names: list[str] = []
-    for section in SECTIONS:
+    for section in PER_MATCH_SECTIONS:
         names.extend(f"{section}_last{slot}_{field}" for slot in range(1, depth + 1))
 
     return names
@@ -114,7 +128,6 @@ def timeline_names(field: str, depth: int) -> list[str]:
 
 def build_frame[T](
     detail_df: pd.DataFrame,
-    depth: int,
     suffixes: Sequence[str],
     timelines: Sequence[tuple[str, Callable[[T | None], str]]],
     resolve: Callable[[str, int], T | None],
@@ -131,52 +144,54 @@ def build_frame[T](
     """
 
     built: dict[str, Any] = {}
-    for section in SECTIONS:
-        per_row = _resolve_section(detail_df, section, depth, resolve)
+    for section in PER_MATCH_SECTIONS:
+        per_row = _resolve_section(detail_df, section, resolve)
         built.update(_aggregates(section, suffixes, [rates(blocks) for blocks in per_row]))
         for field, render in timelines:
-            built.update(_timelines(section, depth, field, per_row, render))
+            built.update(_timelines(section, field, per_row, render))
 
     return pd.DataFrame(built, index=detail_df.index)
 
 
 def _resolve_section[T](
-    detail_df: pd.DataFrame, section: str, depth: int, resolve: Callable[[str, int], T | None]
+    detail_df: pd.DataFrame, section: str, resolve: Callable[[str, int], T | None]
 ) -> list[list[T | None]]:
-    """For each fixture row, that section's `depth` history matches, oldest slot last.
+    """For each fixture row, that section's history matches, oldest slot last.
 
     A match that `resolve` finds unusable is None."""
 
+    slots = range(1, MATCHES_PER_SECTION + 1)
     per_row: list[list[T | None]] = []
     for row in range(len(detail_df)):
-        per_row.append([resolve(f"{section}_last{slot}_", row) for slot in range(1, depth + 1)])
+        per_row.append([resolve(f"{section}_last{slot}_", row) for slot in slots])
 
     return per_row
 
 
 def _aggregates(
-    section: str, suffixes: Sequence[str], stats: list[dict[str, float]]
+    section: str, suffixes: Sequence[str], fixture_rates: list[dict[str, float]]
 ) -> dict[str, Any]:
     """One column `<section>_<suffix>` per suffix, from each fixture row's rates."""
 
     columns: dict[str, Any] = {}
     for suffix in suffixes:
-        columns[f"{section}_{suffix}"] = [row_rates[suffix] for row_rates in stats]
+        columns[f"{section}_{suffix}"] = [row_rates[suffix] for row_rates in fixture_rates]
 
     return columns
 
 
 def _timelines[T](
     section: str,
-    depth: int,
     field: str,
     per_row: list[list[T | None]],
     render: Callable[[T | None], str],
 ) -> dict[str, Any]:
-    """One column `<section>_last<slot>_<field>` per slot, each history match rendered."""
+    """One column `<section>_last<slot>_<field>` per slot, each history match rendered.
+
+    A match that is None in `per_row` was unusable; `render` decides what that shows."""
 
     columns: dict[str, Any] = {}
-    for slot in range(1, depth + 1):
+    for slot in range(1, MATCHES_PER_SECTION + 1):
         columns[f"{section}_last{slot}_{field}"] = [render(blocks[slot - 1]) for blocks in per_row]
 
     return columns

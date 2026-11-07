@@ -27,7 +27,6 @@ from collections.abc import Hashable, Iterator
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from itertools import product
-from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -84,6 +83,14 @@ class _Match:
     away: int
     ft: tuple[int, int]
     ht: tuple[int, int]
+
+
+@dataclass(frozen=True)
+class _HalfTables:
+    """A stage's FT and HT standings, which grow together as matches finish."""
+
+    ft: Standings
+    ht: Standings
 
 
 def round_positions(schedule_df: pd.DataFrame) -> pd.DataFrame:
@@ -169,12 +176,12 @@ def _round_counts(round_df: pd.DataFrame) -> pd.DataFrame:
         dtype=bool,
     )
 
-    line = round_df["s1_odds_ou_open_line"].to_numpy(dtype=float)
-    priced = counted & ~np.isnan(line)
+    ou_line = round_df["s1_odds_ou_open_line"].to_numpy(dtype=float)
+    priced = counted & ~np.isnan(ou_line)
     with np.errstate(invalid="ignore"):
         # 0 / 0 where no counted round-mate has a line: empty, not zero.
         avg_goals = np.where(priced, goals, 0.0).sum(axis=1) / priced.sum(axis=1)
-        avg_line = np.where(priced, line, 0.0).sum(axis=1) / priced.sum(axis=1)
+        avg_ou_line = np.where(priced, ou_line, 0.0).sum(axis=1) / priced.sum(axis=1)
 
     return pd.DataFrame(
         {
@@ -184,7 +191,7 @@ def _round_counts(round_df: pd.DataFrame) -> pd.DataFrame:
             "s3_round_pre_rare_events": (counted & (comeback | seven_plus)).sum(axis=1),
             "s3_round_pre_btts": (counted & btts).sum(axis=1),
             "s3_round_pre_avg_goals": avg_goals,
-            "s3_round_pre_avg_ou_line": avg_line,
+            "s3_round_pre_avg_ou_line": avg_ou_line,
         },
         index=round_df.index,
     )
@@ -197,26 +204,29 @@ def _matches_by_kickoff(league_stage_df: pd.DataFrame) -> list[_Match]:
         _kickoff=league_stage_df["s1_date"].map(parse_instant)
     ).sort_values("_kickoff")
 
-    return [
-        _Match(
-            index,
-            row["_kickoff"],
-            int(row["s1_home_team_id"]),
-            int(row["s1_away_team_id"]),
-            (int(row["s1_ft_home_goals"]), int(row["s1_ft_away_goals"])),
-            (int(row["s1_ht_home_goals"]), int(row["s1_ht_away_goals"])),
+    matches: list[_Match] = []
+    for row_label, row in by_kickoff_df.iterrows():
+        matches.append(
+            _Match(
+                row_label,
+                row["_kickoff"],
+                int(row["s1_home_team_id"]),
+                int(row["s1_away_team_id"]),
+                (int(row["s1_ft_home_goals"]), int(row["s1_ft_away_goals"])),
+                (int(row["s1_ht_home_goals"]), int(row["s1_ht_away_goals"])),
+            )
         )
-        for index, row in by_kickoff_df.iterrows()
-    ]
+
+    return matches
 
 
-def _lines(tables: dict[str, Standings], team: int, side: str) -> dict[str, int | None]:
+def _lines(tables: _HalfTables, team: int, side: str) -> dict[str, int | None]:
     """One team's stats in the FT and HT tables, as `s3_<side>_pre_<half>_<venue>_<stat>`.
 
     A rank is None when the table gives the team none."""
 
     team_fields: dict[str, int | None] = {}
-    for half, standings in tables.items():
+    for half, standings in (("ft", tables.ft), ("ht", tables.ht)):
         for venue in STANDING_VENUES:
             line = standings.line(venue, team)
             prefix = f"s3_{side}_pre_{half}_{venue}_"
@@ -235,12 +245,12 @@ def _lines(tables: dict[str, Standings], team: int, side: str) -> dict[str, int 
 def _htft(record: HalfTimeFullTime, team: int, side: str) -> dict[str, int]:
     """One team's HT/FT record, as `s3_<side>_pre_htft_<venue>_<ht>_<ft>` (team view)."""
 
-    return {
-        f"s3_{side}_pre_htft_{venue}_{ht_result}_{ft_result}": record.count(
-            venue, team, ht_result.upper(), ft_result.upper()
-        )
-        for venue, ht_result, ft_result in product(STANDING_VENUES, HTFT_RESULTS, HTFT_RESULTS)
-    }
+    counts: dict[str, int] = {}
+    for venue, ht_result, ft_result in product(STANDING_VENUES, HTFT_RESULTS, HTFT_RESULTS):
+        column = f"s3_{side}_pre_htft_{venue}_{ht_result}_{ft_result}"
+        counts[column] = record.count(venue, team, ht_result.upper(), ft_result.upper())
+
+    return counts
 
 
 def _stakes(
@@ -274,13 +284,18 @@ def _finished_by(matches: list[_Match], start: int, instant: datetime) -> int:
     return end
 
 
-def _stage_tables(league_stage_df: pd.DataFrame) -> Iterator[tuple[Any, dict[str, int | None]]]:
-    """Each match of one stage with both teams' lines, HT/FT records and stakes at its
-    kickoff; a value is None as in `_lines` and `_stakes`."""
+def _stage_tables(
+    league_stage_df: pd.DataFrame,
+) -> Iterator[tuple[Hashable, dict[str, int | None]]]:
+    """Each match of one stage with both teams' lines, HT/FT records and stakes at its kickoff.
+
+    Reads the stage's matches that kicked off at least `FINISHED_AFTER` before this one; the rank
+    change also reads the table `OPEN_LEAD` earlier. A value is None as in `_lines` and `_stakes`.
+    """
 
     matches = _matches_by_kickoff(league_stage_df)
     teams = {m.home for m in matches} | {m.away for m in matches}
-    tables = {"ft": Standings(teams), "ht": Standings(teams)}
+    tables = _HalfTables(ft=Standings(teams), ht=Standings(teams))
     record = HalfTimeFullTime(teams)
     at_open = Standings(teams)
 
@@ -291,8 +306,8 @@ def _stage_tables(league_stage_df: pd.DataFrame) -> Iterator[tuple[Any, dict[str
     for match in matches:
         end = _finished_by(matches, counted, match.kickoff)
         for done in matches[counted:end]:
-            tables["ft"].add(done.home, done.away, *done.ft)
-            tables["ht"].add(done.home, done.away, *done.ht)
+            tables.ft.add(done.home, done.away, *done.ft)
+            tables.ht.add(done.home, done.away, *done.ht)
             record.add(done.home, done.away, done.ht, done.ft)
         counted = end
 
@@ -308,8 +323,8 @@ def _stage_tables(league_stage_df: pd.DataFrame) -> Iterator[tuple[Any, dict[str
                 **_lines(tables, match.away, "away"),
                 **_htft(record, match.home, "home"),
                 **_htft(record, match.away, "away"),
-                **_stakes(tables["ft"], at_open, left, match.home, "home"),
-                **_stakes(tables["ft"], at_open, left, match.away, "away"),
+                **_stakes(tables.ft, at_open, left, match.home, "home"),
+                **_stakes(tables.ft, at_open, left, match.away, "away"),
             },
         )
 
@@ -324,7 +339,7 @@ def pre_kickoff_tables(schedule_df: pd.DataFrame) -> pd.DataFrame:
     `FINISHED_AFTER` before this one; the rank change compares with the table `OPEN_LEAD` earlier.
     """
 
-    rows: dict[Any, dict[str, int | None]] = {}
+    rows: dict[Hashable, dict[str, int | None]] = {}
     for _, league_stage_df in schedule_df.groupby("s1_stage", sort=False):
         rows.update(_stage_tables(league_stage_df))
 

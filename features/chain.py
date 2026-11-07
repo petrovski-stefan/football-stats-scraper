@@ -2,26 +2,25 @@
 
     P(trailing team wins) = F11_completion(trailer odds, half-time deficit, venue)
 
-F11's completion model was imported wholesale, so it cost no degrees of freedom, as the
-second factor of the chained comeback pricer for the F12 re-test (see
-notes/RECORD/PREREGISTRATION.md). The pricer's fitted first factor and the experiment that
-ran it were in `modelling/`, deleted on 2026-10-18; F11 and its study were dropped on
-2026-10-13 (notes/LOG/MIGRATIONS.md). This module goes with plan step P5.
+F11's completion model was imported wholesale, so it cost no degrees of freedom, for the F12
+re-test (see notes/RECORD/PREREGISTRATION.md). Plan step P5 removes this module.
 
 Run: `uv run python -m features.chain --replicate-f11` (validation gate for the import).
 """
 
 import argparse
+from dataclasses import dataclass
 from itertools import pairwise
 
 import numpy as np
 import pandas as pd
 
+from domain import stats
 from features import engine
 
 # --- The imported F11 completion model ----------------------------------------
-# Coefficients published in F11 of the old league study (dropped 2026-10-13), fitted on 9,195
-# trailing states and validated walk-forward on 4,526 more. F11 reports slopes but
+# Coefficients published in F11 of the old league study (notes/LOG/MIGRATIONS.md, 2026-10-13),
+# fitted on 9,195 trailing states and validated walk-forward on 4,526 more. F11 reports slopes but
 # not the constant, so the intercept is recovered by n-weighted least squares
 # against F4's published eight-octile completion table (see recover_intercept()).
 # That uses only published numbers — no data from this corpus enters the curve.
@@ -29,6 +28,10 @@ F11_LOG_TRAILER_ODDS = -1.72
 F11_DEFICIT = -1.27
 F11_VENUE = 0.001
 F11_INTERCEPT = 0.9591
+
+# The curve's floor for a trailer's price: the logarithm needs a price, and 1.00 would pay nothing
+# (no measurement on record).
+MIN_TRAILER_ODDS = 1.01
 
 # The intercept search: steps of 0.0001 from -2 to 4, a range that holds `F11_INTERCEPT`
 # (no measurement on record).
@@ -40,17 +43,26 @@ INTERCEPT_GRID_POINTS = 60001
 # (no measurement on record).
 OCTILE_TOLERANCE = 0.03
 
-# F4's published table: trailing team's median closing odds, n, observed completion
-# (`notes/RECORD/PREREGISTRATION.md` §10, A3).
-F4_OCTILES: list[tuple[float, int, float]] = [
-    (1.65, 1303, 0.256),
-    (2.10, 1366, 0.149),
-    (2.45, 1109, 0.132),
-    (2.80, 1286, 0.102),
-    (3.30, 1193, 0.092),
-    (3.90, 1364, 0.067),
-    (5.00, 1149, 0.048),
-    (8.00, 1199, 0.026),
+
+@dataclass(frozen=True)
+class _Octile:
+    """One octile of F4's published table."""
+
+    trailer_median_closing_odds: float
+    match_count: int
+    observed_completion: float
+
+
+# F4's published table (`notes/RECORD/PREREGISTRATION.md` §10, A3).
+F4_OCTILES = [
+    _Octile(1.65, 1303, 0.256),
+    _Octile(2.10, 1366, 0.149),
+    _Octile(2.45, 1109, 0.132),
+    _Octile(2.80, 1286, 0.102),
+    _Octile(3.30, 1193, 0.092),
+    _Octile(3.90, 1364, 0.067),
+    _Octile(5.00, 1149, 0.048),
+    _Octile(8.00, 1199, 0.026),
 ]
 
 
@@ -61,7 +73,7 @@ def f11_completion(
 
     linear = (
         F11_INTERCEPT
-        + F11_LOG_TRAILER_ODDS * np.log(np.clip(trailer_odds, 1.01, None))
+        + F11_LOG_TRAILER_ODDS * np.log(np.clip(trailer_odds, MIN_TRAILER_ODDS, None))
         + F11_DEFICIT * deficit
         + F11_VENUE * trailer_is_home
     )
@@ -72,12 +84,12 @@ def f11_completion(
 def recover_intercept() -> float:
     """Least-squares intercept against F4's octiles — reproduces the published curve."""
 
-    odds = np.array([o for o, _, _ in F4_OCTILES])
-    weights = np.array([n for _, n, _ in F4_OCTILES], dtype=float)
-    observed = np.array([p for _, _, p in F4_OCTILES])
+    odds = np.array([octile.trailer_median_closing_odds for octile in F4_OCTILES])
+    weights = np.array([octile.match_count for octile in F4_OCTILES], dtype=float)
+    observed = np.array([octile.observed_completion for octile in F4_OCTILES])
     grid = np.linspace(INTERCEPT_GRID_LOW, INTERCEPT_GRID_HIGH, INTERCEPT_GRID_POINTS)
 
-    def sse(intercept: float) -> float:
+    def weighted_squared_error(intercept: float) -> float:
         """The weighted squared error against F4's octiles of the curve with this intercept."""
 
         # F4's octiles are trailers one goal behind, away from home (venue 0).
@@ -87,16 +99,16 @@ def recover_intercept() -> float:
 
         return float(np.sum(weights * (predicted - observed) ** 2))
 
-    return float(grid[int(np.argmin([sse(b) for b in grid]))])
+    return float(grid[int(np.argmin([weighted_squared_error(b) for b in grid]))])
 
 
 # --- Validation gate ----------------------------------------------------------
 
 
 def replicate_f11(matrix_df: pd.DataFrame) -> bool:
-    """Prove the imported completion stage valid before anything is built on it: the recovered
-    intercept must reproduce F4's published octiles, and the curve on this corpus's trailing
-    states must be monotone in trailer strength and calibrated."""
+    """Prove the imported completion stage valid before anything is built on it: the stored curve
+    must reproduce F4's published octiles, and on this corpus's trailing states the rate must not
+    fall across predicted-completion quartiles. The intercept and calibration are only printed."""
 
     print("=" * 78)
     print("F11 IMPORT VALIDATION")
@@ -105,8 +117,8 @@ def replicate_f11(matrix_df: pd.DataFrame) -> bool:
     recovered = recover_intercept()
     print(f"\n  intercept: stored={F11_INTERCEPT:.4f}  recomputed={recovered:.4f}")
 
-    odds = np.array([octile_odds for octile_odds, _, _ in F4_OCTILES])
-    observed = np.array([completion for _, _, completion in F4_OCTILES])
+    odds = np.array([octile.trailer_median_closing_odds for octile in F4_OCTILES])
+    observed = np.array([octile.observed_completion for octile in F4_OCTILES])
     predicted = f11_completion(odds, np.ones(len(odds)), np.zeros(len(odds)))
     print("\n  vs F4's published octiles (deficit -1):")
     print("     trailer odds   published   imported model")
@@ -122,7 +134,7 @@ def replicate_f11(matrix_df: pd.DataFrame) -> bool:
 
     matches_published = worst < OCTILE_TOLERANCE
     verdict = "PASS" if matches_published else "FAIL"
-    print(f"    max absolute error {worst:.1%} — {verdict} (bar: <3pp)")
+    print(f"    max absolute error {worst:.1%} — {verdict} (bar: <{OCTILE_TOLERANCE * 100:.0f}pp)")
 
     trailing_df = trailing_states(matrix_df)
     print(f"\n  applied to this corpus's {len(trailing_df)} trailing states:")
@@ -163,6 +175,13 @@ def trailing_states(matrix_df: pd.DataFrame) -> pd.DataFrame:
     margin = matrix_df["ht_home_goals"] - matrix_df["ht_away_goals"]
     trailing_df = matrix_df[margin != 0].copy()
     home_trails = (trailing_df["ht_home_goals"] < trailing_df["ht_away_goals"]).to_numpy()
+    scores = zip(
+        trailing_df["ht_home_goals"],
+        trailing_df["ht_away_goals"],
+        trailing_df["ft_home_goals"],
+        trailing_df["ft_away_goals"],
+        strict=True,
+    )
 
     return pd.DataFrame(
         {
@@ -177,11 +196,7 @@ def trailing_states(matrix_df: pd.DataFrame) -> pd.DataFrame:
                 trailing_df["close_odds_home"].to_numpy(dtype=float),
                 trailing_df["close_odds_away"].to_numpy(dtype=float),
             ),
-            "completed": np.where(
-                home_trails,
-                (trailing_df["ft_home_goals"] > trailing_df["ft_away_goals"]).to_numpy(),
-                (trailing_df["ft_away_goals"] > trailing_df["ft_home_goals"]).to_numpy(),
-            ).astype(float),
+            "completed": [float(stats.is_comeback(*score)) for score in scores],
         }
     )
 

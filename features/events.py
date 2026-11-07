@@ -47,6 +47,9 @@ They are **claim 15** of `notes/RECORD/RETRY_CANDIDATES_2026-09-23.md`, added by
 do not: claim 15 is evaluated with the `english_premier_league 2025-2026` stratum dropped,
 because A8 §4 discloses that holdout-season comeback labels were looked at while this
 family was being designed.
+
+Reads the event and goal stores and writes nothing: `features/enrich.py` joins the columns
+(`notes/FIELDS/LIVE_3_MULTI.md`).
 """
 
 from dataclasses import dataclass
@@ -107,7 +110,28 @@ class TimedEvent:
     state: int | None
 
 
+@dataclass(frozen=True)
+class StoredEvent:
+    """One event as the store holds it."""
+
+    minute: int
+    stoppage: int
+    kind: str
+    # "home" or "away".
+    side: str
+
+
+@dataclass(frozen=True)
+class ScoreChange:
+    """One goal in a match's score line, with the subject team's goal difference after it."""
+
+    minute: int
+    stoppage: int
+    goal_difference: int
+
+
 Events = list[TimedEvent]
+EventStore = dict[str, list[StoredEvent]]
 # What `features/goals.py:load_store` returns; the scoreline is read from it.
 GoalStore = dict[str, Goals]
 
@@ -118,21 +142,21 @@ def feature_names() -> list[str]:
     return history.feature_names(FEATURE_SUFFIXES)
 
 
-def timeline_names(depth: int = MATCHES_PER_SECTION) -> list[str]:
+def timeline_names() -> list[str]:
     """The per-history-match timeline columns, in order — one block per event kind."""
 
     names: list[str] = []
     for field, _ in TIMELINE_FIELDS:
-        names.extend(history.timeline_names(field, depth))
+        names.extend(history.timeline_names(field, MATCHES_PER_SECTION))
 
     return names
 
 
-def load_store(events_path: str) -> dict[str, list[tuple[int, int, str, str]]]:
-    """match_id -> [(minute, stoppage, kind, side), ...], as stored."""
+def load_store(events_path: str) -> EventStore:
+    """The event store: each match id with its events, as stored."""
 
     events_df = pd.read_csv(events_path, usecols=["match_id", "minute", "stoppage", "kind", "side"])
-    store: dict[str, list[tuple[int, int, str, str]]] = {}
+    store: EventStore = {}
     for match_id, minute, stoppage, kind, side in zip(
         events_df["match_id"].astype(str),
         events_df["minute"],
@@ -141,16 +165,13 @@ def load_store(events_path: str) -> dict[str, list[tuple[int, int, str, str]]]:
         events_df["side"],
         strict=True,
     ):
-        store.setdefault(match_id, []).append((int(minute), int(stoppage), str(kind), str(side)))
+        event = StoredEvent(int(minute), int(stoppage), str(kind), str(side))
+        store.setdefault(match_id, []).append(event)
 
     return store
 
 
-def build(
-    detail_df: pd.DataFrame,
-    store: dict[str, list[tuple[int, int, str, str]]],
-    goal_store: GoalStore,
-) -> pd.DataFrame:
+def build(detail_df: pd.DataFrame, store: EventStore, goal_store: GoalStore) -> pd.DataFrame:
     """One row per fixture: the aggregates for all three sections, plus every timeline.
 
     `goal_store` may be empty — the state-conditioned columns then come back NaN and
@@ -159,7 +180,6 @@ def build(
 
     return history.build_frame(
         detail_df,
-        MATCHES_PER_SECTION,
         FEATURE_SUFFIXES,
         [(field, partial(_timeline, kind=kind)) for field, kind in TIMELINE_FIELDS],
         partial(_usable_events, detail_df, store, goal_store),
@@ -169,7 +189,7 @@ def build(
 
 def _usable_events(
     detail_df: pd.DataFrame,
-    store: dict[str, list[tuple[int, int, str, str]]],
+    store: EventStore,
     goal_store: GoalStore,
     prefix: str,
     row: int,
@@ -187,97 +207,92 @@ def _usable_events(
     if is_home is None:
         return None
 
-    line = _score_line(detail_df, goal_store, prefix, row, match_id, is_home=is_home)
+    score_line = _score_line(detail_df, goal_store.get(match_id), prefix, row, is_home=is_home)
 
-    return [
-        TimedEvent(
-            minute,
-            stoppage,
-            kind,
-            "F" if (side == "home") == is_home else "A",
-            _state_at(line, minute, stoppage),
-        )
-        for minute, stoppage, kind, side in store[match_id]
-    ]
+    return [_timed_event(event, score_line, is_home=is_home) for event in store[match_id]]
+
+
+def _timed_event(
+    event: StoredEvent, score_line: list[ScoreChange] | None, *, is_home: bool
+) -> TimedEvent:
+    """One stored event, from the subject team's view; its state is None without a `score_line`."""
+
+    tag = "F" if history.is_subject(event.side, is_home=is_home) else "A"
+    state = _state_at(score_line, event.minute, event.stoppage)
+
+    return TimedEvent(event.minute, event.stoppage, event.kind, tag, state)
 
 
 def _score_line(
     detail_df: pd.DataFrame,
-    goal_store: GoalStore,
+    goals: Goals | None,
     prefix: str,
     row: int,
-    match_id: str,
     *,
     is_home: bool,
-) -> list[tuple[int, int, int]] | None:
+) -> list[ScoreChange] | None:
     """The subject's running goal difference after each goal; None when unknown.
 
-    Unknown: goals never scraped, or not reproducing the history block's score. A state from
-    half the goals is wrong, not missing, and could flip "leading" to "trailing"."""
+    Unknown: `goals` is None (never scraped), or they do not reproduce the history block's score.
+    A state from half the goals is wrong, not missing, and could flip "leading" to "trailing"."""
 
-    goals = goal_store.get(match_id)
     if goals is None:
         return None
 
-    counted_home = sum(1 for _, _, side in goals if side == "home")
+    counted_home = sum(1 for goal in goals if goal.side == "home")
     if not history.score_matches(detail_df, prefix, row, counted_home, len(goals) - counted_home):
         return None
 
-    line: list[tuple[int, int, int]] = []
-    diff = 0
-    for minute, stoppage, side in sorted(goals):
-        diff += 1 if (side == "home") == is_home else -1
-        line.append((minute, stoppage, diff))
+    score_line: list[ScoreChange] = []
+    goal_difference = 0
+    for goal in sorted(goals):
+        goal_difference += 1 if history.is_subject(goal.side, is_home=is_home) else -1
+        score_line.append(ScoreChange(goal.minute, goal.stoppage, goal_difference))
 
-    return line
+    return score_line
 
 
-def _state_at(line: list[tuple[int, int, int]] | None, minute: int, stoppage: int) -> int | None:
+def _state_at(score_line: list[ScoreChange] | None, minute: int, stoppage: int) -> int | None:
     """The subject's goal difference just before (minute, stoppage); None without a score line.
 
     Strictly before, so a card shown in the same minute as the goal that changed the score
     is attributed to the state that provoked it rather than to the one it produced.
     """
 
-    if line is None:
+    if score_line is None:
         return None
 
-    diff = 0
-    for goal_minute, goal_stoppage, running in line:
-        if (goal_minute, goal_stoppage) >= (minute, stoppage):
+    goal_difference = 0
+    for change in score_line:
+        if (change.minute, change.stoppage) >= (minute, stoppage):
             break
 
-        diff = running
+        goal_difference = change.goal_difference
 
-    return diff
+    return goal_difference
 
 
 def _timeline(events: Events | None, kind: str) -> str:
-    """ "23F;45+2A;67F" — one kind only, subject-oriented, ordered as it happened.
+    """One history match's events of one kind as text such as `23F;45+2A;67F`, in order.
 
-    Empty when the match had no usable events; `UNEVENTFUL` when it was usable and simply
-    had none of this kind. Those are different facts and an empty cell cannot carry both.
+    Empty when `events` is None (no usable events); `UNEVENTFUL` when the match was usable and
+    simply had none of this kind. Those are different facts and an empty cell cannot carry both.
     """
 
     if events is None:
         return ""
 
-    parts = [
-        f"{event.minute}+{event.stoppage}{event.tag}"
-        if event.stoppage
-        else f"{event.minute}{event.tag}"
-        for event in events
-        if event.kind == kind
-    ]
+    of_kind = [event for event in events if event.kind == kind]
+    parts = [history.timeline_entry(event.minute, event.stoppage, event.tag) for event in of_kind]
 
     return ";".join(parts) if parts else UNEVENTFUL
 
 
 def _rates(blocks: list[Events | None]) -> dict[str, float]:
-    """Fold one fixture's usable history matches into event rates, NaN when none is usable.
+    """Fold one fixture's usable history matches into event rates; None marks an unusable one.
 
-    Card averages are per usable match; red cards are the share of matches with one; the first
-    substitution minute skips a match without one instead of reading it as minute 90."""
+    Card averages are per usable match, NaN when none is usable; red cards are the share of matches
+    with one; the first substitution minute skips a match without one, not reading it as 90."""
 
     usable = [b for b in blocks if b is not None]
     if not usable:

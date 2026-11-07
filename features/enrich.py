@@ -1,14 +1,14 @@
 """Join each raw league scrape to its raw detail scrape, one enriched file per season.
 
-The first derived artifact in the pipeline, and the reason it is here rather than in
-`scrapers/`: a left join adds no scraped information, so it is not a scrape. Splitting
-it out also means a stale or deleted `_enriched.csv` can be rebuilt from the raw files
-in seconds, without starting Selenium.
+It is here rather than in `scrapers/` because a left join adds no scraped information, so it is
+not a scrape. A stale or deleted `_enriched.csv` can also be rebuilt from the raw files in
+seconds, without starting Selenium.
 
 Reads `data/archived/raw/`, writes `data/archived/processed/`. The enriched file is the base
-columns, then the detail feature columns, then — when the goal-timing store exists — the derived
-timing aggregates from `features/goals.py`. Those are the one set of columns this module does not
-merely copy across, and they are appended last so the base-then-detail order is unchanged.
+columns, then the detail feature columns, then, when their stores exist, the goal-timing
+aggregates of `features/goals.py` and the card and substitution aggregates of `features/events.py`
+(`notes/FIELDS/LIVE_3_MULTI.md`). Those two sets are built here, not copied across, and they are
+appended last so the base-then-detail order is unchanged.
 
 Run: `uv run python -m features.enrich`
 """
@@ -52,8 +52,8 @@ def build_enriched(base_path: str) -> str | None:
     # Naming the columns explicitly is load-bearing, not cosmetic: it drops the
     # `_detail`-suffixed duplicates the merge creates wherever the two files share a
     # column name, and pins the output order to base-then-detail.
-    feature_cols = [c for c in DETAIL_ORDERED_COLUMNS if c != "match_id"]
-    columns = list(base_df.columns) + feature_cols
+    detail_columns = [c for c in DETAIL_ORDERED_COLUMNS if c != "match_id"]
+    columns = list(base_df.columns) + detail_columns
 
     # The declared names rather than the built frame's own, for the same reason the detail
     # columns are named explicitly above: the output order is pinned by `features/*.py`

@@ -30,9 +30,13 @@ What timing buys that the existing half-split features do not:
     idea at the resolution where a mechanism could plausibly live.
   - `late_goal_rate` / `late_conceded_rate` — the share arriving after minute 75, which
     `HANDOFF` §9 item 7 proposed as a better "comeback-prone" measure than comeback counts.
+
+Reads the goal store and writes nothing: `features/enrich.py` joins the columns
+(`notes/FIELDS/LIVE_3_MULTI.md`).
 """
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from functools import partial
 
 import numpy as np
@@ -42,9 +46,10 @@ from domain.columns import MATCHES_PER_SECTION
 from features import history
 
 # A goal at or after this minute is "late". 75 is the proposed cutoff of
-# `notes/HISTORY/HANDOFF.md` (next steps, item 7).
+# `notes/HISTORY/HANDOFF.md` (§9, item 7).
 LATE_MINUTE = 75
-# The run-up to half-time: goals here create the deficit a comeback must overturn.
+# The run-up to half-time: goals here create the deficit a comeback must overturn. The window of
+# claim 11 in `notes/RECORD/RETRY_CANDIDATES_2026-09-23.md` (no measurement on record).
 PRE_HT_FROM, PRE_HT_TO = 36, 45
 
 TIMELINE_FIELD = "goal_timeline"
@@ -82,8 +87,29 @@ FEATURE_SUFFIXES = (
     *BUCKET_SUFFIXES,
 )
 
-# (minute, stoppage, side) as stored; oriented to "GF"/"GA" once the subject is known.
-Goals = list[tuple[int, int, str]]
+
+@dataclass(frozen=True, order=True)
+class StoredGoal:
+    """One goal as the store holds it; goals sort by minute, then stoppage time."""
+
+    minute: int
+    stoppage: int
+    # "home" or "away".
+    side: str
+
+
+@dataclass(frozen=True)
+class SubjectGoal:
+    """One goal from the subject team's view."""
+
+    minute: int
+    stoppage: int
+    # "GF" when the subject team scored it, "GA" when the opponent did.
+    tag: str
+
+
+Goals = list[StoredGoal]
+SubjectGoals = list[SubjectGoal]
 
 
 def feature_names() -> list[str]:
@@ -92,14 +118,14 @@ def feature_names() -> list[str]:
     return history.feature_names(FEATURE_SUFFIXES)
 
 
-def timeline_names(depth: int = MATCHES_PER_SECTION) -> list[str]:
+def timeline_names() -> list[str]:
     """The per-history-match timeline columns, in order."""
 
-    return history.timeline_names(TIMELINE_FIELD, depth)
+    return history.timeline_names(TIMELINE_FIELD, MATCHES_PER_SECTION)
 
 
 def load_store(goals_path: str) -> dict[str, Goals]:
-    """The goal store by match: `match_id -> [(minute, stoppage, side), ...]`.
+    """The goal store: each match id with its goals.
 
     Stoppage is kept for the lossless timeline only. The windows ignore it: 45+3' is minute 45
     and belongs inside every window that ends at 45."""
@@ -113,21 +139,16 @@ def load_store(goals_path: str) -> dict[str, Goals]:
         goals_df["side"],
         strict=True,
     ):
-        store.setdefault(match_id, []).append((int(minute), int(stoppage), str(side)))
+        store.setdefault(match_id, []).append(StoredGoal(int(minute), int(stoppage), str(side)))
 
     return store
 
 
-def build(
-    detail_df: pd.DataFrame,
-    store: dict[str, Goals],
-    depth: int = MATCHES_PER_SECTION,
-) -> pd.DataFrame:
+def build(detail_df: pd.DataFrame, store: dict[str, Goals]) -> pd.DataFrame:
     """One row per fixture: the aggregates for all three sections, plus every timeline."""
 
     return history.build_frame(
         detail_df,
-        depth,
         FEATURE_SUFFIXES,
         ((TIMELINE_FIELD, _timeline),),
         partial(_usable_goals, detail_df, store),
@@ -137,7 +158,7 @@ def build(
 
 def _usable_goals(
     detail_df: pd.DataFrame, store: dict[str, Goals], prefix: str, row: int
-) -> Goals | None:
+) -> SubjectGoals | None:
     """One history match's goals, from the subject team's view; None when unusable.
 
     Unusable: not scraped, out of scope (`domain/scope.py`), venue unknown, or about 0.5% whose
@@ -152,21 +173,26 @@ def _usable_goals(
         return None
 
     goals = store[match_id]
-    counted_home = sum(1 for _, _, side in goals if side == "home")
+    counted_home = sum(1 for goal in goals if goal.side == "home")
     if not history.score_matches(detail_df, prefix, row, counted_home, len(goals) - counted_home):
         return None
 
-    return [
-        (minute, stoppage, "GF" if (side == "home") == is_home else "GA")
-        for minute, stoppage, side in goals
-    ]
+    return [_subject_goal(goal, is_home=is_home) for goal in goals]
 
 
-def _timeline(goals: Goals | None) -> str:
-    """ "15GA;18GF;45+3GF" — lossless, subject-oriented, ordered as scored.
+def _subject_goal(goal: StoredGoal, *, is_home: bool) -> SubjectGoal:
+    """One stored goal, tagged from the subject team's view."""
 
-    Empty when the match had no usable timings; `GOALLESS` when it was usable and simply
-    had no goals. Those are different facts and an empty cell cannot carry both.
+    tag = "GF" if history.is_subject(goal.side, is_home=is_home) else "GA"
+
+    return SubjectGoal(goal.minute, goal.stoppage, tag)
+
+
+def _timeline(goals: SubjectGoals | None) -> str:
+    """One history match as text such as `15GA;18GF;45+3GF`, ordered as scored.
+
+    Empty when `goals` is None (no usable timings); `GOALLESS` when the match was usable and
+    simply had no goals. Those are different facts and an empty cell cannot carry both.
     """
 
     if goals is None:
@@ -174,14 +200,11 @@ def _timeline(goals: Goals | None) -> str:
     if not goals:
         return GOALLESS
 
-    return ";".join(
-        f"{minute}+{stoppage}{tag}" if stoppage else f"{minute}{tag}"
-        for minute, stoppage, tag in goals
-    )
+    return ";".join(history.timeline_entry(goal.minute, goal.stoppage, goal.tag) for goal in goals)
 
 
-def _rates(blocks: list[Goals | None]) -> dict[str, float]:
-    """Fold one fixture's usable history matches into timing rates."""
+def _rates(blocks: list[SubjectGoals | None]) -> dict[str, float]:
+    """Fold one fixture's usable history matches into timing rates; None marks an unusable one."""
 
     scored: list[int] = []
     conceded: list[int] = []
@@ -189,11 +212,11 @@ def _rates(blocks: list[Goals | None]) -> dict[str, float]:
         if not block:
             continue
 
-        for minute, _, tag in block:
-            if tag == "GF":
-                scored.append(minute)
-            elif tag == "GA":
-                conceded.append(minute)
+        for goal in block:
+            if goal.tag == "GF":
+                scored.append(goal.minute)
+            elif goal.tag == "GA":
+                conceded.append(goal.minute)
 
     rates: dict[str, float] = {
         "goal_minute_avg": float(np.mean(scored)) if scored else float("nan"),

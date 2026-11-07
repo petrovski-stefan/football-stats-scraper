@@ -24,7 +24,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from domain import paths, scope
+from domain import paths, scope, stats
 from domain.clock import SECONDS_PER_DAY
 from domain.columns import MATCHES_PER_SECTION
 from features import events as event_features
@@ -47,6 +47,9 @@ CONGESTION_DAYS = 14
 # The self-check's two computations agree when they differ by less than float noise
 # (no measurement on record).
 SELF_CHECK_TOLERANCE = 1e-9
+# The self-check compares this many sampled matches, unless `--sample` says otherwise
+# (no measurement on record).
+SELF_CHECK_SAMPLE = 100
 
 # Rolling as-of-round team quantities: (source column in the long frame, output name).
 ROLLING_SPECS: list[tuple[str, str]] = [
@@ -170,21 +173,6 @@ TARGETS = [
     "close_odds_away",
 ]
 
-# Post-match columns: labels, oracle inputs and scoring only — never model features.
-# The deleted `modelling/scoreline.py --leak-check` set exactly these to NaN. Nothing reads
-# the list now: it waits for DECISIONS D5, whose option 1 gives this engine the same check.
-POST_MATCH_COLUMNS = [
-    "ht_home_goals",
-    "ht_away_goals",
-    "ft_home_goals",
-    "ft_away_goals",
-    "home_2h_goals",
-    "away_2h_goals",
-    "total_goals",
-    "is_comeback",
-]
-
-
 ROUND_GROUP = ["league_name", "season", "stage", "round"]
 
 
@@ -221,12 +209,10 @@ def load_enriched() -> pd.DataFrame:
         )
 
     enriched_df = pd.concat([pd.read_csv(p) for p in files], ignore_index=True)
+    is_train = enriched_df["season"].isin(TRAIN_SEASONS)
+    is_test = enriched_df["season"].isin(TEST_SEASONS)
     matches_df = enriched_df.assign(
-        split=np.where(
-            enriched_df["season"].isin(TRAIN_SEASONS),
-            "dev",
-            np.where(enriched_df["season"].isin(TEST_SEASONS), "holdout", ""),
-        ),
+        split=np.select([is_train, is_test], ["dev", "holdout"], default=""),
         date=pd.to_datetime(enriched_df["date"], errors="coerce"),
     )
 
@@ -263,9 +249,9 @@ def _warn_unassigned(matches_df: pd.DataFrame) -> None:
 def _team_match_long(matches_df: pd.DataFrame) -> pd.DataFrame:
     """One row per team per match, from that team's own perspective."""
 
-    frames = []
+    side_tables = []
     for side, other in (("home", "away"), ("away", "home")):
-        frames.append(
+        side_tables.append(
             pd.DataFrame(
                 {
                     "league_name": matches_df["league_name"],
@@ -283,7 +269,7 @@ def _team_match_long(matches_df: pd.DataFrame) -> pd.DataFrame:
             )
         )
 
-    team_matches_df = pd.concat(frames, ignore_index=True)
+    team_matches_df = pd.concat(side_tables, ignore_index=True)
     team_matches_df["ht_trail"] = (team_matches_df["h1_gf"] < team_matches_df["h1_ga"]).astype(
         float
     )
@@ -295,6 +281,12 @@ def _team_match_long(matches_df: pd.DataFrame) -> pd.DataFrame:
     team_matches_df["blown_lead"] = (led & ~won).astype(float)
 
     return team_matches_df
+
+
+def _form_window_mean(team_values: "pd.Series[Any]") -> "pd.Series[Any]":
+    """The mean of a team's last `FORM_WINDOW` values, NaN before `BURN_IN_ROUNDS` of them."""
+
+    return team_values.rolling(FORM_WINDOW, min_periods=BURN_IN_ROUNDS).mean()
 
 
 def _rolling_form(matches_df: pd.DataFrame) -> pd.DataFrame:
@@ -322,9 +314,7 @@ def _rolling_form(matches_df: pd.DataFrame) -> pd.DataFrame:
         form_df[form_column] = shifted.groupby(
             [team_matches_df["league_name"], team_matches_df["season"], team_matches_df["team_id"]],
             sort=False,
-        ).transform(
-            lambda team_values: team_values.rolling(FORM_WINDOW, min_periods=BURN_IN_ROUNDS).mean()
-        )
+        ).transform(_form_window_mean)
 
     return form_df
 
@@ -353,20 +343,25 @@ def _attach_rolling(matches_df: pd.DataFrame) -> dict[str, Any]:
 # --- Per-match history blocks (families C, E, F) ------------------------------
 
 
-def _block(matches_df: pd.DataFrame, section: str, slot: int, field: str) -> "pd.Series[Any]":
-    """One field of a history slot, all NaN when the matrix has no such column."""
+def _column_or_nan(matches_df: pd.DataFrame, column: str) -> "pd.Series[Any]":
+    """The column, all NaN when the table has no such column."""
 
-    column = f"{section}_last{slot}_{field}"
     if column in matches_df.columns:
         return matches_df[column]
 
     return pd.Series(np.nan, index=matches_df.index)
 
 
+def _block(matches_df: pd.DataFrame, section: str, slot: int, field: str) -> "pd.Series[Any]":
+    """One field of a history slot, all NaN when the matrix has no such column."""
+
+    return _column_or_nan(matches_df, f"{section}_last{slot}_{field}")
+
+
 def _corner_goal_share_gap(matches_df: pd.DataFrame, section: str) -> "pd.Series[Any]":
     """Last-6 corner share minus goal share, from the subject team's view (F7 of the old league
-    study, dropped 2026-10-13): comeback teams out-shoot even ordinary winners, so more corners
-    than goals is dominance not yet converted. Corners are this corpus's pressure proxy."""
+    study, `notes/LOG/MIGRATIONS.md` 2026-10-13): comeback teams out-shoot even ordinary winners,
+    so more corners than goals is dominance not yet converted; corners are the pressure proxy."""
 
     subject_corners: pd.Series[Any] = pd.Series(0.0, index=matches_df.index)
     total_corners = pd.Series(0.0, index=matches_df.index)
@@ -401,13 +396,11 @@ def _corner_goal_share_gap(matches_df: pd.DataFrame, section: str) -> "pd.Series
     return gap
 
 
-def _congestion(
-    matches_df: pd.DataFrame, section: str
-) -> tuple["pd.Series[Any]", "pd.Series[Any]"]:
-    """Competitive matches in the last 14 days, and days since the last match.
+def congestion(matches_df: pd.DataFrame, section: str) -> tuple["pd.Series[Any]", "pd.Series[Any]"]:
+    """Competitive matches in the last `CONGESTION_DAYS` days, and days since the last match.
 
-    Nowgoal-exclusive: the history blocks carry the cup and European fixtures that league-only
-    schedules omit, so this differs from league-only rest days."""
+    Both are NaN for a row whose history has no known date. Nowgoal-exclusive: the history blocks
+    carry the cup and European fixtures that league-only schedules omit."""
 
     played = pd.Series(0, index=matches_df.index, dtype="int64")
     most_recent = pd.Series(pd.NaT, index=matches_df.index, dtype="datetime64[ns]")
@@ -423,7 +416,7 @@ def _congestion(
 
     days_since = (matches_df["date"] - most_recent).dt.total_seconds() / SECONDS_PER_DAY
 
-    return played.astype(float), days_since
+    return played.astype(float).where(most_recent.notna()), days_since
 
 
 def _h2h_ht_goals_avg(matches_df: pd.DataFrame) -> "pd.Series[Any]":
@@ -478,23 +471,14 @@ def _market_lines(matches_df: pd.DataFrame) -> dict[str, Any]:
     `abs_ah_line` is the mismatch measure (a positive line favors home). A corpus scraped
     before 2026-09-22 has none of these columns, so they come back NaN."""
 
-    def column_or_nan(name: str) -> "pd.Series[Any]":
-        """The column `name`, all NaN when the corpus has none."""
-
-        return (
-            matches_df[name]
-            if name in matches_df.columns
-            else pd.Series(np.nan, index=matches_df.index)
-        )
-
-    ah_line = column_or_nan("ah_line")
+    ah_line = _column_or_nan(matches_df, "ah_line")
 
     return {
-        "ou_line": column_or_nan("ou_line"),
-        "implied_over": column_or_nan("implied_over"),
+        "ou_line": _column_or_nan(matches_df, "ou_line"),
+        "implied_over": _column_or_nan(matches_df, "implied_over"),
         "ah_line": ah_line,
         "abs_ah_line": ah_line.abs(),
-        "implied_ah_home": column_or_nan("implied_ah_home"),
+        "implied_ah_home": _column_or_nan(matches_df, "implied_ah_home"),
     }
 
 
@@ -504,30 +488,42 @@ def _goal_timings(matches_df: pd.DataFrame) -> dict[str, Any]:
     `features/enrich.py` builds them from the global stores, so a corpus enriched before
     `scrapers.goals` ran has none; NaN rather than an error, as in `_market_lines`."""
 
-    return {
-        name: matches_df[name]
-        if name in matches_df.columns
-        else pd.Series(np.nan, index=matches_df.index)
-        for name in GOAL_TIMING_FEATURES + EVENT_FEATURES
-    }
+    names = GOAL_TIMING_FEATURES + EVENT_FEATURES
+
+    return {name: _column_or_nan(matches_df, name) for name in names}
+
+
+def _vig_free_row(home: float, draw: float, away: float) -> dict[str, float]:
+    """One match's `mkt_p_*` chances (`stats.vig_free_1x2`), NaN when the rule gives None."""
+
+    chances = stats.vig_free_1x2(home, draw, away)
+    if chances is None:
+        return dict.fromkeys(("mkt_p_home", "mkt_p_draw", "mkt_p_away"), float("nan"))
+
+    return {"mkt_p_home": chances.home, "mkt_p_draw": chances.draw, "mkt_p_away": chances.away}
 
 
 def _vig_free(matches_df: pd.DataFrame) -> dict[str, Any]:
-    """Proportionally de-vigged 1X2 probabilities from the opening price."""
+    """Vig-free 1X2 chances from the opening price, with the supremacy and totals they imply."""
 
-    inv_h = 1.0 / matches_df["home_win_initial_odds"]
-    inv_d = 1.0 / matches_df["draw_initial_odds"]
-    inv_a = 1.0 / matches_df["away_win_initial_odds"]
-    total = inv_h + inv_d + inv_a
-    p_home, p_draw, p_away = inv_h / total, inv_d / total, inv_a / total
+    opening_prices = zip(
+        matches_df["home_win_initial_odds"],
+        matches_df["draw_initial_odds"],
+        matches_df["away_win_initial_odds"],
+        strict=True,
+    )
+    chances_df = pd.DataFrame(
+        [_vig_free_row(home, draw, away) for home, draw, away in opening_prices],
+        index=matches_df.index,
+    )
 
     return {
-        "mkt_p_home": p_home,
-        "mkt_p_draw": p_draw,
-        "mkt_p_away": p_away,
+        "mkt_p_home": chances_df["mkt_p_home"],
+        "mkt_p_draw": chances_df["mkt_p_draw"],
+        "mkt_p_away": chances_df["mkt_p_away"],
         # Supremacy and a totals proxy: the two dimensions a 1X2 price carries.
-        "mkt_sup": np.log(p_home / p_away),
-        "mkt_tot": -np.log(p_draw),
+        "mkt_sup": np.log(chances_df["mkt_p_home"] / chances_df["mkt_p_away"]),
+        "mkt_tot": -np.log(chances_df["mkt_p_draw"]),
     }
 
 
@@ -537,19 +533,21 @@ def _closing_odds(matches_df: pd.DataFrame) -> dict[str, Any]:
     F11 is defined on the trailer's closing price; the detail page's "live" column stands in
     for it (`notes/RECORD/PREREGISTRATION.md` §9), the opening price where it is missing."""
 
-    return {
-        f"close_odds_{side}": matches_df[f"odds1x2_live_{side}"].fillna(
-            matches_df[f"odds1x2_init_{side}"].fillna(matches_df[f"{side}_win_initial_odds"])
-        )
-        for side in ("home", "away")
-    }
+    closing_odds: dict[str, Any] = {}
+    for side in ("home", "away"):
+        opening = matches_df[f"odds1x2_init_{side}"].fillna(matches_df[f"{side}_win_initial_odds"])
+        closing_odds[f"close_odds_{side}"] = matches_df[f"odds1x2_live_{side}"].fillna(opening)
+
+    return closing_odds
 
 
 # --- Assembly -----------------------------------------------------------------
 
 
 def build_features(matches_df: pd.DataFrame | None = None) -> pd.DataFrame:
-    """Assemble the full preregistered feature matrix, one row per match."""
+    """Assemble the full preregistered feature matrix, one row per match.
+
+    `matches_df` is the enriched rows; None loads every league-season from disk."""
 
     matches_df = load_enriched() if matches_df is None else matches_df.copy()
 
@@ -562,7 +560,7 @@ def build_features(matches_df: pd.DataFrame | None = None) -> pd.DataFrame:
 
     for side in ("home", "away"):
         built[f"{side}_corner_goal_share_gap"] = _corner_goal_share_gap(matches_df, side)
-        played, days_since = _congestion(matches_df, side)
+        played, days_since = congestion(matches_df, side)
         built[f"{side}_matches_14d"] = played
         built[f"{side}_days_since_last"] = days_since
 
@@ -579,7 +577,6 @@ def build_features(matches_df: pd.DataFrame | None = None) -> pd.DataFrame:
         matches_df["home_recent_gf_avg"] + matches_df["away_recent_gf_avg"]
     )
 
-    # Exclusion-filter additions (G2 / G3).
     built["h2h_ht_goals_avg"] = _h2h_ht_goals_avg(matches_df)
     for side in ("home", "away"):
         built[f"odds_drift_{side}"] = (
@@ -632,7 +629,43 @@ def in_burn_in(matrix_df: pd.DataFrame) -> "pd.Series[Any]":
 # --- Verification -------------------------------------------------------------
 
 
-def self_check(sample: int = 100, seed: int = 0) -> int:
+def _check_team_form(
+    row: "pd.Series[Any]", side: str, team_matches_df: pd.DataFrame
+) -> tuple[int, int]:
+    """Compare one side's rolling form with a slow rebuild, printing each mismatch.
+
+    Reads only that team's matches in strictly earlier rounds.
+
+    Returns:
+        (comparisons, mismatches), both 0 when the team has under `BURN_IN_ROUNDS` such matches.
+    """
+
+    history_df = team_matches_df[
+        (team_matches_df["league_name"] == row["league_name"])
+        & (team_matches_df["season"] == row["season"])
+        & (team_matches_df["team_id"] == row[f"{side}_team_id"])
+        & (team_matches_df["round"] < row["round"])
+    ].sort_values("round")
+
+    window_df = history_df.tail(FORM_WINDOW)
+    if len(window_df) < BURN_IN_ROUNDS:
+        return 0, 0
+
+    mismatches = 0
+    for source_column, form_column in ROLLING_SPECS:
+        expected = float(window_df[source_column].mean())
+        actual = row[f"{side}_{form_column}"]
+        if pd.isna(actual) or abs(float(actual) - expected) > SELF_CHECK_TOLERANCE:
+            mismatches += 1
+            print(
+                f"  MISMATCH match {row['match_id']} {side} {form_column}: "
+                f"vectorized={actual} slow-recompute={expected}"
+            )
+
+    return len(ROLLING_SPECS), mismatches
+
+
+def self_check(sample: int) -> int:
     """Recompute rolling features the slow way and prove the as-of-round cutoff.
 
     For each sampled match, rebuild each team's last-6 form from scratch using
@@ -646,7 +679,7 @@ def self_check(sample: int = 100, seed: int = 0) -> int:
     )
     team_matches_df = _team_match_long(matches_df)
 
-    rng = np.random.default_rng(seed)
+    rng = np.random.default_rng(0)
     candidates_df = matrix_with_teams_df[~in_burn_in(matrix_with_teams_df)]
     chosen = rng.choice(len(candidates_df), size=min(sample, len(candidates_df)), replace=False)
     picks_df = candidates_df.iloc[chosen]
@@ -655,27 +688,9 @@ def self_check(sample: int = 100, seed: int = 0) -> int:
     checks = 0
     for _, row in picks_df.iterrows():
         for side in ("home", "away"):
-            history_df = team_matches_df[
-                (team_matches_df["league_name"] == row["league_name"])
-                & (team_matches_df["season"] == row["season"])
-                & (team_matches_df["team_id"] == row[f"{side}_team_id"])
-                & (team_matches_df["round"] < row["round"])
-            ].sort_values("round")
-
-            window_df = history_df.tail(FORM_WINDOW)
-            if len(window_df) < BURN_IN_ROUNDS:
-                continue
-
-            for source_column, form_column in ROLLING_SPECS:
-                checks += 1
-                expected = float(window_df[source_column].mean())
-                actual = row[f"{side}_{form_column}"]
-                if pd.isna(actual) or abs(float(actual) - expected) > SELF_CHECK_TOLERANCE:
-                    failures += 1
-                    print(
-                        f"  MISMATCH match {row['match_id']} {side} {form_column}: "
-                        f"vectorized={actual} slow-recompute={expected}"
-                    )
+            side_checks, side_failures = _check_team_form(row, side, team_matches_df)
+            checks += side_checks
+            failures += side_failures
 
     print(f"as-of-round self-check: {checks} comparisons, {failures} mismatches")
     if failures == 0:
@@ -742,7 +757,9 @@ def main() -> None:
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-check", action="store_true", help="prove the as-of-round invariant")
-    parser.add_argument("--sample", type=int, default=100, help="matches to verify in --self-check")
+    parser.add_argument(
+        "--sample", type=int, default=SELF_CHECK_SAMPLE, help="matches to verify in --self-check"
+    )
     args = parser.parse_args()
 
     if args.self_check:

@@ -25,7 +25,8 @@ def _number(row: Mapping[str, Any], column: str) -> float | None:
     """A price or line from the row, None when the page showed none."""
 
     value = row.get(column)
-    if value is None or (isinstance(value, float) and math.isnan(value)):
+    is_nan = isinstance(value, float) and math.isnan(value)
+    if value is None or is_nan:
         return None
 
     return float(value)
