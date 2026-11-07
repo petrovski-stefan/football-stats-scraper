@@ -16,12 +16,14 @@ def standings(rows: int, **counts: float) -> pd.DataFrame:
     every other count 1."""
 
     columns = {}
-    for side in ("home", "away"):
-        for half in ("ft", "ht"):
-            for venue in ("total", "home", "away"):
-                for name in ("rank", "played", "goals_for", "goal_diff", "points"):
-                    key = f"{side}_{half}_{venue}_{name}"
-                    columns[f"s3_{side}_pre_{half}_{venue}_{name}"] = counts.get(key, 1.0)
+    for side, half, venue, name in product(
+        ("home", "away"),
+        ("ft", "ht"),
+        ("total", "home", "away"),
+        ("rank", "played", "goals_for", "goal_diff", "points"),
+    ):
+        key = f"{side}_{half}_{venue}_{name}"
+        columns[f"s3_{side}_pre_{half}_{venue}_{name}"] = counts.get(key, 1.0)
 
     return pd.DataFrame(columns, index=range(rows))
 
@@ -289,7 +291,7 @@ def test_screen_gives_each_field_once_sorted_by_p_with_holm() -> None:
 def test_joint_fields_leave_out_last_season_and_the_sum_of_the_halves() -> None:
     fields = runner.joint_fields()
     assert not set(fields) & (runner.LAST_SEASON | runner.JOINT_LEFT_OUT)
-    assert len(fields) == len(runner.FAMILIES) - 4
+    assert len(fields) == len(runner.FAMILIES) - len(runner.LAST_SEASON | runner.JOINT_LEFT_OUT)
 
 
 def test_joint_design_fills_and_scales_with_the_training_rows() -> None:
@@ -320,7 +322,7 @@ def test_out_of_sample_scores_every_test_row() -> None:
     assert scores["constant"][0] == pytest.approx(train_df["comes_back"].mean())
 
 
-def test_area_under_roc_log_loss_and_top_hits() -> None:
+def test_area_under_roc_log_loss_and_top_hits_score_known_rankings() -> None:
     outcomes = np.array([0.0, 0.0, 1.0, 1.0])
     assert runner.area_under_roc(outcomes, np.array([0.1, 0.2, 0.8, 0.9])) == 1.0
     assert runner.area_under_roc(outcomes, np.array([0.9, 0.8, 0.2, 0.1])) == 0.0
@@ -356,11 +358,16 @@ def test_split_rows_take_the_share_of_the_training_cohort(
     monkeypatch.setattr(runner, "screen_rows", lambda matches, model: model)
     monkeypatch.setattr(runner, "eligible", lambda screen_rows_df: screen_rows_df)
 
-    # A missing grid on purpose: the stand-in `frame` never reads it.
-    screen_rows_df, share = runner.split_rows(toy_priced_matches_df, None, 2024)  # type: ignore[arg-type]
+    # More first-half goals in the 2025 cohort: a share from all matches would not stay at 1/3.
+    matches_df = toy_priced_matches_df.copy()
+    later = matches_df["season_cohort"] == 2025
+    matches_df.loc[later, "s2_goals_1h"] += 3
+    matches_df.loc[later, "s2_total_goals"] += 3
 
-    train_df = toy_priced_matches_df[toy_priced_matches_df["season_cohort"] == 2024]
-    expected = yardstick.first_half_share(yardstick.priced(train_df))
-    assert share == pytest.approx(expected)
-    assert seen["share"] == pytest.approx(expected)
-    assert len(screen_rows_df) == len(toy_priced_matches_df)
+    # A missing grid on purpose: the stand-in `match_chances` never reads it.
+    screen_rows_df, share = runner.split_rows(matches_df, None, 2024)  # type: ignore[arg-type]
+
+    # The 2024 cohort: 1-0 at half-time of a 2-0, and 0-0 of a 0-1. So 1 goal of 3.
+    assert share == pytest.approx(1 / 3)
+    assert seen["share"] == pytest.approx(1 / 3)
+    assert len(screen_rows_df) == len(matches_df)

@@ -123,7 +123,7 @@ def test_margin_table_has_one_row_per_market(asian_matches_df: pd.DataFrame) -> 
     assert margin_table_df.loc["1X2", "mean"] == pytest.approx(0.0)
 
 
-def test_line_shares_and_the_quarter_share() -> None:
+def test_line_shares_and_the_quarter_share_count_each_line() -> None:
     lines = pd.Series([2.5, 2.5, 2.25, 3.0])
     line_shares_df = runner.line_shares(lines)
     assert line_shares_df["line"].tolist() == [2.25, 2.5, 3.0]
@@ -163,8 +163,17 @@ def test_tail_tables_give_bands_counts_and_the_gap_closed(tail_matches_df: pd.Da
     tail_counts_df = runner.tail_counts(tail_matches_df).set_index("goals")
     assert tail_counts_df.loc["7+", "observed"] == 1.0
 
+    # The two bands average 7/3 and 4 goals, and the 1 observed 7+ match is the target of the gap.
+    tail_at_least_seven = SEVEN_PLUS_GOALS - 1
+    market = 3 * scipy_stats.poisson.sf(tail_at_least_seven, 2.0) + 3 * scipy_stats.poisson.sf(
+        tail_at_least_seven, 3.6
+    )
+    calibrated = 3 * scipy_stats.poisson.sf(
+        tail_at_least_seven, 7 / 3
+    ) + 3 * scipy_stats.poisson.sf(tail_at_least_seven, 4.0)
+
     tail_observed_expected_df = runner.tail_observed_expected(tail_matches_df)
-    market, matched = tail_observed_expected_df["expected"]
+
     assert tail_observed_expected_df["gap closed"].tolist() == pytest.approx(
-        [0.0, (market - matched) / (market - 1)]
+        [0.0, (market - calibrated) / (market - 1)]
     )

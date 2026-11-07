@@ -4,10 +4,11 @@ from datetime import datetime, timedelta
 from itertools import combinations
 
 import pandas as pd
+import pytest
 
 from domain.clock import BERLIN, to_berlin
 from qa.report import Report
-from qa.schedule import BLANK_ROUND_MIN_MATCHES, STAGED_ODDS, validate
+from qa.schedule import BLANK_ROUND_MIN_MATCHES, MIN_GAP_BETWEEN_MATCHES, STAGED_ODDS, validate
 
 _START = datetime(2025, 8, 9, 15, 0, tzinfo=BERLIN)
 # Plausible opening odds, the same on every match: 1X2, then O/U and AH line and prices.
@@ -112,14 +113,26 @@ def test_half_time_goals_above_full_time_fail() -> None:
     assert any("impossible HT/FT" in issue for issue in _issues(season_df))
 
 
-def test_a_team_twice_in_one_day_fails() -> None:
+@pytest.mark.parametrize(
+    ("gap", "is_clash"),
+    [
+        (MIN_GAP_BETWEEN_MATCHES, False),
+        (MIN_GAP_BETWEEN_MATCHES - timedelta(minutes=1), True),
+        (timedelta(0), True),
+    ],
+)
+def test_a_team_fails_only_with_two_matches_closer_than_the_minimum_gap(
+    gap: timedelta, is_clash: bool
+) -> None:
     season_df = _season()
-    first_kickoff = season_df.loc[0, "s1_date"]
     later = season_df.index[
         (season_df["s1_home_team_id"] == 1) | (season_df["s1_away_team_id"] == 1)
     ][1]
-    season_df.loc[later, "s1_date"] = first_kickoff
-    assert any("less than 24 h apart" in issue for issue in _issues(season_df))
+    season_df.loc[later, "s1_date"] = to_berlin(_START + gap)
+
+    issues = _issues(season_df)
+
+    assert any("pairs of matches of one team" in issue for issue in issues) is is_clash
 
 
 def test_a_kickoff_in_the_wrong_year_fails() -> None:

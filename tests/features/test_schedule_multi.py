@@ -3,6 +3,7 @@ stood at each kickoff, what is at stake, and that no score or odds of an unfinis
 reaches a row, on a made-up season and on generated ones."""
 
 import random
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from itertools import product
 from typing import Any
@@ -31,20 +32,30 @@ from features.schedule_row import derive as derive_row
 _START = datetime(2026, 1, 3, 15, 0, tzinfo=BERLIN)
 
 
+@dataclass(frozen=True)
+class _Place:
+    """Where a match sits in its league-season."""
+
+    round_number: int = 1
+    stage: str = ""
+
+
+_FIRST_ROUND = _Place()
+
+
 def _match(
     match_id: str,
     kickoff: datetime,
     teams: tuple[int, int],
     ft: tuple[int, int],
-    round_number: int = 1,
-    stage: str = "",
+    place: _Place = _FIRST_ROUND,
 ) -> dict[str, object]:
     """A stage-1 match of `teams` (home, away) with its FT score; the HT score is 0-0."""
 
     return {
         "match_id": match_id,
-        "s1_stage": stage,
-        "s1_round": round_number,
+        "s1_stage": place.stage,
+        "s1_round": place.round_number,
         "s1_date": to_berlin(kickoff),
         "s1_home_team_id": teams[0],
         "s1_away_team_id": teams[1],
@@ -57,18 +68,18 @@ def _match(
     }
 
 
-def _frame(*matches: dict[str, object]) -> pd.DataFrame:
+def _schedule(*matches: dict[str, object]) -> pd.DataFrame:
     """The matches as a table, indexed by match id."""
 
     return pd.DataFrame(list(matches)).set_index("match_id", drop=False)
 
 
 def test_round_positions_order_by_kickoff_then_names() -> None:
-    schedule_df = _frame(
+    schedule_df = _schedule(
         _match("a", _START + timedelta(hours=2), (1, 2), (0, 0)),
         _match("b", _START, (5, 6), (0, 0)),
         _match("c", _START, (3, 4), (0, 0)),  # same kickoff as b: names break the tie
-        _match("d", _START, (7, 8), (0, 0), round_number=2),
+        _match("d", _START, (7, 8), (0, 0), place=_Place(round_number=2)),
     )
 
     positions_df = round_positions(schedule_df)
@@ -80,7 +91,7 @@ def test_round_positions_order_by_kickoff_then_names() -> None:
 
 
 def test_round_offsets_leave_a_friday_to_monday_round_alone() -> None:
-    schedule_df = _frame(
+    schedule_df = _schedule(
         _match("fri", _START - timedelta(hours=19), (1, 2), (0, 0)),
         _match("sat", _START, (3, 4), (0, 0)),
         _match("sun", _START + timedelta(days=1), (5, 6), (0, 0)),
@@ -101,7 +112,7 @@ def test_round_offsets_leave_a_friday_to_monday_round_alone() -> None:
     ],
 )
 def test_round_offsets_flag_a_match_played_off_its_round(late: timedelta, is_flagged: bool) -> None:
-    schedule_df = _frame(
+    schedule_df = _schedule(
         *(_match(f"on{k}", _START, (2 * k, 2 * k + 1), (0, 0)) for k in range(1, 4)),
         _match("late", _START + late, (90, 91), (0, 0)),
         _match("early", _START - timedelta(days=30), (92, 93), (0, 0)),
@@ -117,18 +128,24 @@ def test_round_offsets_flag_a_match_played_off_its_round(late: timedelta, is_fla
 
 
 def test_round_offsets_keep_each_stages_round_apart() -> None:
-    schedule_df = _frame(
-        _match("a", _START, (1, 2), (0, 0), stage="Apertura"),
-        _match("b", _START + timedelta(hours=2), (3, 4), (0, 0), stage="Apertura"),
-        _match("c", _START + timedelta(days=180), (1, 3), (0, 0), stage="Clausura"),
-        _match("d", _START + timedelta(days=180, hours=2), (2, 4), (0, 0), stage="Clausura"),
+    schedule_df = _schedule(
+        _match("a", _START, (1, 2), (0, 0), place=_Place(stage="Apertura")),
+        _match("b", _START + timedelta(hours=2), (3, 4), (0, 0), place=_Place(stage="Apertura")),
+        _match("c", _START + timedelta(days=180), (1, 3), (0, 0), place=_Place(stage="Clausura")),
+        _match(
+            "d",
+            _START + timedelta(days=180, hours=2),
+            (2, 4),
+            (0, 0),
+            place=_Place(stage="Clausura"),
+        ),
     )
 
     assert not round_offsets(schedule_df)["s3_is_rescheduled"].any()
 
 
 def test_the_first_match_sees_an_empty_table() -> None:
-    pre_kickoff_df = pre_kickoff_tables(_frame(_match("a", _START, (1, 2), (1, 0))))
+    pre_kickoff_df = pre_kickoff_tables(_schedule(_match("a", _START, (1, 2), (1, 0))))
 
     rank = pre_kickoff_df.at["a", "s3_home_pre_ft_total_rank"]
     played = pre_kickoff_df.at["a", "s3_home_pre_ft_total_played"]
@@ -143,7 +160,7 @@ def test_the_first_match_sees_an_empty_table() -> None:
     ("gap", "counted"), [(FINISHED_AFTER, 1), (FINISHED_AFTER - timedelta(minutes=1), 0)]
 )
 def test_a_match_counts_only_once_it_has_surely_finished(gap: timedelta, counted: int) -> None:
-    schedule_df = _frame(
+    schedule_df = _schedule(
         _match("early", _START, (1, 2), (2, 0)),
         _match("later", _START + gap, (1, 3), (0, 0)),
     )
@@ -154,11 +171,11 @@ def test_a_match_counts_only_once_it_has_surely_finished(gap: timedelta, counted
 def test_a_postponed_match_counts_only_from_when_it_is_played() -> None:
     # Round 1's A v B is postponed until after round 2.
     day = timedelta(days=7)
-    schedule_df = _frame(
-        _match("r1_cd", _START, (3, 4), (1, 0), round_number=1),
-        _match("r2_ac", _START + day, (1, 3), (2, 0), round_number=2),
-        _match("r1_ab", _START + 2 * day, (1, 2), (0, 1), round_number=1),
-        _match("r3_ad", _START + 3 * day, (1, 4), (0, 0), round_number=3),
+    schedule_df = _schedule(
+        _match("r1_cd", _START, (3, 4), (1, 0), place=_Place(round_number=1)),
+        _match("r2_ac", _START + day, (1, 3), (2, 0), place=_Place(round_number=2)),
+        _match("r1_ab", _START + 2 * day, (1, 2), (0, 1), place=_Place(round_number=1)),
+        _match("r3_ad", _START + 3 * day, (1, 4), (0, 0), place=_Place(round_number=3)),
     )
 
     pre_kickoff_df = pre_kickoff_tables(schedule_df)
@@ -175,7 +192,7 @@ def test_a_postponed_match_counts_only_from_when_it_is_played() -> None:
 
 
 def test_venue_tables_count_only_that_venue() -> None:
-    schedule_df = _frame(
+    schedule_df = _schedule(
         _match("a", _START, (1, 2), (1, 0)),
         _match("b", _START + timedelta(days=7), (2, 1), (0, 0)),
     )
@@ -189,16 +206,16 @@ def test_venue_tables_count_only_that_venue() -> None:
 
 
 def test_stages_keep_separate_tables() -> None:
-    schedule_df = _frame(
-        _match("a", _START, (1, 2), (1, 0), stage="Apertura"),
-        _match("b", _START + timedelta(days=7), (1, 2), (0, 0), stage="Clausura"),
+    schedule_df = _schedule(
+        _match("a", _START, (1, 2), (1, 0), place=_Place(stage="Apertura")),
+        _match("b", _START + timedelta(days=7), (1, 2), (0, 0), place=_Place(stage="Clausura")),
     )
     pre_kickoff_df = pre_kickoff_tables(schedule_df)
     assert pre_kickoff_df.loc["b", "s3_home_pre_ft_total_played"] == 0
 
 
 def test_rank_gap_is_the_distance_between_the_two_ranks() -> None:
-    schedule_df = _frame(
+    schedule_df = _schedule(
         _match("a", _START, (1, 2), (3, 0)),
         _match("b", _START, (3, 4), (1, 1)),
         _match("c", _START + timedelta(days=7), (1, 2), (0, 0)),
@@ -226,7 +243,7 @@ def _season() -> pd.DataFrame:
 
     week = timedelta(days=7)
 
-    return _frame(
+    return _schedule(
         _with_ht(_match("a", _START, (1, 2), (3, 2)), (0, 2)),  # 1 comes back, 2 blows a lead
         _with_ht(_match("b", _START, (3, 4), (1, 1)), (1, 0)),
         _with_ht(_match("c", _START + week, (2, 3), (0, 2)), (0, 0)),
@@ -301,11 +318,11 @@ def test_htft_counts_agree_with_the_standings() -> None:
 
 def test_matches_left_count_this_match_and_the_later_ones() -> None:
     week = timedelta(days=7)
-    schedule_df = _frame(
+    schedule_df = _schedule(
         _match("a", _START, (1, 2), (0, 0)),
         _match("b", _START + week, (1, 3), (0, 0)),
         _match("c", _START + 2 * week, (2, 1), (0, 0)),
-        _match("d", _START + 3 * week, (1, 3), (0, 0), stage="Clausura"),
+        _match("d", _START + 3 * week, (1, 3), (0, 0), place=_Place(stage="Clausura")),
     )
 
     pre_kickoff_df = pre_kickoff_tables(schedule_df)
@@ -318,7 +335,7 @@ def test_matches_left_count_this_match_and_the_later_ones() -> None:
 
 
 def test_points_gaps_read_the_table_at_kickoff() -> None:
-    schedule_df = _frame(
+    schedule_df = _schedule(
         _match("a", _START, (1, 2), (1, 0)),
         _match("b", _START, (3, 4), (0, 0)),
         _match("c", _START + timedelta(days=7), (1, 3), (0, 0)),
@@ -338,7 +355,7 @@ def test_points_gaps_read_the_table_at_kickoff() -> None:
 
 
 def test_rank_change_since_open_counts_the_results_after_the_opening_odds() -> None:
-    schedule_df = _frame(
+    schedule_df = _schedule(
         _match("a", _START, (1, 2), (1, 0)),
         _match("b", _START, (3, 4), (0, 0)),
         _match("c", _START + timedelta(days=5), (2, 4), (3, 0)),
@@ -362,7 +379,7 @@ def test_rank_change_since_open_counts_the_results_after_the_opening_odds() -> N
 )
 def test_a_result_is_news_only_after_the_odds_opened(gap: timedelta, change: int) -> None:
     played = _START + timedelta(days=1)
-    schedule_df = _frame(
+    schedule_df = _schedule(
         _match("first", _START, (1, 2), (1, 0)),
         _match("news", played, (3, 4), (2, 0)),
         _match("target", played + gap, (1, 3), (0, 0)),
@@ -399,12 +416,14 @@ def _counts(round_so_far_df: pd.DataFrame, match_id: str) -> list[int]:
 
 
 def test_round_so_far_counts_the_finished_round_mates() -> None:
-    schedule_df = _frame(
+    schedule_df = _schedule(
         _with_events(_match("a", _START, (1, 2), (3, 2)), is_comeback=True, goals=5),
         _with_events(_match("b", _START, (3, 4), (5, 2)), goals=SEVEN_PLUS_GOALS),
         _with_events(_match("c", _START + FINISHED_AFTER, (5, 6), (0, 0))),
         _with_events(_match("d", _START + timedelta(hours=1), (7, 8), (0, 0))),
-        _with_events(_match("e", _START + FINISHED_AFTER, (9, 10), (0, 0), round_number=2)),
+        _with_events(
+            _match("e", _START + FINISHED_AFTER, (9, 10), (0, 0), place=_Place(round_number=2))
+        ),
     )
 
     round_so_far_df = round_so_far(schedule_df)
@@ -417,7 +436,7 @@ def test_round_so_far_counts_the_finished_round_mates() -> None:
 
 
 def test_a_comeback_with_seven_goals_is_one_rare_event() -> None:
-    schedule_df = _frame(
+    schedule_df = _schedule(
         _with_events(_match("a", _START, (1, 2), (4, 3)), is_comeback=True, goals=SEVEN_PLUS_GOALS),
         _with_events(_match("b", _START + timedelta(days=1), (3, 4), (0, 0))),
     )
@@ -433,8 +452,10 @@ def test_a_comeback_with_seven_goals_is_one_rare_event() -> None:
         (ROUND_LOOK_BACK, 0),
     ],
 )
-def test_round_so_far_looks_back_from_2h30_to_under_5_days(gap: timedelta, finished: int) -> None:
-    schedule_df = _frame(
+def test_round_so_far_looks_back_from_finished_to_under_the_look_back(
+    gap: timedelta, finished: int
+) -> None:
+    schedule_df = _schedule(
         _with_events(_match("early", _START, (1, 2), (0, 0))),
         _with_events(_match("later", _START + gap, (3, 4), (0, 0))),
     )
@@ -442,7 +463,7 @@ def test_round_so_far_looks_back_from_2h30_to_under_5_days(gap: timedelta, finis
 
 
 def test_round_so_far_averages_goals_and_lines_and_counts_both_teams_scoring() -> None:
-    schedule_df = _frame(
+    schedule_df = _schedule(
         _with_events(_match("a", _START, (1, 2), (1, 1)), goals=2, line=2.5),
         _with_events(_match("b", _START, (3, 4), (0, 4)), goals=4, line=2.5),
         _with_events(_match("c", _START, (5, 6), (0, 2)), goals=2, line=2.75),
@@ -463,12 +484,16 @@ def test_round_so_far_averages_goals_and_lines_and_counts_both_teams_scoring() -
 
 def test_a_round_mate_without_a_line_counts_but_stays_out_of_both_averages() -> None:
     nan = float("nan")
-    schedule_df = _frame(
+    schedule_df = _schedule(
         _with_events(_match("a", _START, (1, 2), (3, 3)), goals=6, line=nan),
         _with_events(_match("b", _START, (3, 4), (1, 0)), goals=1, line=2.25),
         _with_events(_match("c", _START + FINISHED_AFTER, (5, 6), (0, 0))),
-        _with_events(_match("x", _START, (7, 8), (2, 2), round_number=2), goals=4, line=nan),
-        _with_events(_match("y", _START + FINISHED_AFTER, (9, 10), (0, 0), round_number=2)),
+        _with_events(
+            _match("x", _START, (7, 8), (2, 2), place=_Place(round_number=2)), goals=4, line=nan
+        ),
+        _with_events(
+            _match("y", _START + FINISHED_AFTER, (9, 10), (0, 0), place=_Place(round_number=2))
+        ),
     )
 
     round_so_far_df = round_so_far(schedule_df)
@@ -485,12 +510,17 @@ def test_a_round_mate_without_a_line_counts_but_stays_out_of_both_averages() -> 
 
 
 def test_round_so_far_keeps_each_stages_round_apart() -> None:
-    schedule_df = _frame(
+    schedule_df = _schedule(
         _with_events(
-            _match("a", _START, (1, 2), (3, 2), stage="Apertura"), is_comeback=True, goals=5
+            _match("a", _START, (1, 2), (3, 2), place=_Place(stage="Apertura")),
+            is_comeback=True,
+            goals=5,
         ),
-        _with_events(_match("b", _START + timedelta(days=1), (3, 4), (0, 0), stage="Clausura")),
+        _with_events(
+            _match("b", _START + timedelta(days=1), (3, 4), (0, 0), place=_Place(stage="Clausura"))
+        ),
     )
+
     assert _counts(round_so_far(schedule_df), "b") == [0, 0, 0, 0]
 
 
@@ -592,6 +622,18 @@ def _kickoff(row: dict[str, object]) -> datetime:
     return parse_instant(str(row["s1_date"]))
 
 
+def _scrambled(
+    rows: list[dict[str, object]], is_picked: list[bool], rng: random.Random
+) -> list[dict[str, object]]:
+    """The rows, with a new score and new odds for each row that `is_picked` marks."""
+
+    scrambled = []
+    for row, is_new in zip(rows, is_picked, strict=True):
+        scrambled.append({**row, **_results_and_odds(rng)} if is_new else row)
+
+    return scrambled
+
+
 def _differing(before_df: pd.DataFrame, after_df: pd.DataFrame, match_id: str) -> list[str]:
     """The stage-3 columns whose value for one match differs between two builds."""
 
@@ -618,9 +660,7 @@ def _leaks(rows: list[dict[str, object]], rng: random.Random) -> dict[str, list[
     leaks: dict[str, list[str]] = {}
     for target in rows:
         cutoff = _kickoff(target) - FINISHED_AFTER
-        scrambled = [
-            {**row, **_results_and_odds(rng)} if _kickoff(row) > cutoff else row for row in rows
-        ]
+        scrambled = _scrambled(rows, [_kickoff(row) > cutoff for row in rows], rng)
 
         moved = _differing(before_df, derive(_stage_2(scrambled)), str(target["match_id"]))
         if moved:
@@ -633,7 +673,7 @@ def test_no_score_or_odds_of_an_unfinished_match_reaches_a_row() -> None:
     assert _leaks(_made_up_season(), random.Random(11)) == {}
 
 
-# A double round robin of four teams: six rounds of two matches, as (round, home, away).
+# A double round robin of four teams: six rounds of two (home, away) pairs.
 _FIRST_LEG = [[(1, 4), (2, 3)], [(1, 3), (4, 2)], [(1, 2), (3, 4)]]
 _SECOND_LEG = _return_leg(_FIRST_LEG)
 
@@ -684,7 +724,9 @@ def test_no_score_or_odds_of_an_unfinished_match_reaches_a_row_of_a_generated_se
     rng = random.Random(seed)
     rows = []
     for i, ((round_number, home, away), slot) in enumerate(zip(_FIXTURES, order, strict=True)):
-        fixture = _match(f"m{i}", kickoffs[slot], (home, away), (0, 0), round_number=round_number)
+        fixture = _match(
+            f"m{i}", kickoffs[slot], (home, away), (0, 0), place=_Place(round_number=round_number)
+        )
         rows.append({**fixture, **_results_and_odds(rng)})
 
     assert _leaks(rows, rng) == {}
@@ -699,10 +741,7 @@ def test_the_leak_check_can_fail() -> None:
     last = max(rows, key=_kickoff)
     cutoff = _kickoff(last) - FINISHED_AFTER
 
-    rng = random.Random(11)
-    scrambled = [
-        {**row, **_results_and_odds(rng)} if _kickoff(row) <= cutoff else row for row in rows
-    ]
+    scrambled = _scrambled(rows, [_kickoff(row) <= cutoff for row in rows], random.Random(11))
 
     after_df = derive(_stage_2(scrambled))
 

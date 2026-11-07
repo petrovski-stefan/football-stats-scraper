@@ -101,7 +101,7 @@ def test_table_fields_are_rates_per_match_played(built: _Built) -> None:
     assert away_rows_df["T_2h_home_goal_diff_pg"].tolist() == [0.0] * PRICED
 
 
-def test_record_fields_and_stakes(built: _Built) -> None:
+def test_record_fields_and_stakes_take_the_view_of_the_side(built: _Built) -> None:
     side_rows_df = built.side_rows_df
     away_rows_df = side_rows_df.iloc[PRICED:]
     assert away_rows_df["T_htft_away_l_w_pg"].tolist() == [1.0] * PRICED

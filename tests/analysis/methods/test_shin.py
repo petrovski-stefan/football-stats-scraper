@@ -53,10 +53,23 @@ def test_shin_frame_keeps_the_index(toy_matches_df: pd.DataFrame) -> None:
 def test_scored_drops_unpriced_matches_and_defines_the_gain(toy_matches_df: pd.DataFrame) -> None:
     scored_df = shin.scored(toy_matches_df)
     assert scored_df["match_id"].tolist() == ["m1", "m2", "m3", "m4"]
-    assert np.allclose(scored_df["ll_gain"], scored_df["ll_prop"] - scored_df["ll_shin"])
-    assert np.allclose(scored_df["brier_gain"], scored_df["brier_prop"] - scored_df["brier_shin"])
     assert scored_df["cluster"].tolist() == ["1 2024", "1 2025", "2 2024-2025", "2 2025-2026"]
     assert shin.sum_error(scored_df) < 1e-9
+
+    # A home win, a draw and two away wins: each score reads the chance of what happened. The
+    # two away wins include a long shot, where Shin's gain is below 0.
+    for position, outcome in enumerate((0, 1, 2, 2)):
+        row = scored_df.iloc[position]
+        proportional = row[shin.PROPORTIONAL].to_numpy(dtype=float)
+        shin_chances = row[shin.PROBABILITIES].to_numpy(dtype=float)
+        hit = np.eye(3)[outcome]
+
+        assert row["ll_gain"] == pytest.approx(
+            math.log(shin_chances[outcome]) - math.log(proportional[outcome])
+        ), position
+        assert row["brier_gain"] == pytest.approx(
+            ((proportional - hit) ** 2).sum() - ((shin_chances - hit) ** 2).sum()
+        ), position
 
 
 def test_outcome_rows_give_each_match_three_sides_and_one_hit(toy_matches_df: pd.DataFrame) -> None:

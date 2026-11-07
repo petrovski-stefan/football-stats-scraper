@@ -34,13 +34,15 @@ The scan finds its own breaches again on each run, so only the breaches of the r
 - [x] `domain/` (2026-10-27): read and fixed. All 81 items pass (`notes/LOG/MIGRATIONS.md`, 2026-10-27).
 - [x] `scrapers/` (2026-10-28): read and fixed. The scan passes all 169 items (`notes/LOG/MIGRATIONS.md`, 2026-10-28). One item is open:
   - **Decision for the user:** are the names of the page's own attributes (`matchid`, `data-t`, `data-o`, `data-st-sub`, `stage`, `round`, `score`) selectors, so that they go to `scrapers/constants.py` (10 sites)? Are plain HTML names (`td`, `tr`, `a`, `span`, `class`, `alt`, `title`, `onclick`, `textContent`) an exception kind of §9 (18 sites)? This also answers the `"span"` item of group 16.
-- [x] `features/` (2026-11-07): read and fixed. The scan passes all 120 items of `features/` (`notes/LOG/MIGRATIONS.md`, 2026-11-07). Open: `tests/features/` waits for the `tests/` read pass.
+- [x] `features/` (2026-11-07): read and fixed. The scan passes all 120 items of `features/` (`notes/LOG/MIGRATIONS.md`, 2026-11-07).
 - [x] `analysis/` (2026-11-07): read and fixed. The scan passes all items of `analysis/` (`notes/LOG/MIGRATIONS.md`, 2026-11-07).
 - [x] `ml/` (2026-11-07): read and fixed. The scan passes all items of `ml/` (`notes/LOG/MIGRATIONS.md`, 2026-11-07).
 - [x] `qa/` (2026-11-07): read and fixed. The scan passes all items of `qa/` (`notes/LOG/MIGRATIONS.md`, 2026-11-07).
-- [ ] `tests/`. From the stats review of 2026-11-07 (§12): `tests/analysis/methods/test_yardstick.py` checks `favorite_p` with the same `max` as the code, and `tests/analysis/schedule/whole_corpus/all/test_prices.py` checks `gap closed` with values read from the table under test. `tests/analysis/methods/test_shin.py` checks `ll_gain` and `brier_gain` with the same subtraction as the code. `tests/ml/schedule/whole_corpus/all/test_beyond_odds.py` and `tests/analysis/schedule/whole_corpus/all/test_prematch_screen.py` get the expected share from the same call as the code. Work out all of them by hand.
+- [x] `tests/` (2026-11-07): read and fixed. The scan passes all 709 items of the tests (`notes/LOG/MIGRATIONS.md`, 2026-11-07).
 
 ---
+
+**The state on 2026-11-07:** the scan gives 100.0 % of 1,498 code items and 79 Markdown files, and every package has had its read pass. One question can still add breaches: the decision on page attribute names under `scrapers/` above (28 sites). The items that the gate does not count (`§10` and "a failure raises") stay open below.
 
 ## Method and measurements
 

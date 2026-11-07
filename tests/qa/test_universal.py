@@ -35,13 +35,13 @@ def test_check_primary_key_passes_unique_ids() -> None:
     assert report.has_passed
 
 
-def test_check_primary_key_missing_column() -> None:
+def test_check_primary_key_fails_a_table_without_the_column() -> None:
     report = _report()
     universal.check_primary_key(report, pd.DataFrame({"other": [1]}))
     assert report.issues == ["missing primary key column 'match_id'"]
 
 
-def test_check_primary_key_null_blank_and_duplicate() -> None:
+def test_check_primary_key_counts_null_blank_and_duplicate_ids() -> None:
     report = _report()
 
     # " 1" and 1 normalize to the same id, so they count as a duplicate.
@@ -78,7 +78,7 @@ def test_check_declared_names_the_files_with_an_undeclared_id() -> None:
     assert report.issues == ["1 files with a stray id ['b.csv']"]
 
 
-def test_check_no_dead_columns() -> None:
+def test_check_no_dead_columns_fails_an_empty_column_unless_it_is_optional() -> None:
     with_dead_column_df = pd.DataFrame({"full": [1, 2], "dead": [np.nan, np.nan]})
     report = _report()
     universal.check_no_dead_columns(report, with_dead_column_df)
@@ -123,7 +123,7 @@ def test_matches_with_fault_lists_only_the_matches_that_have_it() -> None:
     assert universal.matches_with_fault(faults_by_match, "side") == []
 
 
-def test_check_attempt_log_agreeing() -> None:
+def test_check_attempt_log_passes_a_log_that_agrees_with_the_store() -> None:
     store_df = pd.DataFrame({"match_id": ["1", "1", "2"]})
     attempt_log_df = pd.DataFrame({"match_id": ["1", "2", "3"], "goals": [2, 1, 0]})
     report = _report()

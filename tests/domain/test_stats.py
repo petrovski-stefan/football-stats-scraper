@@ -64,9 +64,10 @@ def test_is_over_means_more_goals_than_the_line(
     assert stats.is_over(total, line) is is_above_line
 
 
-def test_is_over_defaults_to_two_and_a_half() -> None:
-    assert stats.is_over(3) is True
-    assert stats.is_over(2) is False
+def test_is_over_defaults_to_the_usual_line() -> None:
+    below = int(stats.USUAL_OU_LINE)
+    assert stats.is_over(below + 1) is True
+    assert stats.is_over(below) is False
 
 
 @pytest.mark.parametrize(
@@ -85,15 +86,17 @@ def test_points_are_3_for_a_win_and_1_for_a_draw(
     assert stats.points(goals_for, goals_against) == points
 
 
-@pytest.mark.parametrize(("odds", "prob"), [(2.0, 0.5), (4.0, 0.25), (None, None), (0.0, None)])
+@pytest.mark.parametrize(
+    ("odds", "probability"), [(2.0, 0.5), (4.0, 0.25), (None, None), (0.0, None)]
+)
 def test_implied_prob_is_one_over_the_price_and_none_without_one(
-    odds: float | None, prob: float | None
+    odds: float | None, probability: float | None
 ) -> None:
-    assert stats.implied_prob(odds) == prob
+    assert stats.implied_prob(odds) == probability
 
 
 @pytest.mark.parametrize(
-    ("odds_for", "odds_against", "prob"),
+    ("odds_for", "odds_against", "probability"),
     [
         (1.9, 1.9, 0.5),  # equal prices: the overround cancels to an even split
         (1.5, 3.0, 2 / 3),
@@ -102,13 +105,13 @@ def test_implied_prob_is_one_over_the_price_and_none_without_one(
     ],
 )
 def test_two_way_prob_cancels_the_overround_and_is_none_without_a_price(
-    odds_for: float | None, odds_against: float | None, prob: float | None
+    odds_for: float | None, odds_against: float | None, probability: float | None
 ) -> None:
     result = stats.two_way_prob(odds_for, odds_against)
-    if prob is None:
+    if probability is None:
         assert result is None
     else:
-        assert result == pytest.approx(prob)
+        assert result == pytest.approx(probability)
 
 
 def test_vig_free_1x2_sums_to_one_and_keeps_the_order() -> None:

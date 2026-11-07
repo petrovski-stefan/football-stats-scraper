@@ -46,10 +46,8 @@ def test_split_rows_read_no_goal_of_the_test_cohort(toy_schedule_df: pd.DataFram
     grid = yardstick.build_grid(COARSE)
     split = runner.split_rows(toy_schedule_df, grid, 2024)
 
-    train_df = toy_schedule_df[toy_schedule_df["season_cohort"] == 2024]
-    assert split.first_half_share == pytest.approx(
-        yardstick.first_half_share(yardstick.priced(train_df))
-    )
+    # The 2024 cohort: 1-0 at half-time of a 2-0, and 0-0 of a 0-1. So 1 goal of 3.
+    assert split.first_half_share == pytest.approx(1 / 3)
 
     # More first-half goals in the 2025 cohort change no field of any row.
     changed_schedule_df = toy_schedule_df.copy()

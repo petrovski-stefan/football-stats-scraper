@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 from scipy import stats as scipy_stats
 
-from analysis.methods import yardstick
+from analysis.methods import shin, yardstick
 from domain.stats import SEVEN_PLUS_GOALS
 
 COARSE = np.round(np.arange(0.1, 4.01, 0.1), 2)
@@ -87,7 +87,7 @@ def test_score_and_total_chances_follow_the_poisson_formulas() -> None:
     assert implied_df["m_goals_1h"][0] == pytest.approx(0.45 * 2.2)
 
 
-def test_completion_from_each_half_time_score() -> None:
+def test_completion_depends_on_who_is_behind_at_half_time() -> None:
     home, away, share = np.full(3, 1.3), np.full(3, 1.1), 0.45
     home_rate_2h, away_rate_2h = 0.55 * 1.3, 0.55 * 1.1
     completion = yardstick.completion_given_ht(home, away, share, np.array([0, -1, 2]))
@@ -131,7 +131,7 @@ def test_a_quarter_line_is_a_line_that_splits_the_stake() -> None:
     assert yardstick.is_quarter_line(lines).tolist() == [True, True, True, False, False, False]
 
 
-def test_result_code_of_a_margin() -> None:
+def test_result_code_names_the_side_ahead_by_the_margin() -> None:
     assert yardstick.result_code(np.array([2, 0, -1])).tolist() == ["1", "X", "2"]
 
 
@@ -178,8 +178,15 @@ def test_match_chances_scores_every_priced_match(toy_priced_matches_df: pd.DataF
     )
     assert yardstick_df.loc[yardstick_df["ht_margin"] == 0, "m_completion"].tolist() == [0.0, 0.0]
     assert yardstick_df["is_comeback"].tolist() == [0.0, 0.0, 0.0, 1.0]
-    assert yardstick_df["favorite_p"].to_numpy() == pytest.approx(
-        yardstick_df[["shin_p_home", "shin_p_away"]].max(axis=1).to_numpy()
+
+    # The shorter of the two win prices of each toy match marks its favorite.
+    assert yardstick_df["favorite_p"].tolist() == pytest.approx(
+        [
+            shin.shin_row(1.5, 4.0, 6.0).p_home,
+            shin.shin_row(2.7, 3.2, 2.6).p_away,
+            shin.shin_row(1.25, 6.0, 11.0).p_home,
+            shin.shin_row(3.0, 3.3, 2.4).p_away,
+        ]
     )
     assert yardstick_df["favorite_is_home"].tolist() == [True, False, True, False]
 

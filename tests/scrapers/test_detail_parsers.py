@@ -35,7 +35,7 @@ def _record(
     ft: tuple[int, int],
     corner_ft: tuple[int, int] | None = None,
 ) -> HistoryRecord:
-    """One parsed history row, 0-0 at half-time."""
+    """One parsed history row, 0-0 at half-time; `corner_ft` None means no corners shown."""
 
     return HistoryRecord(
         match_id=f"{home_id}-{away_id}",
@@ -101,11 +101,11 @@ def test_aggregate_form_sums_the_subject_teams_matches() -> None:
         "wins": 1,
         "draws": 1,
         "losses": 1,
-        "ppg": round(4 / 3, 3),
+        "ppg": round(4 / 3, detail_parsers.STORED_DECIMALS),
         "gf_avg": 1.0,
-        "ga_avg": round(5 / 3, 3),
-        "over25_rate": round(2 / 3, 3),
-        "btts_rate": round(2 / 3, 3),
+        "ga_avg": round(5 / 3, detail_parsers.STORED_DECIMALS),
+        "over25_rate": round(2 / 3, detail_parsers.STORED_DECIMALS),
+        "btts_rate": round(2 / 3, detail_parsers.STORED_DECIMALS),
         "form": "WDL",
     }
 
@@ -142,13 +142,13 @@ def test_aggregate_h2h_counts_wins_from_the_home_teams_side() -> None:
         "h2h_home_team_wins": 1,
         "h2h_draws": 1,
         "h2h_away_team_wins": 1,
-        "h2h_over25_rate": round(2 / 3, 3),
-        "h2h_btts_rate": round(2 / 3, 3),
-        "h2h_avg_total_goals": round(8 / 3, 3),
+        "h2h_over25_rate": round(2 / 3, detail_parsers.STORED_DECIMALS),
+        "h2h_btts_rate": round(2 / 3, detail_parsers.STORED_DECIMALS),
+        "h2h_avg_total_goals": round(8 / 3, detail_parsers.STORED_DECIMALS),
     }
 
 
-def test_aggregate_h2h_without_data() -> None:
+def test_aggregate_h2h_without_records_is_all_none() -> None:
     h2h = detail_parsers.aggregate_h2h([], subject_id=1)
     assert h2h["h2h_played"] == 0
     assert all(value is None for key, value in h2h.items() if key != "h2h_played")

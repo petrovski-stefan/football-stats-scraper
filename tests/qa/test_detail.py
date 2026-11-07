@@ -7,7 +7,7 @@ from qa.report import Report
 
 
 def _report_on(history_dates: dict[str, list[str | None]]) -> Report:
-    """The report of the detail checks on a file that holds only these history date columns."""
+    """The report of the detail checks on a file with only these history dates; None is a gap."""
 
     report = Report("test subject")
     detail.validate(report, pd.DataFrame(history_dates))

@@ -67,7 +67,9 @@ def test_top_n_table_counts_the_hits_and_the_difference(ranked: _Ranked) -> None
     )
 
 
-def test_log_loss_rows_and_the_loss_table(ranked: _Ranked) -> None:
+def test_log_loss_rows_and_the_loss_table_compare_each_model_with_the_reference(
+    ranked: _Ranked,
+) -> None:
     outcomes = ranked.outcomes
     assert score.log_loss_rows(np.array([1.0, 0.0]), np.array([0.5, 0.5])) == pytest.approx(
         [np.log(2), np.log(2)]

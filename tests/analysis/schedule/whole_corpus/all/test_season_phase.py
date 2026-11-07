@@ -22,6 +22,15 @@ def stage_matches(rounds: int, stage: str = "League") -> pd.DataFrame:
 
 
 @pytest.fixture
+def fixed_phases(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Use three phases and three edge rounds of our own, so that the worked-out lists below do
+    not depend on the project's numbers."""
+
+    monkeypatch.setattr(runner, "THIRDS", 3)
+    monkeypatch.setattr(runner, "EDGE_ROUNDS", 3)
+
+
+@pytest.fixture
 def phased_df() -> pd.DataFrame:
     """Four league-seasons in two cohorts, 330 random matches each, in the columns that the
     runner reads: outcomes, yardstick chances, the phase and the round (1 and 2 for 650
@@ -53,6 +62,7 @@ def phased_df() -> pd.DataFrame:
     return runner.with_league_season(random_matches_df)
 
 
+@pytest.mark.usefixtures("fixed_phases")
 def test_phases_split_a_stage_into_thirds_by_round_and_by_kickoff() -> None:
     stage_matches_df = stage_matches(9)
 
@@ -68,6 +78,7 @@ def test_phases_split_a_stage_into_thirds_by_round_and_by_kickoff() -> None:
     assert phases_df["edge"].tolist() == [first] * 3 + [middle] * 3 + [last] * 3
 
 
+@pytest.mark.usefixtures("fixed_phases")
 def test_phases_count_the_rounds_of_each_stage_on_its_own() -> None:
     apertura_df = stage_matches(3, "Apertura")
     clausura_df = stage_matches(6, "Clausura")

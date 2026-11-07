@@ -59,9 +59,9 @@ def test_side_goals_follow_the_favorite(toy_yardstick_df: pd.DataFrame) -> None:
 def test_pivot_counts_each_cell(toy_yardstick_df: pd.DataFrame) -> None:
     pivot_df = runner.pivot(toy_yardstick_df)
     assert pivot_df["n"].sum() == 4
-    assert pivot_df["oe"].tolist() == pytest.approx(
-        (pivot_df["observed"] / pivot_df["expected"]).tolist()
-    )
+
+    # Each match sits in a cell of its own: 1 / 0.5, 0 / 0.5, 1 / 0.25 and 0 / 0.25.
+    assert pivot_df["oe"].tolist() == pytest.approx([2.0, 0.0, 4.0, 0.0])
 
 
 def test_share_shift_table_moves_the_share_both_ways() -> None:

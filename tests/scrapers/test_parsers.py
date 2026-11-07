@@ -1,7 +1,5 @@
 """`scrapers/parsers.py`: the helpers that turn one table cell into one value, and the row
 and table parsers on small hand-written fragments shaped like the league page.
-
-Tests on a saved, trimmed copy of the real page are a later batch (IDEAS idea 11).
 """
 
 from collections.abc import Callable

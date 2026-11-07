@@ -11,15 +11,15 @@ from analysis.schedule.whole_corpus.all import stakes as runner
 
 @pytest.fixture
 def matches_df() -> pd.DataFrame:
-    """Four matches of one league-season. Half-time 0-1 (home behind, wins), 2-0 (away behind
-    by 2), 1-1 (no one behind) and 0-1 with no odds."""
+    """Four matches of one league-season. Half-time 0-1 (home behind, wins), away behind by
+    `LARGE_DEFICIT`, 1-1 (no one behind) and 0-1 with no odds."""
 
     league_season_df = pd.DataFrame(
         {
             "s1_league_id": 7,
             "s1_season": "2024-2025",
             "season_cohort": 2024,
-            "s1_ht_home_goals": [0, 2, 1, 0],
+            "s1_ht_home_goals": [0, runner.LARGE_DEFICIT, 1, 0],
             "s1_ht_away_goals": [1, 0, 1, 1],
             "s2_mkt_p_home": [0.6, 0.5, 0.4, np.nan],
             "s2_mkt_p_away": [0.2, 0.3, 0.35, np.nan],
@@ -54,18 +54,23 @@ def test_trailing_states_read_the_side_behind(matches_df: pd.DataFrame) -> None:
     assert states_df.index.tolist() == [0, 1]  # no one behind in match 2, no odds in match 3
     assert states_df["p_win"].tolist() == [0.6, 0.3]
     assert states_df["win"].tolist() == [True, False]
-    assert states_df["deficit"].tolist() == ["1", "2+"]
+    large = f"{runner.LARGE_DEFICIT}+"
+    assert states_df["deficit"].tolist() == ["1", large]
     assert states_df["left"].tolist() == [4, 5]
-    assert states_df["stratum"].tolist() == ["7 2024-2025|4|1", "7 2024-2025|1|2+"]
+    assert states_df["stratum"].tolist() == ["7 2024-2025|4|1", f"7 2024-2025|1|{large}"]
 
 
 def test_late_and_close_needs_both_and_a_team_above() -> None:
-    states_df = pd.DataFrame({"left": [5, 6, 5, 5], "above": [3, 3, 4, np.nan]}, index=[0, 1, 2, 3])
+    late, close = runner.LATE, runner.CLOSE
+    states_df = pd.DataFrame(
+        {"left": [late, late + 1, late, late], "above": [close, close, close + 1, np.nan]},
+        index=[0, 1, 2, 3],
+    )
     assert runner.late_and_close(states_df)["flag"].tolist() == [True, False, False, False]
 
 
 def test_fell_since_open_leaves_out_the_rows_without_a_rank_change() -> None:
-    states_df = pd.DataFrame({"change": [2.0, 1.0, np.nan, -3.0]})
+    states_df = pd.DataFrame({"change": [runner.FELL, runner.FELL - 1, np.nan, -3.0]})
     flagged_df = runner.fell_since_open(states_df)
     assert flagged_df.index.tolist() == [0, 1, 3]
     assert flagged_df["flag"].tolist() == [True, False, False]

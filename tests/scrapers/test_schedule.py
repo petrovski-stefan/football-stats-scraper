@@ -130,7 +130,7 @@ def _odds(one_x_two: _Cells, ou: _Cells, ah: _Cells) -> dict[str, float | None]:
     return cells
 
 
-_X12: _Cells = (2.1, 3.4, 3.2)
+_ONE_X_TWO: _Cells = (2.1, 3.4, 3.2)
 _OU: _Cells = (1.9, 2.5, 1.9)
 _AH: _Cells = (1.85, 0.25, 1.95)
 _NONE: _Cells = (None, None, None)
@@ -140,15 +140,15 @@ _NONE: _Cells = (None, None, None)
     ("shown", "emptied", "kept"),
     [
         # 1X2 only: the O/U and AH views kept showing the 1X2 cells.
-        (_odds(_X12, _X12, _X12), ["ou", "ah"], _odds(_X12, _NONE, _NONE)),
+        (_odds(_ONE_X_TWO, _ONE_X_TWO, _ONE_X_TWO), ["ou", "ah"], _odds(_ONE_X_TWO, _NONE, _NONE)),
         # No O/U: its view kept the 1X2 cells; AH changed them.
-        (_odds(_X12, _X12, _AH), ["ou"], _odds(_X12, _NONE, _AH)),
+        (_odds(_ONE_X_TWO, _ONE_X_TWO, _AH), ["ou"], _odds(_ONE_X_TWO, _NONE, _AH)),
         # No AH: its view kept the O/U cells.
-        (_odds(_X12, _OU, _OU), ["ah"], _odds(_X12, _OU, _NONE)),
+        (_odds(_ONE_X_TWO, _OU, _OU), ["ah"], _odds(_ONE_X_TWO, _OU, _NONE)),
         # No 1X2: switching back to it kept the AH cells.
         (_odds(_AH, _OU, _AH), ["1x2"], _odds(_NONE, _OU, _AH)),
         # Three different markets, or none at all: nothing to empty.
-        (_odds(_X12, _OU, _AH), [], _odds(_X12, _OU, _AH)),
+        (_odds(_ONE_X_TWO, _OU, _AH), [], _odds(_ONE_X_TWO, _OU, _AH)),
         (_odds(_NONE, _NONE, _NONE), [], _odds(_NONE, _NONE, _NONE)),
     ],
 )

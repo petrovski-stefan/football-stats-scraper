@@ -7,7 +7,7 @@ import pytest
 from analysis import card, units
 
 UNIT = "unit"
-GOALS_OE = units.Quantity("goals", "m_goals", "goals O/E", "count")
+GOALS_AGAINST_EXPECTED = units.Quantity("goals", "m_goals", "goals O/E", "count")
 GOALS_PER_MATCH = units.Quantity("goals", "one", "goals", "count")
 GOALS_SCORED = units.Quantity("goals_for", "one", "goals scored", "count")
 
@@ -26,7 +26,7 @@ def toy_unit_matches_df() -> pd.DataFrame:
     )
 
 
-def test_match_variance_of_each_kind() -> None:
+def test_match_variance_follows_the_model_of_each_kind() -> None:
     assert units.match_variance("count", 1.2, pd.Series([0.5, 2.0])).tolist() == pytest.approx(
         [0.6, 2.4]
     )
@@ -53,7 +53,7 @@ def test_dispersion_compares_the_spread_with_the_kind() -> None:
 
 
 def test_unit_values_are_ratios_of_sums(toy_unit_matches_df: pd.DataFrame) -> None:
-    unit_values_df = units.unit_values(toy_unit_matches_df, UNIT, GOALS_OE)
+    unit_values_df = units.unit_values(toy_unit_matches_df, UNIT, GOALS_AGAINST_EXPECTED)
 
     assert unit_values_df["observed"].tolist() == [6.0, 7.0]
     assert unit_values_df["expected"].tolist() == [7.0, 7.5]
@@ -62,7 +62,9 @@ def test_unit_values_are_ratios_of_sums(toy_unit_matches_df: pd.DataFrame) -> No
     pooled = 13 / 14.5
     assert unit_values_df["variance"].tolist() == pytest.approx([pooled / 7, pooled / 7.5])
 
-    doubled_df = units.unit_values(toy_unit_matches_df, UNIT, GOALS_OE, dispersion_factor=2.0)
+    doubled_df = units.unit_values(
+        toy_unit_matches_df, UNIT, GOALS_AGAINST_EXPECTED, dispersion_factor=2.0
+    )
     assert doubled_df["variance"].tolist() == pytest.approx(
         (2 * unit_values_df["variance"]).tolist()
     )
@@ -102,7 +104,9 @@ def test_cohort_agreement_pairs_the_units_seen_in_both_cohorts(
 
 
 def test_summary_row_shrinks_toward_the_pool(toy_unit_matches_df: pd.DataFrame) -> None:
-    row, unit_values_df = units.summary_row(toy_unit_matches_df, UNIT, GOALS_OE, has_luck_line=True)
+    row, unit_values_df = units.summary_row(
+        toy_unit_matches_df, UNIT, GOALS_AGAINST_EXPECTED, has_luck_line=True
+    )
 
     assert row["quantity"] == "goals O/E"
     assert row["pooled"] == pytest.approx(13 / 14.5)
@@ -112,7 +116,7 @@ def test_summary_row_shrinks_toward_the_pool(toy_unit_matches_df: pd.DataFrame) 
     for raw, shrunk in zip(unit_values_df["value"], unit_values_df["shrunk"], strict=True):
         assert min(raw, 13 / 14.5) - 1e-12 <= shrunk <= max(raw, 13 / 14.5) + 1e-12, (raw, shrunk)
 
-    no_luck, _ = units.summary_row(toy_unit_matches_df, UNIT, GOALS_OE)
+    no_luck, _ = units.summary_row(toy_unit_matches_df, UNIT, GOALS_AGAINST_EXPECTED)
     assert pd.isna(no_luck["luck min"])
 
 
@@ -156,7 +160,7 @@ def test_within_tested_uses_each_units_value_and_shrinks_toward_it(
     assert within_result.tau_squared >= 0.0
 
 
-def test_cohort_values_against_a_group_and_the_repeat_test() -> None:
+def test_cohort_values_are_relative_to_their_group_and_repeat_across_cohorts() -> None:
     unit_rows_df = pd.DataFrame(
         {
             UNIT: [1, 1, 2, 2, 3, 3] * 2,
@@ -201,11 +205,54 @@ def test_within_row_tests_the_teams_around_their_league(round_robin_df: pd.DataF
     assert row["repeat n"] == 8.0
     assert isinstance(row["p"], str)
 
-    against = within_result.part_values_df["shrunk"] - within_result.part_values_df["owner_mean"]
-    assert float(row["shrunk - league min"]) == pytest.approx(against.min())
-
     luck = units.within_luck_row("goals scored", within_result)
     assert float(luck["luck min"]) <= float(luck["luck max"])
+
+
+def test_within_row_reports_how_far_the_shrunk_parts_sit_from_their_unit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    part_values_df = pd.DataFrame(
+        {
+            "observed": [2.0, 1.0],
+            "expected": [1.0, 1.0],
+            "variance": [0.5, 0.5],
+            "owner": [1, 1],
+            "owner_mean": [2.0, 2.0],
+            "shrunk": [2.5, 1.5],
+        },
+        index=["a", "b"],
+    )
+    within = units.Within(part_values_df, 1.0, 1, 0.5, 0.25, 1.0)
+    monkeypatch.setattr(units, "within_tested", lambda *_: within)
+    monkeypatch.setattr(units, "repeat_test", lambda *_: units.Repeat(0.0, 2, 1.0))
+
+    row, _ = units.within_row(pd.DataFrame(), UNIT, "part", GOALS_PER_MATCH)
+
+    assert float(row["shrunk - league min"]) == pytest.approx(-0.5)
+    assert float(row["shrunk - league max"]) == pytest.approx(0.5)
+
+
+def test_within_tested_shrinks_a_part_by_the_share_worked_out_by_hand(
+    seasons_df: pd.DataFrame,
+) -> None:
+    # Dispersion: squared residuals 2 + 2 + 0.5 + 2 over the summed variance 21.
+    dispersion = 6.5 / 21
+
+    # A part's variance is its unit's value x dispersion / 2 matches: unit values 2 and 3.25.
+    variance_1, variance_2 = dispersion, 1.625 * dispersion
+
+    # Only unit 2's parts differ: 0.5 and 6 around 3.25. Q has 2 df; the scale adds unit weights.
+    cochran_q = 2 * 2.75**2 / variance_2
+    tau_squared = (cochran_q - 2) / (1 / variance_1 + 1 / variance_2)
+    kept = tau_squared / (tau_squared + variance_2)
+
+    within_result = units.within_tested(seasons_df, UNIT, "part", GOALS_PER_MATCH)
+
+    assert within_result.cochran_q == pytest.approx(cochran_q)
+    assert within_result.tau_squared == pytest.approx(tau_squared)
+    assert within_result.part_values_df.at["2a", "shrunk"] == pytest.approx(3.25 - kept * 2.75)
+    assert within_result.part_values_df.at["2b", "shrunk"] == pytest.approx(3.25 + kept * 2.75)
 
 
 def test_null_q_has_the_mean_of_its_df(round_robin_df: pd.DataFrame) -> None:

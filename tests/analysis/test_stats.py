@@ -22,7 +22,7 @@ def test_brier_1x2_runs_from_zero_to_two() -> None:
     assert stats.brier_1x2(sure, np.array([2]))[0] == 2.0
 
 
-def test_wilson_ci_known_value() -> None:
+def test_wilson_ci_gives_the_known_interval_of_five_in_ten() -> None:
     low, high = stats.wilson_ci(5, 10)
     assert low == pytest.approx(0.2366, abs=1e-4)
     assert high == pytest.approx(0.7634, abs=1e-4)
@@ -99,8 +99,9 @@ def test_detectable_tau_matches_the_closed_form_for_equal_variances() -> None:
     # With one variance v for every unit, Q / (1 + tau^2 / v) is chi-square on k - 1 df.
     variance, units = 0.04, 30
     degrees_of_freedom = units - 1
+    critical = chi2.isf(stats.DETECTION_SIGNIFICANCE, degrees_of_freedom)
     closed = math.sqrt(
-        variance * (chi2.isf(0.05, degrees_of_freedom) / chi2.isf(0.8, degrees_of_freedom) - 1)
+        variance * (critical / chi2.isf(stats.DETECTION_POWER, degrees_of_freedom) - 1)
     )
 
     assert stats.detectable_tau(pd.Series([variance] * units), draws=4000) == pytest.approx(
@@ -153,7 +154,7 @@ def _flagged_rows(cells: list[tuple[str, int, int, int, int]]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def _mh(flagged_rows_df: pd.DataFrame) -> stats.MantelHaenszel:
+def _mantel_haenszel_of(flagged_rows_df: pd.DataFrame) -> stats.MantelHaenszel:
     """The Mantel-Haenszel result of flagged rows, by their `flag`, `event` and `stratum`."""
 
     return stats.mantel_haenszel(
@@ -164,7 +165,7 @@ def _mh(flagged_rows_df: pd.DataFrame) -> stats.MantelHaenszel:
 def test_mantel_haenszel_of_one_table_is_its_odds_ratio_with_woolfs_interval() -> None:
     flagged_hits, flagged_misses, rest_hits, rest_misses = 10, 20, 30, 90
 
-    mantel_haenszel = _mh(
+    mantel_haenszel = _mantel_haenszel_of(
         _flagged_rows([("s", flagged_hits, flagged_misses, rest_hits, rest_misses)])
     )
 
@@ -189,7 +190,7 @@ def test_mantel_haenszel_of_one_table_is_its_odds_ratio_with_woolfs_interval() -
     )
 
 
-def test_the_cmh_test_of_one_table_is_pearsons_scaled_by_n_minus_one() -> None:
+def test_the_cochran_mantel_haenszel_test_of_one_table_is_pearsons_scaled_by_n_minus_one() -> None:
     flagged_hits, flagged_misses, rest_hits, rest_misses = 10, 20, 30, 90
     stratum_size = flagged_hits + flagged_misses + rest_hits + rest_misses
     pearson = (
@@ -203,7 +204,7 @@ def test_the_cmh_test_of_one_table_is_pearsons_scaled_by_n_minus_one() -> None:
         )
     )
 
-    mantel_haenszel = _mh(
+    mantel_haenszel = _mantel_haenszel_of(
         _flagged_rows([("s", flagged_hits, flagged_misses, rest_hits, rest_misses)])
     )
 
@@ -214,25 +215,25 @@ def test_the_cmh_test_of_one_table_is_pearsons_scaled_by_n_minus_one() -> None:
 
 def test_mantel_haenszel_pools_strata_that_share_one_odds_ratio() -> None:
     # Both strata have an odds ratio of 2, at different base rates.
-    result = _mh(_flagged_rows([("x", 20, 20, 10, 20), ("y", 4, 36, 2, 36)]))
+    result = _mantel_haenszel_of(_flagged_rows([("x", 20, 20, 10, 20), ("y", 4, 36, 2, 36)]))
     assert result.odds_ratio == pytest.approx(2.0)
     assert result.strata == 2
 
 
 def test_mantel_haenszel_leaves_out_strata_of_one_row() -> None:
     with_single_df = _flagged_rows([("x", 20, 20, 10, 20), ("lone", 1, 0, 0, 0)])
-    assert _mh(with_single_df).odds_ratio == pytest.approx(2.0)
+    assert _mantel_haenszel_of(with_single_df).odds_ratio == pytest.approx(2.0)
 
 
 def test_mantel_haenszel_without_flagged_events_has_no_interval() -> None:
-    result = _mh(_flagged_rows([("x", 0, 10, 5, 5)]))
+    result = _mantel_haenszel_of(_flagged_rows([("x", 0, 10, 5, 5)]))
     assert result.odds_ratio == 0.0
     assert math.isnan(result.low)
 
 
 def test_mantel_haenszel_without_flagged_misses_has_no_odds_ratio() -> None:
     # No flagged miss leaves the pooled ratio's denominator at 0.
-    result = _mh(_flagged_rows([("x", 5, 0, 5, 10)]))
+    result = _mantel_haenszel_of(_flagged_rows([("x", 5, 0, 5, 10)]))
     assert math.isnan(result.odds_ratio)
     assert math.isnan(result.low)
     assert math.isnan(result.high)

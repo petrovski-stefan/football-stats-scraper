@@ -64,11 +64,11 @@ def test_a_match_in_two_league_seasons_fails(
 def test_a_league_missing_from_the_config_fails(
     corpus: list[str], capsys: pytest.CaptureFixture[str]
 ) -> None:
-    corpus.append(_schedule(1, "other_league", "2025", ["c1"], league_id=2))
+    schedule_paths = [*corpus, _schedule(1, "other_league", "2025", ["c1"], league_id=2)]
     for stage in (2, 3):
         _schedule(stage, "other_league", "2025", ["c1"], league_id=2)
 
-    assert not validate_corpus(corpus)
+    assert not validate_corpus(schedule_paths)
     assert "league id not in" in capsys.readouterr().out
 
 

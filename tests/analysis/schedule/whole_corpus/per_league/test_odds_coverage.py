@@ -5,11 +5,12 @@ import pytest
 
 from analysis.schedule.whole_corpus.per_league import odds_coverage as runner
 
+AWARDED = runner.AWARDED_GOALS
 # (round, match in the round) -> (HT home, HT away, FT home, FT away, 1X2, O/U, AH, rescheduled)
 GAPS = {
     (1, 0): (0, 1, 1, 1, False, False, False, False),  # stage start
     (3, 0): (1, 0, 2, 1, False, False, False, False),  # isolated
-    (4, 0): (0, 0, 3, 0, False, False, False, False),  # awarded pattern
+    (4, 0): (0, 0, AWARDED, 0, False, False, False, False),  # awarded pattern
     (4, 1): (1, 0, 2, 0, True, False, False, False),  # 1X2 only
     (5, 0): (0, 1, 2, 1, False, False, False, True),  # rescheduled
     (7, 0): (0, 0, 1, 0, False, False, False, False),  # stage end
@@ -72,7 +73,12 @@ def test_coverage_counts_each_group(season_df: pd.DataFrame) -> None:
 
 
 def test_three_nil_is_a_three_goal_shutout() -> None:
-    scores_df = pd.DataFrame({"s1_ft_home_goals": [3, 0, 3, 4], "s1_ft_away_goals": [0, 3, 1, 0]})
+    scores_df = pd.DataFrame(
+        {
+            "s1_ft_home_goals": [AWARDED, 0, AWARDED, AWARDED + 1],
+            "s1_ft_away_goals": [0, AWARDED, 1, 0],
+        }
+    )
     assert runner.three_nil(scores_df).tolist() == [True, True, False, False]
 
 
@@ -93,10 +99,10 @@ def test_award_shapes_split_the_three_nil_results_by_half_time() -> None:
     with_markets_df = runner.with_markets(
         pd.DataFrame(
             {
-                "s1_ht_home_goals": [0, 0, 3, 1, 0],
+                "s1_ht_home_goals": [0, 0, AWARDED, 1, 0],
                 "s1_ht_away_goals": [0, 0, 0, 0, 0],
-                "s1_ft_home_goals": [3, 0, 3, 3, 2],
-                "s1_ft_away_goals": [0, 3, 0, 0, 0],
+                "s1_ft_home_goals": [AWARDED, 0, AWARDED, AWARDED, 2],
+                "s1_ft_away_goals": [0, AWARDED, 0, 0, 0],
                 "s2_has_odds": [False, True, True, True, True],
                 "s2_has_ou_odds": [False, True, True, True, True],
                 "s2_has_ah_odds": [False, True, True, True, True],

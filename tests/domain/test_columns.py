@@ -17,7 +17,7 @@ def test_detail_columns_cover_the_detail_model() -> None:
     assert model <= set(columns.DETAIL_ORDERED_COLUMNS)
 
 
-def test_per_match_columns_naming() -> None:
+def test_per_match_columns_name_each_section_slot_and_field() -> None:
     names = columns.per_match_columns()
     fields = columns.PER_MATCH_FIELDS
     assert len(names) == len(columns.PER_MATCH_SECTIONS) * columns.MATCHES_PER_SECTION * len(fields)

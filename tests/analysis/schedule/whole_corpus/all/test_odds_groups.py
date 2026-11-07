@@ -90,11 +90,14 @@ def test_group_stats_count_crowded_groups_and_the_smallest_tail() -> None:
     events = np.array([1.0, 1.0, 1.0, 1.0, 1.0, 0.0])
     expected = np.array([0.5, 1.0, 0.2])
 
-    stats = runner.group_stats(groups, events, expected)
+    group_statistics = runner.group_stats(groups, events, expected)
 
-    assert stats["2 or more"] == 2.0
-    assert stats["3 or more"] == 1.0
-    assert stats[runner.SMALLEST_TAIL] == pytest.approx(float(poisson.sf(2, 0.5)))
+    # The three groups hold 3, 2 and 0 events.
+    for threshold in runner.THRESHOLDS:
+        crowded = sum(count >= threshold for count in (3, 2, 0))
+        assert group_statistics[f"{threshold} or more"] == crowded, threshold
+
+    assert group_statistics[runner.SMALLEST_TAIL] == pytest.approx(float(poisson.sf(2, 0.5)))
 
     no_events = runner.group_stats(groups, np.zeros(6), expected)
     assert no_events[runner.SMALLEST_TAIL] == 1.0
@@ -140,7 +143,10 @@ def test_group_table_gives_each_group_its_prices_counts_and_leagues() -> None:
 
 
 def test_large_groups_keep_the_groups_with_enough_expected_events() -> None:
-    grouped_matches_df = pd.DataFrame({"g": [0, 0, 1], "m_cb": [3.0, 2.0, 4.9]})
+    enough = runner.MIN_EXPECTED
+    grouped_matches_df = pd.DataFrame(
+        {"g": [0, 0, 1], "m_cb": [enough / 2, enough / 2, enough - 0.1]}
+    )
     assert runner.large_groups(grouped_matches_df, "g", "m_cb").index.tolist() == [0, 1]
 
 
@@ -149,19 +155,22 @@ def test_carry_over_reads_the_top_groups_of_one_cohort_in_the_other() -> None:
     # has too few expected events in 2025 to count.
     observed = {2024: [8, 4, 4, 4, 4, 9], 2025: [6, 4, 4, 4, 4, 1]}
     expected = {2024: [4.0] * 6, 2025: [4.0] * 5 + [1.0]}
-    grouped_matches_df = pd.DataFrame(
-        [
+    rows = []
+    for cohort, group in product((2024, 2025), range(6)):
+        rows.append(
             {
                 "g": group,
                 "season_cohort": cohort,
-                "obs": observed[cohort][group],
-                "exp": expected[cohort][group],
+                "events": observed[cohort][group],
+                "chances": expected[cohort][group],
             }
-            for cohort, group in product((2024, 2025), range(6))
-        ]
-    )
+        )
 
-    carry_over_df = runner.carry_over(grouped_matches_df, "g", "obs", "exp").set_index("chosen in")
+    grouped_matches_df = pd.DataFrame(rows)
+
+    carry_over_df = runner.carry_over(grouped_matches_df, "g", "events", "chances").set_index(
+        "chosen in"
+    )
 
     first = carry_over_df.loc[2024]
     assert (int(first["groups"]), int(first["chosen"])) == (5, 1)
@@ -173,6 +182,6 @@ def test_carry_over_reads_the_top_groups_of_one_cohort_in_the_other() -> None:
 
 def test_carry_over_needs_two_cohorts() -> None:
     grouped_matches_df = pd.DataFrame(
-        {"g": [0], "season_cohort": [2024], "obs": [1.0], "exp": [4.0]}
+        {"g": [0], "season_cohort": [2024], "events": [1.0], "chances": [4.0]}
     )
-    assert runner.carry_over(grouped_matches_df, "g", "obs", "exp").empty
+    assert runner.carry_over(grouped_matches_df, "g", "events", "chances").empty
