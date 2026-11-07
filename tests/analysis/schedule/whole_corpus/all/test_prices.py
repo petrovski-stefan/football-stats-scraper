@@ -3,10 +3,11 @@
 import numpy as np
 import pandas as pd
 import pytest
-from scipy import stats as sps
+from scipy import stats as scipy_stats
 
 from analysis.methods import shin
 from analysis.schedule.whole_corpus.all import prices as runner
+from domain.stats import SEVEN_PLUS_GOALS
 
 
 def test_settle_a_half_line_wins_or_loses_the_stake() -> None:
@@ -33,15 +34,10 @@ def test_settle_the_side_that_receives_a_quarter_handicap() -> None:
     assert profit.tolist() == pytest.approx([-0.5])
 
 
-def test_margin_is_the_sum_of_the_inverse_prices_minus_one() -> None:
-    values = runner.margin(pd.Series([2.0, 1.9]), pd.Series([2.0, 1.9]))
-    assert values.tolist() == pytest.approx([0.0, 2 / 1.9 - 1])
-
-
-def test_x12_bets_give_three_bets_a_match_and_their_profits(
+def test_one_x_two_bets_give_three_bets_a_match_and_their_profits(
     toy_matches_df: pd.DataFrame,
 ) -> None:
-    bets_df = runner.x12_bets(toy_matches_df)
+    bets_df = runner.one_x_two_bets(toy_matches_df)
 
     assert len(bets_df) == 3 * 4  # the toy match without a draw price has no bets
     assert bets_df["profit"].tolist() == pytest.approx(
@@ -52,15 +48,17 @@ def test_x12_bets_give_three_bets_a_match_and_their_profits(
     )
 
 
-def test_x12_table_orders_the_bands_from_the_shortest_price(toy_matches_df: pd.DataFrame) -> None:
-    bets_df = runner.x12_bets(toy_matches_df)
-    band_table_df = runner.x12_table(bets_df, "band")
+def test_one_x_two_table_orders_the_bands_from_the_shortest_price(
+    toy_matches_df: pd.DataFrame,
+) -> None:
+    bets_df = runner.one_x_two_bets(toy_matches_df)
+    band_table_df = runner.one_x_two_table(bets_df, "band")
 
     edges = [float(band.split(",")[0].strip("(")) for band in band_table_df["band"]]
     assert edges == sorted(edges)
     assert band_table_df["bets"].sum() == len(bets_df)
 
-    side_table_df = runner.x12_table(bets_df, "side")
+    side_table_df = runner.one_x_two_table(bets_df, "side")
     assert side_table_df["side"].tolist() == ["home", "draw", "away"]
 
 
@@ -142,7 +140,7 @@ def tail_matches_df() -> pd.DataFrame:
             "m_goals": [2.0, 2.0, 2.0, 3.6, 3.6, 3.6],
             "goals": [1.0, 2.0, 4.0, 2.0, 3.0, 7.0],
             "seven": [0.0, 0.0, 0.0, 0.0, 0.0, 1.0],
-            "m_seven": sps.poisson.sf(6, [2.0, 2.0, 2.0, 3.6, 3.6, 3.6]),
+            "m_seven": scipy_stats.poisson.sf(SEVEN_PLUS_GOALS - 1, [2.0, 2.0, 2.0, 3.6, 3.6, 3.6]),
             "cluster": ["a", "b", "a", "b", "a", "b"],
         }
     )
@@ -165,8 +163,8 @@ def test_tail_tables_give_bands_counts_and_the_gap_closed(tail_matches_df: pd.Da
     tail_counts_df = runner.tail_counts(tail_matches_df).set_index("goals")
     assert tail_counts_df.loc["7+", "observed"] == 1.0
 
-    tail_oe_df = runner.tail_oe(tail_matches_df)
-    market, matched = tail_oe_df["expected"]
-    assert tail_oe_df["gap closed"].tolist() == pytest.approx(
+    tail_observed_expected_df = runner.tail_observed_expected(tail_matches_df)
+    market, matched = tail_observed_expected_df["expected"]
+    assert tail_observed_expected_df["gap closed"].tolist() == pytest.approx(
         [0.0, (market - matched) / (market - 1)]
     )

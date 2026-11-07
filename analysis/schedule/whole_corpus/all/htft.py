@@ -99,16 +99,16 @@ def main() -> None:
 
     share = yardstick.first_half_share(yardstick.priced(matches_df))
     yardstick_df = with_cells(
-        yardstick.frame(matches_df, yardstick.build_grid(), share=share), share
+        yardstick.match_chances(matches_df, yardstick.build_grid(), share=share), share
     )
 
     expected_sum = yardstick_df[[f"m_{cell}" for cell in yardstick.HTFT]].sum(axis=1)
     print(f"Priced: {len(yardstick_df):,} matches; first-half share {share:.4f}")
 
     sum_error = float((expected_sum - 1).abs().max())
-    cb_error = float((yardstick_df["m_2/1"] - yardstick_df["m_cb_home"]).abs().max())
+    comeback_error = float((yardstick_df["m_2/1"] - yardstick_df["m_cb_home"]).abs().max())
     print(f"largest distance of a match's nine chances from a sum of 1: {sum_error:.1e}")
-    print(f"largest distance of m_2/1 from m_cb_home: {cb_error:.1e}")
+    print(f"largest distance of m_2/1 from m_cb_home: {comeback_error:.1e}")
 
     report.show("HT/FT results, observed against expected, all matches", cell_table(yardstick_df))
     for cohort, cohort_df in yardstick_df.groupby("season_cohort"):

@@ -5,7 +5,7 @@
 **Written in ASD-STE100 Simplified Technical English.** Short sentences, one idea each.
 
 - **Scope:** `SCHEDULE/WHOLE_CORPUS/PER_LEAGUE`: 73 leagues, each with its seasons together.
-- **Sources:** schedule stage 3. Inputs: the opening 1X2 prices (S1.16–18) and the proportional probabilities (S2.17–19). Outcome: the full-time goals (S1.14–15).
+- **Sources:** schedule stage 3. Inputs: the opening 1X2 prices (S1.16–18) and the proportional probabilities (S2.17–19). Outcome: the full-time result (S2.07).
 - **Corpus:** 2026-10-16: 144 league-seasons, 36,238 matches. 36,237 priced matches in 73 leagues.
 - **Code:** `uv run python -m analysis.schedule.whole_corpus.per_league.shin`, at the commit that adds this doc.
 - **Kind:** empirical.

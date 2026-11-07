@@ -26,7 +26,7 @@ class _Built:
 def built(toy_schedule_df: pd.DataFrame) -> _Built:
     """The side rows of the toy schedule, model B's fields, and the yardstick frame."""
 
-    yardstick_df = yardstick.frame(toy_schedule_df, yardstick.build_grid(COARSE))
+    yardstick_df = yardstick.match_chances(toy_schedule_df, yardstick.build_grid(COARSE))
     side_rows_df, fields = rows.side_rows(toy_schedule_df, yardstick_df)
 
     return _Built(side_rows_df=side_rows_df, fields=fields, yardstick_df=yardstick_df)
@@ -77,7 +77,7 @@ def test_implied_sum_1x2_adds_the_three_implied_probabilities(built: _Built) -> 
 def test_side_rows_refuse_sides_in_another_order_than_the_team_rows(
     toy_schedule_df: pd.DataFrame, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    yardstick_df = yardstick.frame(toy_schedule_df, yardstick.build_grid(COARSE))
+    yardstick_df = yardstick.match_chances(toy_schedule_df, yardstick.build_grid(COARSE))
     monkeypatch.setattr(rows, "SIDES", (("away", "home"), ("home", "away")))
 
     with pytest.raises(ValueError, match="another order"):

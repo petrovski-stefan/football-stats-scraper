@@ -53,8 +53,13 @@ def test_corpus_line_counts_league_seasons_and_matches() -> None:
 
 
 def test_outcome_1x2_codes_home_win_draw_and_away_win() -> None:
-    scores_df = pd.DataFrame({"s1_ft_home_goals": [2, 1, 0], "s1_ft_away_goals": [1, 1, 3]})
-    assert corpus.outcome_1x2(scores_df).tolist() == [corpus.HOME, corpus.DRAW, corpus.AWAY]
+    results_df = pd.DataFrame({"s2_ft_result": ["1", "X", "2"]})
+    assert corpus.outcome_1x2(results_df).tolist() == [corpus.HOME, corpus.DRAW, corpus.AWAY]
+
+
+def test_league_season_key_names_the_league_and_the_season() -> None:
+    matches_df = pd.DataFrame({"s1_league_id": [7, 8], "s1_season": ["2025", "2024-2025"]})
+    assert corpus.league_season_key(matches_df).tolist() == ["7 2025", "8 2024-2025"]
 
 
 def test_round_key_names_the_league_season_stage_and_round() -> None:

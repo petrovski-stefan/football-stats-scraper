@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
-from scipy import stats as sps
+from scipy import stats as scipy_stats
 
 from analysis import corpus, report, stats
 from analysis.methods import shin, yardstick
@@ -31,7 +31,6 @@ class HandicapBand:
     highest: float
 
 
-OU = ["s1_odds_ou_open_line", "s1_odds_ou_open_over", "s1_odds_ou_open_under"]
 # Chosen on 2026-10-19: an O/U line with fewer matches gets no row of its own.
 MIN_LINE_MATCHES = 200
 # The AH line is positive when the home team gives the handicap (S1.22).
@@ -56,24 +55,18 @@ def settle(metric: np.ndarray, line: np.ndarray, price: np.ndarray) -> np.ndarra
     2.5). On a whole line, a metric equal to it returns that part of the stake.
     """
 
-    quarter = np.round(line * 4).astype(int) % 2 == 1
+    quarter = yardstick.is_quarter_line(line)
     profit = np.zeros(len(line))
     for shift in (-0.25, 0.25):
         part = np.where(quarter, line + shift, line)
         win = metric > part + stats.FLOAT_TOLERANCE
         push = np.abs(metric - part) < stats.FLOAT_TOLERANCE
-        profit += 0.5 * np.where(win, price - 1.0, np.where(push, 0.0, -1.0))
+        profit += 0.5 * np.select([win, push], [price - 1.0, 0.0], -1.0)
 
     return profit
 
 
-def margin(*prices: "pd.Series[float]") -> "pd.Series[float]":
-    """The bookmaker's margin of one market: the sum of the inverse prices, minus 1."""
-
-    return sum((1.0 / price for price in prices), start=pd.Series(0.0, index=prices[0].index)) - 1.0
-
-
-def roi(bets_df: pd.DataFrame, profit: str) -> dict[str, float]:
+def stake_return(bets_df: pd.DataFrame, profit: str) -> dict[str, float]:
     """The return per unit stake (the mean profit), with its interval over league-seasons."""
 
     low, high = stats.cluster_bootstrap_ci(bets_df[profit], bets_df["cluster"])
@@ -86,7 +79,7 @@ def roi(bets_df: pd.DataFrame, profit: str) -> dict[str, float]:
     }
 
 
-def x12_bets(matches_df: pd.DataFrame) -> pd.DataFrame:
+def one_x_two_bets(matches_df: pd.DataFrame) -> pd.DataFrame:
     """One flat bet on each 1X2 outcome of each priced match, with its profit and the profit
     that the proportional and the Shin probabilities expect."""
 
@@ -105,7 +98,7 @@ def x12_bets(matches_df: pd.DataFrame) -> pd.DataFrame:
     return outcome_rows_df
 
 
-def x12_table(bets_df: pd.DataFrame, by: str) -> pd.DataFrame:
+def one_x_two_table(bets_df: pd.DataFrame, by: str) -> pd.DataFrame:
     """Per group (a price band from the shortest, or a side): the bets, the mean price, the hit
     rate, the return with its interval, and the returns that the two sets of probabilities
     expect."""
@@ -115,7 +108,7 @@ def x12_table(bets_df: pd.DataFrame, by: str) -> pd.DataFrame:
         group_rows.append(
             {
                 by: str(name),
-                **roi(group_bets_df, "profit"),
+                **stake_return(group_bets_df, "profit"),
                 "mean price": float(group_bets_df["price"].mean()),
                 "hit rate": float(group_bets_df["hit"].mean()),
                 "proportional expects": float(group_bets_df["profit_prop"].mean()),
@@ -130,12 +123,12 @@ def two_way_bets(matches_df: pd.DataFrame) -> pd.DataFrame:
     """Per match with both Asian markets: the profit of each side of the O/U and of the AH,
     and the cost of each market's margin, 1 / (1 + margin) - 1."""
 
-    priced_df = matches_df.dropna(subset=[*OU, *corpus.AH])
+    priced_df = matches_df.dropna(subset=[*yardstick.OU, *corpus.AH])
 
     total = priced_df["s2_total_goals"].to_numpy(dtype=float)
     lead = (priced_df["s1_ft_home_goals"] - priced_df["s1_ft_away_goals"]).to_numpy(dtype=float)
 
-    ou_line, over, under = (priced_df[c].to_numpy(dtype=float) for c in OU)
+    ou_line, over, under = (priced_df[c].to_numpy(dtype=float) for c in yardstick.OU)
     ah_line, home, away = (priced_df[c].to_numpy(dtype=float) for c in corpus.AH)
 
     return pd.DataFrame(
@@ -143,12 +136,12 @@ def two_way_bets(matches_df: pd.DataFrame) -> pd.DataFrame:
             "ou_line": ou_line,
             "over": settle(total, ou_line, over),
             "under": settle(-total, -ou_line, under),
-            "ou_cost": 1.0 / (1.0 + margin(priced_df[OU[1]], priced_df[OU[2]])) - 1.0,
+            "ou_cost": 1.0 / (1.0 + shin.margin(priced_df[yardstick.OU[1:]])) - 1.0,
             "ah_line": ah_line,
             "home": settle(lead, ah_line, home),
             "away": settle(-lead, -ah_line, away),
-            "ah_cost": 1.0 / (1.0 + margin(priced_df[corpus.AH[1]], priced_df[corpus.AH[2]])) - 1.0,
-            "cluster": priced_df["s1_league_id"].astype(str) + " " + priced_df["s1_season"],
+            "ah_cost": 1.0 / (1.0 + shin.margin(priced_df[corpus.AH[1:]])) - 1.0,
+            "cluster": corpus.league_season_key(priced_df),
             "season_cohort": priced_df["season_cohort"],
         },
         index=priced_df.index,
@@ -169,11 +162,11 @@ def side_table(
 
         row: dict[str, float | str] = {"group": name, "matches": float(len(side_bets_df))}
         for side in sides:
-            side_roi = roi(side_bets_df, side)
+            side_return = stake_return(side_bets_df, side)
             row |= {
-                side: side_roi["roi"],
-                f"{side} low": side_roi["low"],
-                f"{side} high": side_roi["high"],
+                side: side_return["roi"],
+                f"{side} low": side_return["low"],
+                f"{side} high": side_return["high"],
             }
 
         row["margin cost"] = float(side_bets_df[cost].mean())
@@ -207,12 +200,12 @@ def ah_groups(bets_df: pd.DataFrame) -> dict[str, "pd.Series[bool]"]:
 def margin_table(matches_df: pd.DataFrame) -> pd.DataFrame:
     """Quantiles and the mean of each market's margin, over the matches that have it."""
 
-    markets = {"1X2": shin.ODDS, "O/U": OU[1:], "AH": corpus.AH[1:]}
+    markets = {"1X2": shin.ODDS, "O/U": yardstick.OU[1:], "AH": corpus.AH[1:]}
 
     market_rows = []
     for name, columns in markets.items():
         priced_df = matches_df.dropna(subset=columns)
-        margins = margin(*(priced_df[c] for c in columns))
+        margins = shin.margin(priced_df[columns])
         quantiles = margins.quantile(list(MARGIN_QUANTILES))
 
         market_rows.append(
@@ -239,7 +232,7 @@ def line_shares(line: "pd.Series[float]") -> pd.DataFrame:
 def quarter_share(line: "pd.Series[float]") -> float:
     """The share of quarter lines (a .25 or .75 line, which splits the stake)."""
 
-    return float((np.round(line * 4) % 2 == 1).mean())
+    return float(yardstick.is_quarter_line(line.to_numpy(dtype=float)).mean())
 
 
 def calibrated_totals(yardstick_df: pd.DataFrame) -> "pd.Series[float]":
@@ -279,31 +272,34 @@ def tail_counts(yardstick_df: pd.DataFrame) -> pd.DataFrame:
 
     calibrated = calibrated_totals(yardstick_df)
 
-    return pd.DataFrame(
-        [
+    rows = []
+    for minimum_goals in TAIL_GOALS:
+        rows.append(
             {
                 "goals": f"{minimum_goals}+",
                 "observed": float((yardstick_df["goals"] >= minimum_goals).sum()),
                 "Poisson, market totals": float(
-                    sps.poisson.sf(minimum_goals - 1, yardstick_df["m_goals"]).sum()
+                    scipy_stats.poisson.sf(minimum_goals - 1, yardstick_df["m_goals"]).sum()
                 ),
                 "Poisson, calibrated totals": float(
-                    sps.poisson.sf(minimum_goals - 1, calibrated).sum()
+                    scipy_stats.poisson.sf(minimum_goals - 1, calibrated).sum()
                 ),
             }
-            for minimum_goals in TAIL_GOALS
-        ]
-    )
+        )
+
+    return pd.DataFrame(rows)
 
 
-def tail_oe(yardstick_df: pd.DataFrame) -> pd.DataFrame:
+def tail_observed_expected(yardstick_df: pd.DataFrame) -> pd.DataFrame:
     """7+ goals against Poisson on the market's totals and on the band-calibrated totals, and
     the share of the market's gap to the observed count that the calibration closes."""
 
     calibrated_df = yardstick_df.assign(
-        m_seven_calibrated=sps.poisson.sf(SEVEN_PLUS_GOALS - 1, calibrated_totals(yardstick_df))
+        m_seven_calibrated=scipy_stats.poisson.sf(
+            SEVEN_PLUS_GOALS - 1, calibrated_totals(yardstick_df)
+        )
     )
-    tail_oe_df = stats.observed_expected_table(
+    tail_observed_expected_df = stats.observed_expected_table(
         calibrated_df,
         (
             stats.Ratio("seven", "m_seven", "Poisson, market totals"),
@@ -311,19 +307,19 @@ def tail_oe(yardstick_df: pd.DataFrame) -> pd.DataFrame:
         ),
     )
 
-    market, matched = tail_oe_df["expected"]
-    observed = float(tail_oe_df["observed"].iloc[0])
-    tail_oe_df["gap closed"] = [0.0, (market - matched) / (market - observed)]
+    market, matched = tail_observed_expected_df["expected"]
+    observed = float(tail_observed_expected_df["observed"].iloc[0])
+    tail_observed_expected_df["gap closed"] = [0.0, (market - matched) / (market - observed)]
 
-    return tail_oe_df
+    return tail_observed_expected_df
 
 
 def show_returns(matches_df: pd.DataFrame, title: str) -> None:
     """The return tables of one set of matches."""
 
-    bets_df = x12_bets(matches_df)
-    report.show(f"1X2 by price band, {title}", x12_table(bets_df, "band"))
-    report.show(f"1X2 by side, {title}", x12_table(bets_df, "side"))
+    bets_df = one_x_two_bets(matches_df)
+    report.show(f"1X2 by price band, {title}", one_x_two_table(bets_df, "band"))
+    report.show(f"1X2 by side, {title}", one_x_two_table(bets_df, "side"))
 
     two_way_bets_df = two_way_bets(matches_df)
     report.show(
@@ -348,22 +344,28 @@ def main() -> None:
 
     report.show("Margins: quantiles and mean", margin_table(matches_df))
 
-    priced_df = matches_df.dropna(subset=[*OU, *corpus.AH])
-    report.show("Opening O/U lines", line_shares(priced_df[OU[0]]))
+    priced_df = matches_df.dropna(subset=[*yardstick.OU, *corpus.AH])
+    report.show("Opening O/U lines", line_shares(priced_df[yardstick.OU[0]]))
     print(
-        f"\nquarter lines: O/U {quarter_share(priced_df[OU[0]]):.4f}, "
+        f"\nquarter lines: O/U {quarter_share(priced_df[yardstick.OU[0]]):.4f}, "
         f"AH {quarter_share(priced_df[corpus.AH[0]]):.4f}"
     )
 
     share = yardstick.first_half_share(yardstick.priced(matches_df))
-    yardstick_df = yardstick.frame(matches_df, yardstick.build_grid(), share=share)
+    yardstick_df = yardstick.match_chances(matches_df, yardstick.build_grid(), share=share)
 
     report.show("The 7+ tail: goals by band of expected goals", tail_bands(yardstick_df))
     report.show("The 7+ tail: k goals or more", tail_counts(yardstick_df))
-    report.show("7+ goals against the market's and the calibrated totals", tail_oe(yardstick_df))
+    report.show(
+        "7+ goals against the market's and the calibrated totals",
+        tail_observed_expected(yardstick_df),
+    )
 
     for cohort, cohort_df in yardstick_df.groupby("season_cohort"):
-        report.show(f"The same, season cohort {cohort} (its own calibration)", tail_oe(cohort_df))
+        report.show(
+            f"The same, season cohort {cohort} (its own calibration)",
+            tail_observed_expected(cohort_df),
+        )
 
 
 if __name__ == "__main__":

@@ -15,7 +15,7 @@ from analysis.schedule.whole_corpus.per_league import odds_yardstick as runner
 
 @pytest.fixture
 def toy_yardstick_df() -> pd.DataFrame:
-    """Six matches in two leagues and both cohorts, in the shape `yardstick.frame` gives."""
+    """Six matches in two leagues and both cohorts, in the shape `yardstick.match_chances` gives."""
 
     return pd.DataFrame(
         {

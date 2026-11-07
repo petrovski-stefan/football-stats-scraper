@@ -10,10 +10,10 @@ from analysis.schedule.whole_corpus.all import shin as runner
 def test_summary_counts_matches_and_orders_z(toy_matches_df: pd.DataFrame) -> None:
     scored_df = shin.scored(toy_matches_df)
     summary = runner.summary(scored_df)
-    assert summary["matches"] == len(scored_df) == 4
-    assert summary["z_q1"] <= summary["z_median"] <= summary["z_q3"]
-    assert summary["ll_gain"] == pytest.approx(scored_df["ll_gain"].mean())
-    assert summary["ll_gain_low"] <= summary["ll_gain_high"]
+    assert summary.matches == len(scored_df) == 4
+    assert summary.z_first_quartile <= summary.z_median <= summary.z_third_quartile
+    assert summary.log_loss.gain == pytest.approx(scored_df["ll_gain"].mean())
+    assert summary.log_loss.gain_low <= summary.log_loss.gain_high
 
 
 def test_price_table_counts_every_outcome_once(toy_matches_df: pd.DataFrame) -> None:

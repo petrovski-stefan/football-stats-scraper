@@ -26,7 +26,7 @@ GROUPINGS = (
     ("exact 1X2 prices", shin.ODDS),
     ("exact 9 prices", [*shin.ODDS, *yardstick.OU, *corpus.AH]),
     ("AH line and O/U line", [corpus.AH[0], yardstick.OU[0]]),
-    ("1X2 chances to 0.05 and O/U line", ["p_home_band", "p_away_band", yardstick.OU[0]]),
+    (f"1X2 chances to {BAND:g} and O/U line", ["p_home_band", "p_away_band", yardstick.OU[0]]),
 )
 KEY_COLUMNS = list(dict.fromkeys(chain.from_iterable(by for _, by in GROUPINGS)))
 LISTED = "exact 9 prices"  # its groups are small, so its groups of 2+ events are listed
@@ -124,25 +124,25 @@ def against_null(
     observed = group_stats(groups, events, expected)
 
     rng = np.random.default_rng(seed)
-    null_df = pd.DataFrame(
-        [
-            group_stats(groups, (rng.random(len(chance)) < chance).astype(float), expected)
-            for _ in range(draws)
-        ]
-    )
+    null_rows = []
+    for _ in range(draws):
+        drawn_events = (rng.random(len(chance)) < chance).astype(float)
+        null_rows.append(group_stats(groups, drawn_events, expected))
+
+    null_df = pd.DataFrame(null_rows)
 
     rows = []
     for statistic, observed_value in observed.items():
-        sims = null_df[statistic]
-        extreme = sims <= observed_value if statistic == SMALLEST_TAIL else sims >= observed_value
+        drawn = null_df[statistic]
+        extreme = drawn <= observed_value if statistic == SMALLEST_TAIL else drawn >= observed_value
 
         rows.append(
             {
                 "statistic": statistic,
                 "observed": observed_value,
-                "null mean": float(sims.mean()),
-                "null low": float(sims.quantile(stats.INTERVAL_LOW)),
-                "null high": float(sims.quantile(stats.INTERVAL_HIGH)),
+                "null mean": float(drawn.mean()),
+                "null low": float(drawn.quantile(stats.INTERVAL_LOW)),
+                "null high": float(drawn.quantile(stats.INTERVAL_HIGH)),
                 "p": (int(extreme.sum()) + 1) / (draws + 1),
             }
         )
@@ -267,7 +267,7 @@ def main() -> None:
     matches_df = corpus.load()
     print(corpus.corpus_line(matches_df))
 
-    yardstick_df = yardstick.frame(matches_df, yardstick.build_grid())
+    yardstick_df = yardstick.match_chances(matches_df, yardstick.build_grid())
     grouped_matches_df = group_frame(matches_df, yardstick_df)
     print(f"matches with all three opening markets: {len(grouped_matches_df):,}")
 

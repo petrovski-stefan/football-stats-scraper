@@ -7,37 +7,70 @@ and per season cohort; and observed against implied rates by price band.
 Run: `uv run python -m analysis.schedule.whole_corpus.all.shin`
 """
 
+from dataclasses import dataclass
+
 import pandas as pd
 
-from analysis import corpus, stats
+from analysis import corpus, report, stats
 from analysis.methods import shin
 
 
-def summary(scored_df: pd.DataFrame) -> dict[str, float]:
+@dataclass(frozen=True)
+class ScoreComparison:
+    """Both methods' mean score, and Shin's mean gain with its interval over league-seasons."""
+
+    proportional: float
+    shin: float
+    gain: float
+    gain_low: float
+    gain_high: float
+
+
+@dataclass(frozen=True)
+class Summary:
+    """The insider share z and the margin of a set of scored matches, and both scores."""
+
+    matches: int
+    z_median: float
+    z_first_quartile: float
+    z_third_quartile: float
+    z_mean: float
+    margin_median: float
+    z_margin_spearman: float
+    log_loss: ScoreComparison
+    brier: ScoreComparison
+
+
+def score_comparison(scored_df: pd.DataFrame, score: str) -> ScoreComparison:
+    """One score of `analysis/methods/shin.py:scored`, named by its column prefix."""
+
+    low, high = stats.cluster_bootstrap_ci(scored_df[f"{score}_gain"], scored_df["cluster"])
+
+    return ScoreComparison(
+        proportional=float(scored_df[f"{score}_prop"].mean()),
+        shin=float(scored_df[f"{score}_shin"].mean()),
+        gain=float(scored_df[f"{score}_gain"].mean()),
+        gain_low=low,
+        gain_high=high,
+    )
+
+
+def summary(scored_df: pd.DataFrame) -> Summary:
     """z, the margin, and both methods' mean scores with Shin's gain and its cluster CI."""
 
     shin_z = scored_df["shin_z"]
-    scores = {
-        "matches": float(len(scored_df)),
-        "z_median": float(shin_z.median()),
-        "z_q1": float(shin_z.quantile(0.25)),
-        "z_q3": float(shin_z.quantile(0.75)),
-        "z_mean": float(shin_z.mean()),
-        "margin_median": float(scored_df["margin"].median()),
-        "z_margin_spearman": float(shin_z.corr(scored_df["margin"], method="spearman")),
-    }
 
-    for score in ("ll", "brier"):
-        low, high = stats.cluster_bootstrap_ci(scored_df[f"{score}_gain"], scored_df["cluster"])
-        scores |= {
-            f"{score}_prop": float(scored_df[f"{score}_prop"].mean()),
-            f"{score}_shin": float(scored_df[f"{score}_shin"].mean()),
-            f"{score}_gain": float(scored_df[f"{score}_gain"].mean()),
-            f"{score}_gain_low": low,
-            f"{score}_gain_high": high,
-        }
-
-    return scores
+    return Summary(
+        matches=len(scored_df),
+        z_median=float(shin_z.median()),
+        z_first_quartile=float(shin_z.quantile(0.25)),
+        z_third_quartile=float(shin_z.quantile(0.75)),
+        z_mean=float(shin_z.mean()),
+        margin_median=float(scored_df["margin"].median()),
+        z_margin_spearman=float(shin_z.corr(scored_df["margin"], method="spearman")),
+        log_loss=score_comparison(scored_df, "ll"),
+        brier=score_comparison(scored_df, "brier"),
+    )
 
 
 def price_table(scored_df: pd.DataFrame) -> pd.DataFrame:
@@ -66,24 +99,24 @@ def price_table(scored_df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(band_rows)
 
 
-def show(title: str, summary: dict[str, float]) -> None:
+def show(title: str, block: Summary) -> None:
     """Print one summary block."""
 
-    print(f"\n== {title}: {int(summary['matches']):,} matches")
+    print(f"\n== {title}: {block.matches:,} matches")
     print(
-        f"z: median {summary['z_median']:.5f} (IQR {summary['z_q1']:.5f} to "
-        f"{summary['z_q3']:.5f}), mean {summary['z_mean']:.5f}"
+        f"z: median {block.z_median:.5f} (IQR {block.z_first_quartile:.5f} to "
+        f"{block.z_third_quartile:.5f}), mean {block.z_mean:.5f}"
     )
     print(
-        f"margin: median {summary['margin_median']:.5f}; "
-        f"Spearman(z, margin) {summary['z_margin_spearman']:.3f}"
+        f"margin: median {block.margin_median:.5f}; "
+        f"Spearman(z, margin) {block.z_margin_spearman:.3f}"
     )
 
-    for score, label in (("ll", "log loss"), ("brier", "Brier")):
+    for label, comparison in (("log loss", block.log_loss), ("Brier", block.brier)):
         print(
-            f"{label}: proportional {summary[f'{score}_prop']:.6f}, "
-            f"Shin {summary[f'{score}_shin']:.6f}, gain {summary[f'{score}_gain']:.6f} "
-            f"[{summary[f'{score}_gain_low']:.6f}, {summary[f'{score}_gain_high']:.6f}]"
+            f"{label}: proportional {comparison.proportional:.6f}, "
+            f"Shin {comparison.shin:.6f}, gain {comparison.gain:.6f} "
+            f"[{comparison.gain_low:.6f}, {comparison.gain_high:.6f}]"
         )
 
 
@@ -104,8 +137,10 @@ def main() -> None:
     for cohort, cohort_df in scored_df.groupby("season_cohort"):
         show(f"Season cohort {cohort}", summary(cohort_df))
 
-    print("\n== Observed vs implied rate by price band (every outcome of every match)")
-    print(price_table(scored_df).to_string(index=False, float_format=lambda cell: f"{cell:.4f}"))
+    report.show(
+        "Observed vs implied rate by price band (every outcome of every match)",
+        price_table(scored_df),
+    )
 
 
 if __name__ == "__main__":

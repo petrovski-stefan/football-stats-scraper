@@ -5,7 +5,7 @@
 **Written in ASD-STE100 Simplified Technical English.** Short sentences, one idea each. The frozen plan in the Method keeps its own wording.
 
 - **Scope:** `SCHEDULE/WHOLE_CORPUS/ALL`: all matches with a team behind at half-time, divided by two flags of what is at stake for that team.
-- **Sources:** schedule stage 3. Inputs: the stake fields S3.11 (matches left), S3.12 (points behind the team above) and S3.13 (rank change since the odds opened), and the opening win chances S2.17 and S2.19. The odds yardstick reads S1.16–19 and S2.24 (`ALL/ODDS_YARDSTICK.md`). Outcomes: the half-time goals (S1.12–13) and the labels S2.27–28. Units: the league-season (S1.02, S1.01), for the strata and the intervals. The season (S1.01) also gives the season cohort.
+- **Sources:** schedule stage 3. Inputs: the stake fields S3.11 (matches left), S3.12 (points behind the team above) and S3.13 (rank change since the odds opened), and the opening win chances S2.17 and S2.19. The odds yardstick reads S1.16–19 and S2.24 (`ALL/ODDS_YARDSTICK.md`). Outcomes: the half-time goals (S1.12–13) and the labels S2.27–28 and S2.29. Units: the league-season (S1.02, S1.01), for the strata and the intervals. The season (S1.01) also gives the season cohort.
 - **Corpus:** 2026-10-19: 144 league-seasons, 36,238 matches. 21,412 have a team behind at half-time, and each has an opening win chance for it.
 - **Code:** `uv run python -m analysis.schedule.whole_corpus.all.stakes`, at the commit that adds this doc.
 - **Kind:** empirical.

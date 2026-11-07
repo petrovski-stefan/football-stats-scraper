@@ -12,12 +12,12 @@ SHARE = 0.4
 
 @pytest.fixture
 def toy_yardstick_df() -> pd.DataFrame:
-    """Four matches in the shape `yardstick.frame` gives: HT 1-0, 0-2, 0-0 and 1-1."""
+    """Four matches in the shape `yardstick.match_chances` gives: HT 1-0, 0-2, 0-0 and 1-1."""
 
     four_matches_df = pd.DataFrame(
         {
             "ht_margin": [1, -2, 0, 0],
-            "fav_is_home": [True, False, True, False],
+            "favorite_is_home": [True, False, True, False],
             "goals_home_1h": [1.0, 0.0, 0.0, 1.0],
             "goals_away_1h": [0.0, 2.0, 0.0, 1.0],
             "goals_home": [2.0, 1.0, 0.0, 2.0],

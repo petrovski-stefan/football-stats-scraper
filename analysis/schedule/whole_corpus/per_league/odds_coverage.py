@@ -16,7 +16,10 @@ from analysis import corpus, report
 
 # Stage 2's flags: every cell of the market is present (S2.11-13).
 MARKETS = {"1X2": "s2_has_odds", "O/U": "s2_has_ou_odds", "AH": "s2_has_ah_odds"}
-EDGE_ROUNDS = 2  # rounds 1-2 open a stage; its last round and the 2 before it close it
+# Chosen on 2026-10-19: rounds 1-2 open a stage; its last round and the 2 before it close it.
+EDGE_ROUNDS = 2
+# An awarded match ends 3-0 or 0-3, the usual score of a forfeit (a football convention).
+AWARDED_GOALS = 3
 STAGE_KEYS = ["s1_league_id", "s1_season", "s1_stage"]
 
 
@@ -58,7 +61,7 @@ def three_nil(matches_df: pd.DataFrame) -> "pd.Series[bool]":
 
     home, away = matches_df["s1_ft_home_goals"], matches_df["s1_ft_away_goals"]
 
-    return ((home == 3) & (away == 0)) | ((home == 0) & (away == 3))
+    return ((home == AWARDED_GOALS) & (away == 0)) | ((home == 0) & (away == AWARDED_GOALS))
 
 
 def half_time(matches_df: pd.DataFrame) -> tuple["pd.Series[bool]", "pd.Series[bool]"]:
@@ -130,17 +133,18 @@ def award_shapes(matches_df: pd.DataFrame) -> pd.DataFrame:
         "any": ends,
     }
 
-    return pd.DataFrame(
-        [
+    rows = []
+    for name, mask in shapes.items():
+        rows.append(
             {
                 "half-time score": name,
                 "matches": int(mask.sum()),
                 "all three markets": int((mask & matches_df["all_three"]).sum()),
                 "no odds": int((mask & matches_df["no_odds"]).sum()),
             }
-            for name, mask in shapes.items()
-        ]
-    )
+        )
+
+    return pd.DataFrame(rows)
 
 
 def main() -> None:

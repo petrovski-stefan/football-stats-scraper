@@ -1,4 +1,4 @@
-"""Printing shared by the runners, so every runner's output reads the same way."""
+"""The table printer of the runners, so that their tables read the same way."""
 
 from dataclasses import dataclass
 

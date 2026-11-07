@@ -56,7 +56,7 @@ def odds_fields(
 ) -> pd.DataFrame:
     """The odds fields of one side's rows: the Shin chances, the yardstick's rates and chances,
     the O/U and AH markets from T's view, and the sum of the 1X2 implied probabilities (1 + the
-    margin). `yardstick_df` is the yardstick's frame (`analysis/methods/yardstick.py:frame`)."""
+    margin). `yardstick_df` comes from `analysis/methods/yardstick.py:match_chances`."""
 
     sign = 1.0 if side == "home" else -1.0
     ah_home = matches_df["s2_implied_ah_home"]

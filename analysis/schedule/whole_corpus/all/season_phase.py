@@ -25,7 +25,7 @@ QUANTITIES = card.ODDS_CARD
 ROUND_QUANTITIES = ("comeback", "7+ goals", "goals per match")
 THIRDS = 3  # the phases of a stage, by round and by kickoff order (chosen on 2026-10-19)
 EDGE_ROUNDS = 3  # the first and the last rounds of a stage, chosen on 2026-10-19
-EDGES = ("1: first 3 rounds", "2: middle", "3: last 3 rounds")
+EDGES = (f"1: first {EDGE_ROUNDS} rounds", "2: middle", f"3: last {EDGE_ROUNDS} rounds")
 # Chosen on 2026-10-19: a round number played in fewer matches is a mix of a few leagues.
 MIN_ROUND_MATCHES = 600
 
@@ -187,7 +187,7 @@ def main() -> None:
     matches_df = corpus.load()
     print(corpus.corpus_line(matches_df))
 
-    yardstick_df = yardstick.frame(matches_df, yardstick.build_grid())
+    yardstick_df = yardstick.match_chances(matches_df, yardstick.build_grid())
     yardstick_df["one"] = 1.0
     phased_df = with_league_season(yardstick_df.join(phases(matches_df)))
     phased_df["season_cohort"] = matches_df["season_cohort"]

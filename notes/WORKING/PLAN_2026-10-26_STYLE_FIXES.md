@@ -35,10 +35,10 @@ The scan finds its own breaches again on each run, so only the breaches of the r
 - [x] `scrapers/` (2026-10-28): read and fixed. The scan passes all 169 items (`notes/LOG/MIGRATIONS.md`, 2026-10-28). One item is open:
   - **Decision for the user:** are the names of the page's own attributes (`matchid`, `data-t`, `data-o`, `data-st-sub`, `stage`, `round`, `score`) selectors, so that they go to `scrapers/constants.py` (10 sites)? Are plain HTML names (`td`, `tr`, `a`, `span`, `class`, `alt`, `title`, `onclick`, `textContent`) an exception kind of §9 (18 sites)? This also answers the `"span"` item of group 16.
 - [x] `features/` (2026-11-07): read and fixed. The scan passes all 120 items of `features/` (`notes/LOG/MIGRATIONS.md`, 2026-11-07). Open: `tests/features/` waits for the `tests/` read pass.
-- [ ] `analysis/`
+- [x] `analysis/` (2026-11-07): read and fixed. The scan passes all items of `analysis/` (`notes/LOG/MIGRATIONS.md`, 2026-11-07).
 - [ ] `ml/`
 - [ ] `qa/`
-- [ ] `tests/`
+- [ ] `tests/`. From the stats review of 2026-11-07 (§12): `tests/analysis/methods/test_yardstick.py` checks `favorite_p` with the same `max` as the code, and `tests/analysis/schedule/whole_corpus/all/test_prices.py` checks `gap closed` with values read from the table under test. Work out both by hand.
 
 ---
 
@@ -89,19 +89,7 @@ The strict check of 2026-10-25 found the `_resolve_stages`, `_save`, `parse_fina
 
 ### 16. §9: a rule outside its home (new pipeline)
 
-The check of `analysis/` on 2026-10-25 found the items from **Comeback** to **League-season key**. The user parked them then ("later"). The fifth check found them again.
-
-- **Quarter line:** the rule "a quarter line splits the stake" is calculated 3 times, each time as `round(line * 4) % 2 == 1`: `analysis/methods/yardstick.py:78`, `analysis/schedule/whole_corpus/all/prices.py:58` (`settle`) and `:241` (`quarter_share`). Fix: one helper, which the other two sites call.
-- **Clock:** `analysis/corpus.py:46` (`corpus_line`) uses `date.today()`. That is the date of the local machine, not the Berlin date of `domain/clock.py`. Fix: take the date from `domain/clock.py`.
-- **Comeback:** `analysis/card.py:120–127` (`team_rows`) calculates "behind", "comes back" and "loses the lead" from the goals. The comeback rule is in `domain/stats.py`. Stage 2 stores it as `s2_is_comeback_home` and `s2_is_comeback_away`.
-- **1X2 result:** `analysis/corpus.py:65–70` (`outcome_1x2`) calculates the result from the goals, with a nested `np.where` (§6). The rule is `domain/stats.py:one_x_two`. Stage 2 stores it as `s2_ft_result`.
-- **Decisive half-time:** `analysis/schedule/whole_corpus/all/stakes.py:188` counts the matches with a decisive half-time from the goals. Stage 2 stores this flag as `s2_ht_decisive`.
-- **Round offset:** `analysis/schedule/whole_corpus/all/round_clusters.py:107` (`days_from_round`) calculates the days from the median kickoff of the round. Stage 3 stores this value as `s3_days_off_round` (S3.09).
-- Decision for the user: `days_from_round` takes the median over the priced matches only. S3.09 takes it over all matches. Read the field, and the numbers of `notes/ANALYSIS/SCHEDULE/WHOLE_CORPUS/ALL/ROUND_CLUSTERS.md` change. Or keep the function, with a comment that tells why.
-- **Interval:** `analysis/stats.py:52` (`wilson_ci`) gives `(0.0, 0.0)` for 0 trials. With no trials, the interval is not known. §9 says: never fill a missing value with a plausible default. Its one caller is `analysis/schedule/whole_corpus/all/shin.py:52`.
-- **League-season key:** the key "league id, a space, season" is built in 6 places: `analysis/card.py:93` and `:139`, `analysis/methods/shin.py:84`, `analysis/methods/yardstick.py:292`, `analysis/schedule/whole_corpus/all/prices.py:150` and `stakes.py:56`. Fix: one helper in `analysis/corpus.py`, which all 6 sites call.
-- Do a check: `scrapers/parsers.py:232` and `:238` give the tag name `"span"` to `find_all` as a literal. §9 puts the DOM selectors in `scrapers/constants.py`. Is a bare tag name a selector?
-- Group 16 touches `analysis/`, so `/stats-review` is due after the fix.
+- Do a check: `scrapers/parsers.py:232` and `:238` give the tag name `"span"` to `find_all` as a literal. §9 puts the DOM selectors in `scrapers/constants.py`. Is a bare tag name a selector? The decision on page attribute names in the read pass above also answers this item.
 
 ---
 
@@ -109,5 +97,5 @@ The check of `analysis/` on 2026-10-25 found the items from **Comeback** to **Le
 
 1. Group 10, after the user's decision.
 2. Group 15. An item without a decision does not wait for the decisions.
-3. Group 16, then `/stats-review`. The **Round offset** item waits for the user's decision.
+3. The `"span"` item of group 16, with the decision on page attribute names.
 4. The other open item is in the old pipeline: group 2. Fix it with P4–P5, or in a clean-up pass of its own.

@@ -28,8 +28,8 @@ def test_wilson_ci_known_value() -> None:
     assert high == pytest.approx(0.7634, abs=1e-4)
 
 
-def test_wilson_ci_of_nothing() -> None:
-    assert stats.wilson_ci(0, 0) == (0.0, 0.0)
+def test_wilson_ci_of_no_trials_is_not_known() -> None:
+    assert all(math.isnan(bound) for bound in stats.wilson_ci(0, 0))
 
 
 def test_cluster_bootstrap_of_a_constant_is_that_constant() -> None:
@@ -171,7 +171,7 @@ def test_mantel_haenszel_of_one_table_is_its_odds_ratio_with_woolfs_interval() -
     assert mantel_haenszel.odds_ratio == pytest.approx(
         flagged_hits * rest_misses / (flagged_misses * rest_hits)
     )
-    half = stats.Z95 * math.sqrt(
+    half = stats.NORMAL_QUANTILE_95 * math.sqrt(
         1 / flagged_hits + 1 / flagged_misses + 1 / rest_hits + 1 / rest_misses
     )
     assert mantel_haenszel.low == pytest.approx(1.5 * math.exp(-half))

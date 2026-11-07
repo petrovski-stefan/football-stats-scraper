@@ -7,6 +7,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from domain import stats
+
 
 @pytest.fixture
 def round_robin_df() -> pd.DataFrame:
@@ -36,6 +38,8 @@ def round_robin_df() -> pd.DataFrame:
                     "s1_ht_away_goals": ht[1],
                     "s1_ft_home_goals": ft[0],
                     "s1_ft_away_goals": ft[1],
+                    "s2_is_comeback_home": stats.is_comeback_home(*ht, *ft),
+                    "s2_is_comeback_away": stats.is_comeback_away(*ht, *ft),
                 }
             )
 

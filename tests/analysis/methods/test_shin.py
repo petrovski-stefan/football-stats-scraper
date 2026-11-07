@@ -10,6 +10,15 @@ import pytest
 from analysis.methods import shin
 
 
+def test_margin_is_the_sum_of_the_inverse_prices_minus_one() -> None:
+    prices_df = pd.DataFrame({"over": [2.0, 1.9, 2.0], "under": [2.0, 1.9, math.nan]})
+
+    margins = shin.margin(prices_df)
+
+    assert margins.tolist()[:2] == pytest.approx([0.0, 2 / 1.9 - 1])
+    assert math.isnan(margins.iloc[2])
+
+
 def test_probabilities_sum_to_one_and_the_insider_share_is_not_negative() -> None:
     result = shin.shin_row(1.5, 4.0, 6.0)
     assert result.p_home + result.p_draw + result.p_away == pytest.approx(1.0)

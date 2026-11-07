@@ -1,5 +1,5 @@
-"""`analysis/schedule/whole_corpus/all/round_clusters.py`: the readings, the tests, the days
-from a round and the count tables."""
+"""`analysis/schedule/whole_corpus/all/round_clusters.py`: the readings, the tests and the count
+tables."""
 
 import pandas as pd
 import pytest
@@ -44,26 +44,6 @@ def test_largest_rounds_rank_the_parts_of_q(toy_rounds_df: pd.DataFrame) -> None
 
     parts = largest_rounds_df["part of Q"].tolist()
     assert parts == sorted(parts, reverse=True)
-
-
-def test_days_from_round_measure_from_the_median_kickoff() -> None:
-    kickoff = pd.to_datetime(
-        pd.Series(
-            [
-                "2024-08-03T15:00+02:00",
-                "2024-08-04T15:00+02:00",
-                "2024-08-24T15:00+02:00",
-                "2024-08-10T15:00+02:00",
-                "2024-08-10T18:00+02:00",
-            ]
-        ),
-        utc=True,
-    )
-    rounds = pd.Series(["r1", "r1", "r1", "r2", "r2"])
-
-    days = runner.days_from_round(kickoff, rounds)
-
-    assert days.tolist() == pytest.approx([1.0, 0.0, 20.0, 0.0625, 0.0625])
 
 
 def test_league_season_chance_scales_the_odds_by_the_league_season() -> None:

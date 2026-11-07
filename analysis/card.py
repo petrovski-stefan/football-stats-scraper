@@ -13,7 +13,7 @@ from typing import Any
 
 import pandas as pd
 
-from analysis import units
+from analysis import corpus, units
 from domain.stats import SEVEN_PLUS_GOALS
 
 # Each row: units.Quantity(numerator column, denominator column, label, kind).
@@ -90,7 +90,7 @@ def card_frame(matches_df: pd.DataFrame) -> pd.DataFrame:
     ).astype(float)
 
     card_df["one"] = 1.0
-    card_df["cluster"] = matches_df["s1_league_id"].astype(str) + " " + matches_df["s1_season"]
+    card_df["cluster"] = corpus.league_season_key(matches_df)
     card_df["season_cohort"] = matches_df["season_cohort"]
 
     return card_df
@@ -106,27 +106,25 @@ def team_rows(
     extra: "dict[str, tuple[pd.Series[Any], pd.Series[Any]]] | None" = None,
 ) -> pd.DataFrame:
     """Two rows per match, one for each team: its venue, its goals, its unit (the team in its
-    league), the league-season, the cohort and its two roles: it comes back (behind at
-    half-time, then wins) or it loses a lead (ahead at half-time, then loses).
+    league), the league-season, the cohort and its two roles: it comes back (stage 2's comeback
+    of its side) or it loses a lead (the comeback of the other side).
 
     Args:
-        extra: more columns, each as (home team values, away team values) on `matches_df`'s index.
+        extra: more columns, each (home values, away values) on `matches_df`'s index; None: none.
     """
 
     sides = []
     for index, (side, other) in enumerate((("home", "away"), ("away", "home"))):
         ht_for, ht_against = matches_df[f"s1_ht_{side}_goals"], matches_df[f"s1_ht_{other}_goals"]
-        ft_for, ft_against = matches_df[f"s1_ft_{side}_goals"], matches_df[f"s1_ft_{other}_goals"]
-        behind, ahead = ht_for < ht_against, ht_for > ht_against
 
         side_rows_df = pd.DataFrame(
             {
-                "behind": behind,
-                "ahead": ahead,
-                "comes_back": behind & (ft_for > ft_against),
-                "loses_lead": ahead & (ft_for < ft_against),
-                "goals_for": ft_for,
-                "goals_against": ft_against,
+                "behind": ht_for < ht_against,
+                "ahead": ht_for > ht_against,
+                "comes_back": matches_df[f"s2_is_comeback_{side}"],
+                "loses_lead": matches_df[f"s2_is_comeback_{other}"],
+                "goals_for": matches_df[f"s1_ft_{side}_goals"],
+                "goals_against": matches_df[f"s1_ft_{other}_goals"],
             },
             index=matches_df.index,
         ).astype(float)
@@ -136,9 +134,7 @@ def team_rows(
         side_rows_df["team_name"] = matches_df[f"s1_{side}_team_name"]
         side_rows_df[TEAM_LEAGUE] = matches_df["s1_league_id"]
         side_rows_df["league_name"] = matches_df["s1_league_name"]
-        side_rows_df["cluster"] = (
-            matches_df["s1_league_id"].astype(str) + " " + matches_df["s1_season"]
-        )
+        side_rows_df["cluster"] = corpus.league_season_key(matches_df)
         side_rows_df["season_cohort"] = matches_df["season_cohort"]
 
         for name, side_values in (extra or {}).items():
@@ -163,8 +159,8 @@ def team_rows(
 
 def team_yardstick_rows(matches_df: pd.DataFrame, yardstick_df: pd.DataFrame) -> pd.DataFrame:
     """The team rows of the priced matches (`team_rows`), with the chances of the odds
-    yardstick for each team; `yardstick_df` is `analysis/methods/yardstick.py:frame` of the same
-    matches."""
+    yardstick for each team; `yardstick_df` is `analysis/methods/yardstick.py:match_chances` of
+    the same matches."""
 
     extra = {
         "m_comes_back": (yardstick_df["m_cb_home"], yardstick_df["m_cb_away"]),
@@ -202,18 +198,28 @@ def team_line(team_rows_df: pd.DataFrame) -> str:
     )
 
 
+@dataclass(frozen=True)
+class TeamValueHeaders:
+    """The printed headers of the three value columns of `top_teams`."""
+
+    observed: str
+    expected: str
+    ratio: str
+
+
+RATE_HEADERS = TeamValueHeaders("events", "of", "rate")
+
+
 def top_teams(
     team_rows_df: pd.DataFrame,
     unit_values_df: pd.DataFrame,
     top: int,
     *,
-    observed_label: str = "events",
-    expected_label: str = "of",
-    value_label: str = "rate",
+    headers: TeamValueHeaders = RATE_HEADERS,
 ) -> pd.DataFrame:
     """The teams most above their league after shrinkage, then by the raw value, with the
     comebacks in all their matches. `unit_values_df` holds the team values of
-    `analysis/units.py:within_tested`; the three labels name their columns."""
+    `analysis/units.py:within_tested`."""
 
     team_names_df = team_rows_df.groupby(TEAM_UNIT)[["team_name", "league_name"]].first()
     in_matches = team_rows_df.groupby(TEAM_UNIT)[["comes_back", "loses_lead"]].sum().sum(axis=1)
@@ -226,13 +232,13 @@ def top_teams(
 
     top_teams_df = top_teams_df.rename(
         columns={
-            "observed": observed_label,
-            "expected": expected_label,
-            "value": value_label,
+            "observed": headers.observed,
+            "expected": headers.expected,
+            "value": headers.ratio,
             "owner_mean": "league",
         }
     )
 
-    order = ["shrunk - league", value_label, "team_name"]
+    order = ["shrunk - league", headers.ratio, "team_name"]
 
     return top_teams_df.sort_values(order, ascending=[False, False, True]).head(top)

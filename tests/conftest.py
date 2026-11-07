@@ -57,6 +57,7 @@ def toy_matches_df() -> pd.DataFrame:
 
     matches_df = pd.DataFrame(rows, columns=columns)
     matches_df.insert(0, "match_id", [f"m{i}" for i in range(1, len(matches_df) + 1)])
+    matches_df["s2_ft_result"] = ["1", "X", "2", "2", "X"]
 
     # League 1: teams 11 and 12. League 2: teams 21, 22 and 23.
     matches_df["s1_home_team_id"] = [11, 12, 21, 22, 21]

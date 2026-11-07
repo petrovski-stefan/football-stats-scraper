@@ -9,7 +9,7 @@ from analysis.schedule.whole_corpus.all import odds_yardstick as runner
 
 @pytest.fixture
 def toy_yardstick_df() -> pd.DataFrame:
-    """Four matches in two league-seasons, in the shape `yardstick.frame` gives."""
+    """Four matches in two league-seasons, in the shape `yardstick.match_chances` gives."""
 
     return pd.DataFrame(
         {
@@ -18,8 +18,8 @@ def toy_yardstick_df() -> pd.DataFrame:
             "m_cb": [0.5, 0.5, 0.25, 0.25],
             "m_completion": [0.4, 0.0, 0.3, 0.2],
             "ht_margin": [-1, 0, 2, -3],
-            "fav_is_home": [True, True, True, False],
-            "fav_p": [0.42, 0.48, 0.65, 0.75],
+            "favorite_is_home": [True, True, True, False],
+            "favorite_p": [0.42, 0.48, 0.65, 0.75],
             "m_goals": [2.0, 2.6, 3.0, 3.6],
             "goals_home": [2.0, 0.0, 1.0, 3.0],
             "goals_away": [1.0, 0.0, 2.0, 1.0],
@@ -52,8 +52,8 @@ def test_excess_table_covers_every_split(toy_yardstick_df: pd.DataFrame) -> None
 
 def test_side_goals_follow_the_favorite(toy_yardstick_df: pd.DataFrame) -> None:
     side_goals_df = runner.side_goals(toy_yardstick_df)
-    assert side_goals_df["fav"].tolist() == [2.0, 0.0, 1.0, 1.0]
-    assert side_goals_df["dog_1h"].tolist() == [1.0, 0.0, 1.0, 1.0]
+    assert side_goals_df["favorite"].tolist() == [2.0, 0.0, 1.0, 1.0]
+    assert side_goals_df["underdog_1h"].tolist() == [1.0, 0.0, 1.0, 1.0]
 
 
 def test_pivot_counts_each_cell(toy_yardstick_df: pd.DataFrame) -> None:

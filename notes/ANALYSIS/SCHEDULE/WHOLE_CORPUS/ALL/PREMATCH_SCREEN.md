@@ -5,7 +5,7 @@
 **Written in ASD-STE100 Simplified Technical English.** Short sentences, one idea each.
 
 - **Scope:** `SCHEDULE/WHOLE_CORPUS/ALL`: all matches together, two rows for each match (one for each team).
-- **Sources:** schedule stage 3. Inputs, all known before kickoff: the opening prices (S1.16–24) and the market fields S2.24–25, through the odds yardstick (`ALL/ODDS_YARDSTICK.md`) too; the standings before kickoff (S3.03), the HT/FT counts (S3.08), the matches left (S3.11), the round so far (S3.14–20); the stage, round and kickoff (S1.04, S1.05, S1.07) and the team ids (S1.08–09). Outcomes: the half-time and full-time goals (S1.12–15). Units: the league-season (S1.02, S1.01), for the clusters. The season (S1.01) also gives the season cohort.
+- **Sources:** schedule stage 3. Inputs, all known before kickoff: the opening prices (S1.16–24) and the market fields S2.24–25, through the odds yardstick (`ALL/ODDS_YARDSTICK.md`) too; the standings before kickoff (S3.03), the HT/FT counts (S3.08), the matches left (S3.11), the round so far (S3.14–20); the stage, round and kickoff (S1.04, S1.05, S1.07) and the team ids (S1.08–09). Outcomes: the half-time and full-time goals (S1.12–15) and the labels S2.27–28. Units: the league-season (S1.02, S1.01), for the clusters. The season (S1.01) also gives the season cohort.
 - **Corpus:** 2026-10-19: 144 league-seasons, 36,238 matches. 36,237 have both opening markets: 72,474 team rows. 60,288 rows have both teams with 5 or more matches played in the stage, with 1,598 comebacks. This doc uses them.
 - **Code:** `uv run python -m analysis.schedule.whole_corpus.all.prematch_screen`, at the commit that adds this doc.
 - **Kind:** empirical.

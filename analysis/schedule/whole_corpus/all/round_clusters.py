@@ -21,7 +21,6 @@ import pandas as pd
 
 from analysis import card, corpus, report, units
 from analysis.methods import yardstick
-from domain.clock import parse_instant
 
 # The numbers of this block were chosen on 2026-10-19.
 ROUND = "round"
@@ -105,16 +104,6 @@ def largest_rounds(
     return largest_rounds_df.sort_values("part of Q", ascending=False).head(top).reset_index()
 
 
-def days_from_round(
-    kickoff: "pd.Series[pd.Timestamp]", rounds: "pd.Series[str]"
-) -> "pd.Series[float]":
-    """How many days each match kicked off from the median kickoff of its round."""
-
-    days = (kickoff - pd.Timestamp(0, tz="UTC")) / pd.Timedelta(days=1)
-
-    return (days - days.groupby(rounds).transform("median")).abs()
-
-
 def league_season_chance(
     yardstick_df: pd.DataFrame, observed: str, model: str
 ) -> "pd.Series[float]":
@@ -158,7 +147,7 @@ def main() -> None:
     matches_df = corpus.load()
     print(corpus.corpus_line(matches_df))
 
-    yardstick_df = yardstick.frame(matches_df, yardstick.build_grid())
+    yardstick_df = yardstick.match_chances(matches_df, yardstick.build_grid())
     yardstick_df["one"] = 1.0
     yardstick_df[EVERYTHING] = EVERYTHING
     yardstick_df[ROUND] = corpus.round_key(matches_df)
@@ -166,10 +155,7 @@ def main() -> None:
     yardstick_df["round_number"] = matches_df["s1_round"]
     yardstick_df["season_cohort"] = matches_df["season_cohort"]
 
-    kickoff = pd.to_datetime(
-        matches_df.loc[yardstick_df.index, "s1_date"].map(parse_instant), utc=True
-    )
-    yardstick_df["days"] = days_from_round(kickoff, yardstick_df[ROUND])
+    yardstick_df["days"] = matches_df["s3_days_off_round"].abs()
 
     sizes = yardstick_df.groupby(ROUND).size()
     print(

@@ -99,7 +99,9 @@ def main() -> None:
     print(corpus.corpus_line(matches_df))
 
     share = yardstick.first_half_share(yardstick.priced(matches_df))
-    yardstick_df = yardstick.frame(matches_df, yardstick.build_grid(), share=share).assign(one=1.0)
+    yardstick_df = yardstick.match_chances(matches_df, yardstick.build_grid(), share=share).assign(
+        one=1.0
+    )
     print(
         f"Priced: {len(yardstick_df):,} matches in {yardstick_df[LEAGUE].nunique()} leagues; "
         f"first-half share {share:.4f}"

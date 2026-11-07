@@ -185,7 +185,7 @@ def split_rows(matches_df: pd.DataFrame, grid: yardstick.Grid, train_cohort: int
     train_df = matches_df[matches_df["season_cohort"] == train_cohort]
     first_half_share = yardstick.first_half_share(yardstick.priced(train_df))
     side_rows_df, fields_b = rows.side_rows(
-        matches_df, yardstick.frame(matches_df, grid, share=first_half_share)
+        matches_df, yardstick.match_chances(matches_df, grid, share=first_half_share)
     )
 
     return SplitRows(side_rows_df, fields_b, first_half_share)

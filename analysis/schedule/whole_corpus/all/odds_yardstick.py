@@ -50,8 +50,9 @@ BANDED = (
 # The shift of the first-half share in the check of C9, chosen on 2026-10-18. The share changes
 # by about 0.01 between bands (`notes/ANALYSIS/SCHEDULE/WHOLE_CORPUS/ALL/ODDS_YARDSTICK.md`).
 SHARE_SHIFT = 0.02
-# The favorite's Shin win chance. The bands of expected goals are `yardstick.TOTAL_EDGES`.
-FAV_EDGES = (0.0, 0.40, 0.45, 0.50, 0.55, 0.60, 0.70, 1.0)
+# The favorite's Shin win chance, chosen on 2026-10-18. The bands of expected goals are
+# `yardstick.TOTAL_EDGES`.
+FAVORITE_EDGES = (0.0, 0.40, 0.45, 0.50, 0.55, 0.60, 0.70, 1.0)
 
 
 def banded(
@@ -77,14 +78,14 @@ def trailer_splits(yardstick_df: pd.DataFrame) -> dict[str, "pd.Series[bool]"]:
 
     margin = yardstick_df["ht_margin"]
     home_behind, away_behind = margin < 0, margin > 0
-    fav_behind = (home_behind & yardstick_df["fav_is_home"]) | (
-        away_behind & ~yardstick_df["fav_is_home"]
+    favorite_behind = (home_behind & yardstick_df["favorite_is_home"]) | (
+        away_behind & ~yardstick_df["favorite_is_home"]
     )
     decisive = home_behind | away_behind
 
     return {
-        "favorite behind": decisive & fav_behind,
-        "underdog behind": decisive & ~fav_behind,
+        "favorite behind": decisive & favorite_behind,
+        "underdog behind": decisive & ~favorite_behind,
         "behind by 1": margin.abs() == 1,
         "behind by 2 or more": margin.abs() >= 2,
         "home side behind": home_behind,
@@ -95,13 +96,10 @@ def trailer_splits(yardstick_df: pd.DataFrame) -> dict[str, "pd.Series[bool]"]:
 def excess_table(yardstick_df: pd.DataFrame) -> pd.DataFrame:
     """Completions observed against expected from the HT score, per trailer split."""
 
-    split_rows = [
-        {
-            "split": name,
-            **stats.observed_expected(yardstick_df[mask], "is_comeback", "m_completion"),
-        }
-        for name, mask in trailer_splits(yardstick_df).items()
-    ]
+    split_rows = []
+    for name, mask in trailer_splits(yardstick_df).items():
+        ratio = stats.observed_expected(yardstick_df[mask], "is_comeback", "m_completion")
+        split_rows.append({"split": name, **ratio})
 
     return pd.DataFrame(split_rows)
 
@@ -109,14 +107,18 @@ def excess_table(yardstick_df: pd.DataFrame) -> pd.DataFrame:
 def side_goals(yardstick_df: pd.DataFrame) -> pd.DataFrame:
     """The favorite's and the underdog's goals, in each half and in all."""
 
-    home = yardstick_df["fav_is_home"]
+    home = yardstick_df["favorite_is_home"]
 
     return pd.DataFrame(
         {
-            "fav_1h": np.where(home, yardstick_df["goals_home_1h"], yardstick_df["goals_away_1h"]),
-            "fav": np.where(home, yardstick_df["goals_home"], yardstick_df["goals_away"]),
-            "dog_1h": np.where(home, yardstick_df["goals_away_1h"], yardstick_df["goals_home_1h"]),
-            "dog": np.where(home, yardstick_df["goals_away"], yardstick_df["goals_home"]),
+            "favorite_1h": np.where(
+                home, yardstick_df["goals_home_1h"], yardstick_df["goals_away_1h"]
+            ),
+            "favorite": np.where(home, yardstick_df["goals_home"], yardstick_df["goals_away"]),
+            "underdog_1h": np.where(
+                home, yardstick_df["goals_away_1h"], yardstick_df["goals_home_1h"]
+            ),
+            "underdog": np.where(home, yardstick_df["goals_away"], yardstick_df["goals_home"]),
             "cluster": yardstick_df["cluster"],
         },
         index=yardstick_df.index,
@@ -127,7 +129,7 @@ def pivot(yardstick_df: pd.DataFrame) -> pd.DataFrame:
     """Comebacks by the favorite's win chance and the expected goals, both banded."""
 
     keys = [
-        pd.cut(yardstick_df["fav_p"], FAV_EDGES),
+        pd.cut(yardstick_df["favorite_p"], FAVORITE_EDGES),
         pd.cut(yardstick_df["m_goals"], yardstick.TOTAL_EDGES),
     ]
     grouped = yardstick_df.groupby(keys, observed=True)
@@ -143,7 +145,7 @@ def pivot(yardstick_df: pd.DataFrame) -> pd.DataFrame:
     pivot_df["oe"] = pivot_df["observed"] / pivot_df["expected"]
 
     return pivot_df.reset_index().rename(
-        columns={"fav_p": "win chance", "m_goals": "expected goals"}
+        columns={"favorite_p": "win chance", "m_goals": "expected goals"}
     )
 
 
@@ -217,7 +219,8 @@ def show_observed_expected(yardstick_df: pd.DataFrame) -> None:
         )
 
     report.show(
-        "By the favorite's win chance (Shin)", banded(yardstick_df, "fav_p", FAV_EDGES, BANDED)
+        "By the favorite's win chance (Shin)",
+        banded(yardstick_df, "favorite_p", FAVORITE_EDGES, BANDED),
     )
     report.show(
         "By expected goals per match",
@@ -238,8 +241,14 @@ def show_share_checks(yardstick_df: pd.DataFrame, share: float) -> None:
         "First-half share of each side's goals",
         pd.DataFrame(
             [
-                {"side": "favorite", **stats.observed_expected(side_goals_df, "fav_1h", "fav")},
-                {"side": "underdog", **stats.observed_expected(side_goals_df, "dog_1h", "dog")},
+                {
+                    "side": "favorite",
+                    **stats.observed_expected(side_goals_df, "favorite_1h", "favorite"),
+                },
+                {
+                    "side": "underdog",
+                    **stats.observed_expected(side_goals_df, "underdog_1h", "underdog"),
+                },
             ]
         ),
     )
@@ -264,14 +273,14 @@ def main() -> None:
 
     grid = yardstick.build_grid()
     share = yardstick.first_half_share(yardstick.priced(matches_df))
-    yardstick_df = yardstick.frame(matches_df, grid, share=share)
+    yardstick_df = yardstick.match_chances(matches_df, grid, share=share)
     print(f"Priced: {len(yardstick_df):,} of {len(matches_df):,} matches have both opening markets")
 
     show_fit(yardstick_df, share)
     show_observed_expected(yardstick_df)
     show_share_checks(yardstick_df, share)
 
-    proportional_df = yardstick.frame(matches_df, grid, share=share, is_proportional=True)
+    proportional_df = yardstick.match_chances(matches_df, grid, share=share, is_proportional=True)
     report.show(
         "Proportional margin removal in place of Shin",
         stats.observed_expected_table(proportional_df, (COMEBACK_EVENT, SEVEN_PLUS_EVENT)),

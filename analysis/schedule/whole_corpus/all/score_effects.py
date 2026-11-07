@@ -27,13 +27,16 @@ STATES = (
 # The half-time scores of the second-half table: every score with at most 2 goals for one side
 # and at most 3 in all (chosen on 2026-10-18).
 COMMON_SCORES = ((0, 0), (1, 0), (0, 1), (1, 1), (2, 0), (0, 2), (2, 1), (1, 2))
-FIRST_HALF_CAP = 4  # first-half goal totals of 4 or more form one group
+FIRST_HALF_CAP = 4  # first-half goal totals of 4 or more form one group, chosen on 2026-10-18
+LARGEST_STATE = 3  # a margin of 3 or more either way is one state of `STATES`
 
 
 def state_of(margin: np.ndarray) -> np.ndarray:
     """A team's half-time state, from its own margin: its goals minus the other side's."""
 
-    return np.asarray(np.array(STATES)[np.clip(margin, -3, 3).astype(int) + 3])
+    positions = np.clip(margin, -LARGEST_STATE, LARGEST_STATE).astype(int) + LARGEST_STATE
+
+    return np.asarray(np.array(STATES)[positions])
 
 
 def team_halves(yardstick_df: pd.DataFrame, share: float) -> pd.DataFrame:
@@ -42,8 +45,8 @@ def team_halves(yardstick_df: pd.DataFrame, share: float) -> pd.DataFrame:
 
     sides = []
     for side, sign, favorite in (
-        ("home", 1, yardstick_df["fav_is_home"]),
-        ("away", -1, ~yardstick_df["fav_is_home"]),
+        ("home", 1, yardstick_df["favorite_is_home"]),
+        ("away", -1, ~yardstick_df["favorite_is_home"]),
     ):
         margin = sign * yardstick_df["ht_margin"].to_numpy()
 
@@ -129,13 +132,10 @@ def by_first_half_goals(yardstick_df: pd.DataFrame) -> pd.DataFrame:
     """All second-half goals O/E, by the goals of the first half (4 or more as one group)."""
 
     groups = yardstick_df["goals_1h"].clip(upper=FIRST_HALF_CAP)
-    goal_rows = [
-        {
-            "first-half goals": int(goals),
-            **stats.observed_expected(first_half_df, "goals_2h", "m_goals_2h"),
-        }
-        for goals, first_half_df in yardstick_df.groupby(groups)
-    ]
+    goal_rows = []
+    for goals, first_half_df in yardstick_df.groupby(groups):
+        ratio = stats.observed_expected(first_half_df, "goals_2h", "m_goals_2h")
+        goal_rows.append({"first-half goals": int(goals), **ratio})
 
     return pd.DataFrame(goal_rows)
 
@@ -149,16 +149,14 @@ def scaled_completions(
     """
 
     margin = yardstick_df["ht_margin"].to_numpy()
-    home = np.array([factors.get(state, 1.0) for state in state_of(margin)])
-    away = np.array([factors.get(state, 1.0) for state in state_of(-margin)])
+    home_factors = np.array([factors.get(state, 1.0) for state in state_of(margin)])
+    away_factors = np.array([factors.get(state, 1.0) for state in state_of(-margin)])
 
     completion = yardstick.completion_given_ht(
-        yardstick_df["lam_home"].to_numpy(),
-        yardstick_df["lam_away"].to_numpy(),
+        yardstick_df["lam_home"].to_numpy() * home_factors,
+        yardstick_df["lam_away"].to_numpy() * away_factors,
         share,
         margin,
-        home,
-        away,
     )
 
     return float(completion.sum())
@@ -202,7 +200,7 @@ def main() -> None:
     print(corpus.corpus_line(matches_df))
 
     share = yardstick.first_half_share(yardstick.priced(matches_df))
-    yardstick_df = yardstick.frame(matches_df, yardstick.build_grid(), share=share)
+    yardstick_df = yardstick.match_chances(matches_df, yardstick.build_grid(), share=share)
 
     team_halves_df = team_halves(yardstick_df, share)
     print(

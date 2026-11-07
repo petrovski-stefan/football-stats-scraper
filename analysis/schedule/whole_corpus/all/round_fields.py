@@ -127,7 +127,7 @@ def main() -> None:
     )
     report.show("Goals minus the opening O/U line", goals_over_line(matches_df))
 
-    yardstick_df = yardstick.frame(matches_df, yardstick.build_grid())
+    yardstick_df = yardstick.match_chances(matches_df, yardstick.build_grid())
     report.show(
         "The opening O/U line against the yardstick's expected goals",
         pd.DataFrame([line_against_model(yardstick_df)]),

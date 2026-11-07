@@ -34,6 +34,14 @@ class ShinResult:
     insider_share: float
 
 
+def margin(prices_df: pd.DataFrame) -> "pd.Series[float]":
+    """The bookmaker's margin of one market per match: the sum of the inverse prices, minus 1.
+
+    NaN when a price is missing."""
+
+    return (1.0 / prices_df).sum(axis=1, skipna=False) - 1.0
+
+
 def shin_row(home: float, draw: float, away: float) -> ShinResult:
     """Shin's three probabilities and the insider share z for one match; all NaN when a price
     is missing."""
@@ -69,7 +77,7 @@ def scored(matches_df: pd.DataFrame) -> pd.DataFrame:
 
     priced_df = matches_df.dropna(subset=ODDS)
     scored_df = pd.concat([priced_df[KEYS + ODDS + PROPORTIONAL], shin_frame(priced_df)], axis=1)
-    scored_df["margin"] = (1.0 / priced_df[ODDS]).sum(axis=1) - 1.0
+    scored_df["margin"] = margin(priced_df[ODDS])
     scored_df["outcome"] = corpus.outcome_1x2(priced_df)
 
     outcomes = scored_df["outcome"].to_numpy()
@@ -80,7 +88,7 @@ def scored(matches_df: pd.DataFrame) -> pd.DataFrame:
 
     scored_df["ll_gain"] = scored_df["ll_prop"] - scored_df["ll_shin"]
     scored_df["brier_gain"] = scored_df["brier_prop"] - scored_df["brier_shin"]
-    scored_df["cluster"] = priced_df["s1_league_id"].astype(str) + " " + priced_df["s1_season"]
+    scored_df["cluster"] = corpus.league_season_key(priced_df)
 
     return scored_df
 
@@ -90,21 +98,22 @@ def outcome_rows(scored_df: pd.DataFrame) -> pd.DataFrame:
     probabilities, if it happened, and the league-season."""
 
     codes = (corpus.HOME, corpus.DRAW, corpus.AWAY)
-    sides = [
-        pd.DataFrame(
-            {
-                "side": side,
-                "price": scored_df[odds].to_numpy(),
-                "prop": scored_df[prop].to_numpy(),
-                "shin": scored_df[shin_p].to_numpy(),
-                "hit": (scored_df["outcome"] == code).to_numpy(),
-                "cluster": scored_df["cluster"].to_numpy(),
-            }
+    sides = []
+    for side, code, odds, proportional, shin_p in zip(
+        ("home", "draw", "away"), codes, ODDS, PROPORTIONAL, PROBABILITIES, strict=True
+    ):
+        sides.append(
+            pd.DataFrame(
+                {
+                    "side": side,
+                    "price": scored_df[odds].to_numpy(),
+                    "prop": scored_df[proportional].to_numpy(),
+                    "shin": scored_df[shin_p].to_numpy(),
+                    "hit": (scored_df["outcome"] == code).to_numpy(),
+                    "cluster": scored_df["cluster"].to_numpy(),
+                }
+            )
         )
-        for side, code, odds, prop, shin_p in zip(
-            ("home", "draw", "away"), codes, ODDS, PROPORTIONAL, PROBABILITIES, strict=True
-        )
-    ]
 
     return pd.concat(sides, ignore_index=True)
 

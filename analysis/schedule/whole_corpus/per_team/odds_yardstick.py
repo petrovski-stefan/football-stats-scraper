@@ -132,7 +132,7 @@ def main() -> None:
     print(corpus.corpus_line(matches_df))
 
     share = yardstick.first_half_share(yardstick.priced(matches_df))
-    yardstick_df = yardstick.frame(matches_df, yardstick.build_grid(), share=share)
+    yardstick_df = yardstick.match_chances(matches_df, yardstick.build_grid(), share=share)
     team_rows_df = card.team_yardstick_rows(matches_df, yardstick_df)
     print(f"Priced: {len(yardstick_df):,} matches; first-half share {share:.4f}")
     print(card.team_line(team_rows_df))
@@ -146,7 +146,8 @@ def main() -> None:
 
     report.show("One test of the teams around their league, for each O/E", pd.DataFrame(summary))
     report.show(
-        "Q against the test's own null (100 draws)", null_table(team_rows_df, within_results)
+        f"Q against the test's own null ({units.NULL_Q_DRAWS} draws)",
+        null_table(team_rows_df, within_results),
     )
     report.show(
         f"The goal tests against {units.NULL_DRAWS} shuffles of the team-matches in their league",
@@ -164,9 +165,7 @@ def main() -> None:
                 team_rows_df,
                 within_results[label].part_values_df,
                 TOP,
-                observed_label="observed",
-                expected_label="expected",
-                value_label="O/E",
+                headers=card.TeamValueHeaders("observed", "expected", "O/E"),
             ),
         )
 

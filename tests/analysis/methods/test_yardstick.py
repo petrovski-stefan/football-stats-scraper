@@ -3,28 +3,29 @@
 import numpy as np
 import pandas as pd
 import pytest
-from scipy import stats as sps
+from scipy import stats as scipy_stats
 
 from analysis.methods import yardstick
+from domain.stats import SEVEN_PLUS_GOALS
 
 COARSE = np.round(np.arange(0.1, 4.01, 0.1), 2)
 
 
 def test_fair_over_at_a_half_line_is_the_poisson_tail() -> None:
     total = np.array([2.5, 3.1])
-    assert yardstick.fair_over(total, 2.5) == pytest.approx(sps.poisson.sf(2, total))
+    assert yardstick.fair_over(total, 2.5) == pytest.approx(scipy_stats.poisson.sf(2, total))
 
 
 def test_fair_over_at_an_integer_line_leaves_out_the_push() -> None:
     total = np.array([2.4])
-    win, loss = sps.poisson.sf(2, total), sps.poisson.cdf(1, total)
+    win, loss = scipy_stats.poisson.sf(2, total), scipy_stats.poisson.cdf(1, total)
     assert yardstick.fair_over(total, 2.0) == pytest.approx(win / (win + loss))
 
 
 def test_fair_over_at_a_quarter_line_splits_the_stake() -> None:
     total = np.array([2.4])
-    win = sps.poisson.sf(2, total) * 2  # over 2.0 and over 2.5 both need 3 goals or more
-    loss = sps.poisson.cdf(1, total) + sps.poisson.cdf(2, total)
+    win = scipy_stats.poisson.sf(2, total) * 2  # over 2.0 and over 2.5 both need 3 goals or more
+    loss = scipy_stats.poisson.cdf(1, total) + scipy_stats.poisson.cdf(2, total)
     assert yardstick.fair_over(total, 2.25) == pytest.approx(win / (win + loss))
 
 
@@ -80,7 +81,9 @@ def test_score_and_total_chances_follow_the_poisson_formulas() -> None:
     implied_df = yardstick.implied(home, away, 0.45)
     assert implied_df["m_00"][0] == pytest.approx(np.exp(-2.2))
     assert implied_df["m_11"][0] == pytest.approx(1.3 * 0.9 * np.exp(-2.2))
-    assert implied_df["m_seven"][0] == pytest.approx(sps.poisson.sf(6, 2.2))
+    assert implied_df["m_seven"][0] == pytest.approx(
+        scipy_stats.poisson.sf(SEVEN_PLUS_GOALS - 1, 2.2)
+    )
     assert implied_df["m_goals_1h"][0] == pytest.approx(0.45 * 2.2)
 
 
@@ -89,14 +92,14 @@ def test_completion_from_each_half_time_score() -> None:
     home_rate_2h, away_rate_2h = 0.55 * 1.3, 0.55 * 1.1
     completion = yardstick.completion_given_ht(home, away, share, np.array([0, -1, 2]))
     assert completion[0] == 0.0
-    assert completion[1] == pytest.approx(sps.skellam.sf(1, home_rate_2h, away_rate_2h))
-    assert completion[2] == pytest.approx(sps.skellam.cdf(-3, home_rate_2h, away_rate_2h))
+    assert completion[1] == pytest.approx(scipy_stats.skellam.sf(1, home_rate_2h, away_rate_2h))
+    assert completion[2] == pytest.approx(scipy_stats.skellam.cdf(-3, home_rate_2h, away_rate_2h))
 
 
 def test_completions_over_every_half_time_score_add_up_to_the_comeback_chance() -> None:
     home, away, share = 1.3, 1.1, 0.45
     margins = np.arange(-yardstick.MAX_DEFICIT, yardstick.MAX_DEFICIT + 1)
-    weights = sps.skellam.pmf(margins, share * home, share * away)
+    weights = scipy_stats.skellam.pmf(margins, share * home, share * away)
     completion = yardstick.completion_given_ht(
         np.full(len(margins), home), np.full(len(margins), away), share, margins
     )
@@ -120,6 +123,12 @@ def test_a_share_per_match_gives_each_match_the_chances_of_its_own_share() -> No
 
         single = yardstick.completion_given_ht(one_home, one_away, float(share), np.array([-1]))
         assert completion[i] == pytest.approx(single[0]), (i, share)
+
+
+def test_a_quarter_line_is_a_line_that_splits_the_stake() -> None:
+    lines = np.array([2.25, 2.75, -0.25, 2.5, 2.0, 0.0])
+
+    assert yardstick.is_quarter_line(lines).tolist() == [True, True, True, False, False, False]
 
 
 def test_result_code_of_a_margin() -> None:
@@ -159,8 +168,8 @@ def test_first_half_share_is_one_number(toy_priced_matches_df: pd.DataFrame) -> 
     assert yardstick.first_half_share(toy_priced_matches_df) == pytest.approx(3 / 8)
 
 
-def test_frame_scores_every_priced_match(toy_priced_matches_df: pd.DataFrame) -> None:
-    yardstick_df = yardstick.frame(toy_priced_matches_df, yardstick.build_grid(COARSE))
+def test_match_chances_scores_every_priced_match(toy_priced_matches_df: pd.DataFrame) -> None:
+    yardstick_df = yardstick.match_chances(toy_priced_matches_df, yardstick.build_grid(COARSE))
 
     assert yardstick_df["match_id"].tolist() == ["m1", "m2", "m3", "m4"]
     assert yardstick_df["cluster"].tolist() == ["1 2024", "1 2025", "2 2024-2025", "2 2025-2026"]
@@ -169,14 +178,16 @@ def test_frame_scores_every_priced_match(toy_priced_matches_df: pd.DataFrame) ->
     )
     assert yardstick_df.loc[yardstick_df["ht_margin"] == 0, "m_completion"].tolist() == [0.0, 0.0]
     assert yardstick_df["is_comeback"].tolist() == [0.0, 0.0, 0.0, 1.0]
-    assert yardstick_df["fav_p"].to_numpy() == pytest.approx(
+    assert yardstick_df["favorite_p"].to_numpy() == pytest.approx(
         yardstick_df[["shin_p_home", "shin_p_away"]].max(axis=1).to_numpy()
     )
-    assert yardstick_df["fav_is_home"].tolist() == [True, False, True, False]
+    assert yardstick_df["favorite_is_home"].tolist() == [True, False, True, False]
 
 
-def test_frame_can_remove_the_margin_proportionally(toy_priced_matches_df: pd.DataFrame) -> None:
-    yardstick_df = yardstick.frame(
+def test_match_chances_can_remove_the_margin_proportionally(
+    toy_priced_matches_df: pd.DataFrame,
+) -> None:
+    yardstick_df = yardstick.match_chances(
         toy_priced_matches_df, yardstick.build_grid(COARSE), is_proportional=True
     )
     priced_df = yardstick.priced(toy_priced_matches_df)

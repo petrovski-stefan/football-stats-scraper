@@ -5,7 +5,7 @@
 **Written in ASD-STE100 Simplified Technical English.** Short sentences, one idea each.
 
 - **Scope:** `SCHEDULE/WHOLE_CORPUS/ALL`: all matches together, sliced by round (`notes/ANALYSIS/CLAUDE.md` §2, slices: clusters).
-- **Sources:** schedule stage 3. Inputs: the stage and the round (S1.04–05), the kickoff (S1.07), and the opening 1X2 prices (S1.16–18) and O/U market (S1.19–21, through S2.24), through the odds yardstick. Outcomes: the half-time goals (S1.12–13), the goals (S2.01) and the labels S2.26 and S2.29. Units: the league-season (S1.02, S1.01) and the round. The season (S1.01) also gives the season cohort.
+- **Sources:** schedule stage 3. Inputs: the stage and the round (S1.04–05), the days off the round (S3.09), and the opening 1X2 prices (S1.16–18) and O/U market (S1.19–21, through S2.24), through the odds yardstick. Outcomes: the half-time goals (S1.12–13), the goals (S2.01) and the labels S2.26 and S2.29. Units: the league-season (S1.02, S1.01) and the round. The season (S1.01) also gives the season cohort.
 - **Corpus:** 2026-10-19: 144 league-seasons, 36,238 matches. 36,237 have both opening markets, in 4,606 rounds: a median of 8 matches in a round, from 2 to 12.
 - **Code:** `uv run python -m analysis.schedule.whole_corpus.all.round_clusters`, at the commit that adds this doc.
 - **Kind:** empirical.

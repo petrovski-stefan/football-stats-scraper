@@ -14,7 +14,7 @@ from scipy.stats import binomtest, chi2, norm
 INTERVAL_LEVEL = 0.95
 INTERVAL_LOW = 0.025
 INTERVAL_HIGH = 0.975
-Z95 = float(norm.ppf(INTERVAL_HIGH))
+NORMAL_QUANTILE_95 = float(norm.ppf(INTERVAL_HIGH))
 
 # A log loss keeps each chance this far from 0 and 1, so that log(0) never occurs
 # (no measurement on record).
@@ -34,7 +34,7 @@ FLOAT_TOLERANCE = 1e-9
 # simulated draws. The bisection starts at 10 times the largest unit's sd and halves the
 # bracket 40 times, far finer than any printed digit.
 DETECTION_POWER = 0.8
-DETECTION_ALPHA = 0.05
+DETECTION_SIGNIFICANCE = 0.05
 DETECTION_DRAWS = 2000
 SEARCH_CEILING_SDS = 10
 BISECTION_STEPS = 40
@@ -56,10 +56,12 @@ def brier_1x2(probabilities: np.ndarray, outcome: np.ndarray) -> np.ndarray:
 
 
 def wilson_ci(successes: int, trials: int) -> tuple[float, float]:
-    """95% Wilson score interval (scipy's), safe at small n and for rare events."""
+    """95% Wilson score interval (scipy's), safe at small n and for rare events.
+
+    NaN for no trials: the interval is not known."""
 
     if trials == 0:
-        return (0.0, 0.0)
+        return (float("nan"), float("nan"))
 
     interval = binomtest(successes, trials).proportion_ci(
         confidence_level=INTERVAL_LEVEL, method="wilson"
@@ -181,7 +183,7 @@ def detectable_tau(
     (each unit normal around one mean, with its own variance plus tau^2).
 
     Args:
-        groups: a group per unit (such as its league), Q then within each group (`within_tested`).
+        groups: a group per unit (such as its league), Q then within each group; None: one group.
     """
 
     unit_variances = variances.to_numpy(dtype=float)
@@ -191,7 +193,7 @@ def detectable_tau(
     member[np.arange(len(unit_variances)), codes] = 1.0
 
     normal_draws = np.random.default_rng(SEED).standard_normal((draws, len(unit_variances)))
-    critical = chi2.isf(DETECTION_ALPHA, len(unit_variances) - member.shape[1])
+    critical = chi2.isf(DETECTION_SIGNIFICANCE, len(unit_variances) - member.shape[1])
 
     def found(between_unit_sd: float) -> float:
         """The share of the simulated draws whose Cochran's Q is significant at this spread."""
@@ -306,7 +308,7 @@ def _pooled_odds_ratio(
     """The Mantel-Haenszel odds ratio and its Robins-Breslow-Greenland 95% interval; not a
     number where a sum in it is 0."""
 
-    or_numerator, or_denominator = (
+    numerator, denominator = (
         flagged_hits * rest_misses / stratum_size,
         flagged_misses * rest_hits / stratum_size,
     )
@@ -314,29 +316,32 @@ def _pooled_odds_ratio(
         (flagged_hits + rest_misses) / stratum_size,
         (flagged_misses + rest_hits) / stratum_size,
     )
-    or_numerator_sum, or_denominator_sum = float(or_numerator.sum()), float(or_denominator.sum())
+    numerator_sum, denominator_sum = float(numerator.sum()), float(denominator.sum())
 
-    if or_denominator_sum <= 0:
+    if denominator_sum <= 0:
         return _PooledOddsRatio(odds_ratio=float("nan"), low=float("nan"), high=float("nan"))
-    if or_numerator_sum <= 0:
+    if numerator_sum <= 0:
         return _PooledOddsRatio(
-            odds_ratio=or_numerator_sum / or_denominator_sum, low=float("nan"), high=float("nan")
+            odds_ratio=numerator_sum / denominator_sum, low=float("nan"), high=float("nan")
         )
 
-    odds_ratio = or_numerator_sum / or_denominator_sum
+    odds_ratio = numerator_sum / denominator_sum
     variance = (
-        float((together * or_numerator).sum()) / (2 * or_numerator_sum**2)
-        + float((together * or_denominator + apart * or_numerator).sum())
-        / (2 * or_numerator_sum * or_denominator_sum)
-        + float((apart * or_denominator).sum()) / (2 * or_denominator_sum**2)
+        float((together * numerator).sum()) / (2 * numerator_sum**2)
+        + float((together * denominator + apart * numerator).sum())
+        / (2 * numerator_sum * denominator_sum)
+        + float((apart * denominator).sum()) / (2 * denominator_sum**2)
     )
 
-    log_or, half = float(np.log(odds_ratio)), Z95 * float(np.sqrt(variance))
+    log_odds_ratio, half_width = (
+        float(np.log(odds_ratio)),
+        NORMAL_QUANTILE_95 * float(np.sqrt(variance)),
+    )
 
     return _PooledOddsRatio(
         odds_ratio=odds_ratio,
-        low=float(np.exp(log_or - half)),
-        high=float(np.exp(log_or + half)),
+        low=float(np.exp(log_odds_ratio - half_width)),
+        high=float(np.exp(log_odds_ratio + half_width)),
     )
 
 

@@ -5,7 +5,7 @@
 **Written in ASD-STE100 Simplified Technical English.** Short sentences, one idea each.
 
 - **Scope:** `SCHEDULE/WHOLE_CORPUS/ALL`: all matches together.
-- **Sources:** schedule stage 3. Inputs: the opening 1X2 prices (S1.16–18), the opening O/U line and prices (S1.19–21), the opening AH line and prices (S1.22–24), and the proportional probabilities (S2.17–19). For the 7+ tail, the odds yardstick (`ODDS_YARDSTICK.md`). Outcome: the full-time goals (S1.14–15) and their total (S2.01).
+- **Sources:** schedule stage 3. Inputs: the opening 1X2 prices (S1.16–18), the opening O/U line and prices (S1.19–21), the opening AH line and prices (S1.22–24), and the proportional probabilities (S2.17–19). For the 7+ tail, the odds yardstick (`ODDS_YARDSTICK.md`). Outcome: the full-time result (S2.07), the full-time goals (S1.14–15) and their total (S2.01).
 - **Corpus:** 2026-10-19: 144 league-seasons, 36,238 matches. 36,237 of them have all three opening markets.
 - **Code:** `uv run python -m analysis.schedule.whole_corpus.all.prices`, at the commit that adds this doc.
 - **Kind:** empirical: the size of the margin, and how the returns change with the price (`notes/REFERENCE/MARKET_COMEBACKS.md` §6, "Empirical").

@@ -5,7 +5,7 @@ from itertools import product
 import numpy as np
 import pandas as pd
 import pytest
-from scipy import stats as sps
+from scipy import stats as scipy_stats
 
 from analysis.methods import shin, yardstick
 from analysis.schedule.whole_corpus.all import prematch_screen as runner
@@ -69,11 +69,13 @@ def test_market_mirrors_the_handicap_for_the_away_side() -> None:
         runner.market(matches_df, yardstick_df, "away"),
     )
 
-    assert home_market_df["mk_margin"].tolist() == pytest.approx([1.0, 1 / 2.5 + 1 / 3.2 + 1 / 2.8])
+    assert home_market_df["mk_margin"].tolist() == pytest.approx(
+        [0.0, 1 / 2.5 + 1 / 3.2 + 1 / 2.8 - 1]
+    )
     assert home_market_df.at[0, "mk_ah_resid"] == pytest.approx(0.5 - 0.5)
     assert away_market_df.at[0, "mk_ah_resid"] == pytest.approx(-0.5 + 0.5)
     assert away_market_df.at[0, "mk_ah_tilt"] == pytest.approx(0.45 - 0.5)
-    draw = float(sps.skellam.pmf(0, 1.5, 1.0))
+    draw = float(scipy_stats.skellam.pmf(0, 1.5, 1.0))
     assert home_market_df.at[0, "mk_draw_resid"] == pytest.approx(0.25 - draw)
 
 
@@ -318,11 +320,11 @@ def test_out_of_sample_scores_every_test_row() -> None:
     assert scores["constant"][0] == pytest.approx(train_df["comes_back"].mean())
 
 
-def test_auc_log_loss_and_top_hits() -> None:
+def test_area_under_roc_log_loss_and_top_hits() -> None:
     outcomes = np.array([0.0, 0.0, 1.0, 1.0])
-    assert runner.auc(outcomes, np.array([0.1, 0.2, 0.8, 0.9])) == 1.0
-    assert runner.auc(outcomes, np.array([0.9, 0.8, 0.2, 0.1])) == 0.0
-    assert runner.auc(outcomes, np.full(4, 0.5)) == 0.5
+    assert runner.area_under_roc(outcomes, np.array([0.1, 0.2, 0.8, 0.9])) == 1.0
+    assert runner.area_under_roc(outcomes, np.array([0.9, 0.8, 0.2, 0.1])) == 0.0
+    assert runner.area_under_roc(outcomes, np.full(4, 0.5)) == 0.5
     assert runner.log_loss(outcomes, np.full(4, 0.5)) == pytest.approx(np.log(2))
     assert runner.top_hits(outcomes, np.array([0.1, 0.9, 0.8, 0.2]), 2) == 1
 
@@ -341,14 +343,16 @@ def test_split_rows_take_the_share_of_the_training_cohort(
 ) -> None:
     seen: dict[str, float | None] = {}
 
-    def frame(matches_df: pd.DataFrame, _grid: object, share: float | None = None) -> pd.DataFrame:
-        """Stand in for `yardstick.frame`: record the share asked for, change nothing."""
+    def match_chances(
+        matches_df: pd.DataFrame, _grid: object, share: float | None = None
+    ) -> pd.DataFrame:
+        """Stand in for `yardstick.match_chances`: record the share or None, change nothing."""
 
         seen["share"] = share
 
         return matches_df
 
-    monkeypatch.setattr(yardstick, "frame", frame)
+    monkeypatch.setattr(yardstick, "match_chances", match_chances)
     monkeypatch.setattr(runner, "screen_rows", lambda matches, model: model)
     monkeypatch.setattr(runner, "eligible", lambda screen_rows_df: screen_rows_df)
 

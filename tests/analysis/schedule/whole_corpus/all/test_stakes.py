@@ -79,7 +79,7 @@ def _states(cohort: int, flag: list[bool], win: list[bool]) -> pd.DataFrame:
     )
 
 
-def test_mh_table_gives_each_cohort_then_all_pooled() -> None:
+def test_mantel_haenszel_table_gives_each_cohort_then_all_pooled() -> None:
     states_df = pd.concat(
         [
             _states(2024, [True] * 4 + [False] * 4, [True, False, False, False] * 2),
@@ -88,20 +88,26 @@ def test_mh_table_gives_each_cohort_then_all_pooled() -> None:
         ignore_index=True,
     )
 
-    mh_table_df = runner.mh_table(states_df)
+    mantel_haenszel_df = runner.mantel_haenszel_table(states_df)
 
-    assert mh_table_df["states"].tolist() == ["2024", "2025", "pooled"]
-    assert mh_table_df["flagged"].tolist() == [4, 4, 8]
-    assert float(mh_table_df.at[0, "MH OR"]) == pytest.approx(1.0)
-    assert float(mh_table_df.at[1, "MH OR"]) == pytest.approx((2 * 3) / (2 * 1))
-    assert float(mh_table_df.at[2, "rest rate"]) == pytest.approx(2 / 8)
+    assert mantel_haenszel_df["states"].tolist() == ["2024", "2025", "pooled"]
+    assert mantel_haenszel_df["flagged"].tolist() == [4, 4, 8]
+    assert float(mantel_haenszel_df.at[0, "MH OR"]) == pytest.approx(1.0)
+    assert float(mantel_haenszel_df.at[1, "MH OR"]) == pytest.approx((2 * 3) / (2 * 1))
+    assert float(mantel_haenszel_df.at[2, "rest rate"]) == pytest.approx(2 / 8)
 
 
 def test_the_bar_needs_a_small_holm_p_and_the_same_side_in_both_cohorts() -> None:
     def table(first: float, second: float, p_value: float) -> pd.DataFrame:
-        """The odds ratios of two cohorts and the pooled p, as `mh_table` gives them."""
+        """The odds ratios of two cohorts and the pooled p, like `mantel_haenszel_table`."""
 
-        return pd.DataFrame({"MH OR": [first, second, math.nan], "CMH p": [0.5, 0.5, p_value]})
+        return pd.DataFrame(
+            {
+                "states": ["2024", "2025", "pooled"],
+                "MH OR": [first, second, math.nan],
+                "CMH p": [0.5, 0.5, p_value],
+            }
+        )
 
     tables = {
         "both up": table(1.4, 1.2, 0.01),
@@ -114,6 +120,7 @@ def test_the_bar_needs_a_small_holm_p_and_the_same_side_in_both_cohorts() -> Non
     assert bar_df["Holm p"].tolist() == pytest.approx([0.02, 0.003, 0.4])
     assert bar_df["same side"].tolist() == [True, False, True]
     assert bar_df["met"].tolist() == [True, False, False]
+    assert bar_df["OR 2025"].tolist() == [1.2, 0.9, 1.1]
 
 
 def test_against_odds_reads_the_flagged_and_the_rest_against_the_yardstick() -> None:

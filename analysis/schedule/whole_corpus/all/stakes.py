@@ -23,8 +23,9 @@ from analysis.methods import yardstick
 LATE = 5  # F1: matches left, this one included
 CLOSE = 3  # F1: points behind the nearest team above
 FELL = 2  # F2: places lost since the odds opened
+LARGE_DEFICIT = 2  # the strata: a deficit of this many goals or more is one band
 FIFTHS = (0.2, 0.4, 0.6, 0.8)  # the cut points of the five bands of the opening win chance
-ALPHA = 0.05  # the conventional level, for the Holm-adjusted p
+SIGNIFICANCE_LEVEL = 0.05  # the conventional level, for the Holm-adjusted p
 SIDES = (("home", "away"), ("away", "home"))
 
 
@@ -54,12 +55,10 @@ def trailing_states(matches_df: pd.DataFrame, cuts: np.ndarray) -> pd.DataFrame:
         parts.append(
             pd.DataFrame(
                 {
-                    "cluster": side_trailing_df["s1_league_id"].astype(str)
-                    + " "
-                    + side_trailing_df["s1_season"],
+                    "cluster": corpus.league_season_key(side_trailing_df),
                     "season_cohort": side_trailing_df["season_cohort"],
                     "p_win": side_trailing_df[f"s2_mkt_p_{side}"],
-                    "deficit": np.where(deficit >= 2, "2+", "1"),
+                    "deficit": np.where(deficit >= LARGE_DEFICIT, f"{LARGE_DEFICIT}+", "1"),
                     "win": side_trailing_df[f"s2_is_comeback_{side}"].astype(bool),
                     "left": side_trailing_df[f"s3_{side}_pre_matches_left"],
                     "above": side_trailing_df[f"s3_{side}_pre_pts_to_above"],
@@ -100,7 +99,7 @@ FLAGS: tuple[tuple[str, Callable[[pd.DataFrame], pd.DataFrame]], ...] = (
 )
 
 
-def mh_row(label: str, states_df: pd.DataFrame) -> dict[str, object]:
+def mantel_haenszel_row(label: str, states_df: pd.DataFrame) -> dict[str, object]:
     """The Mantel-Haenszel comparison of one set of flagged states, as a row."""
 
     mantel_haenszel = stats.mantel_haenszel(
@@ -123,36 +122,39 @@ def mh_row(label: str, states_df: pd.DataFrame) -> dict[str, object]:
     }
 
 
-def mh_table(states_df: pd.DataFrame) -> pd.DataFrame:
+def mantel_haenszel_table(states_df: pd.DataFrame) -> pd.DataFrame:
     """One row per season cohort, then all states pooled."""
 
     rows = [
-        mh_row(str(cohort), cohort_states_df)
+        mantel_haenszel_row(str(cohort), cohort_states_df)
         for cohort, cohort_states_df in states_df.groupby("season_cohort")
     ]
 
-    return pd.DataFrame([*rows, mh_row("pooled", states_df)])
+    return pd.DataFrame([*rows, mantel_haenszel_row("pooled", states_df)])
 
 
 def the_bar(tables: dict[str, pd.DataFrame]) -> pd.DataFrame:
     """The bar of the frozen plan, read on this run: the pooled CMH p after Holm over the
-    flags below `ALPHA`, and the odds ratio on the same side of 1 in both cohorts."""
+    flags below `SIGNIFICANCE_LEVEL`, and the odds ratio on the same side of 1 in both cohorts."""
 
-    pooled = [float(mh_table_df["CMH p"].iloc[-1]) for mh_table_df in tables.values()]
+    pooled = [float(mantel_haenszel_df["CMH p"].iloc[-1]) for mantel_haenszel_df in tables.values()]
 
     rows = []
-    for (name, mh_table_df), adjusted in zip(tables.items(), stats.holm(pooled), strict=True):
-        first, second = (float(value) for value in mh_table_df["MH OR"].iloc[:2])
+    for (name, mantel_haenszel_df), adjusted in zip(
+        tables.items(), stats.holm(pooled), strict=True
+    ):
+        first_cohort, second_cohort = mantel_haenszel_df["states"].iloc[:2]
+        first, second = (float(value) for value in mantel_haenszel_df["MH OR"].iloc[:2])
         same_side = (first > 1) == (second > 1)
 
         rows.append(
             {
                 "flag": name,
                 "Holm p": adjusted,
-                "OR 2024": first,
-                "OR 2025": second,
+                f"OR {first_cohort}": first,
+                f"OR {second_cohort}": second,
                 "same side": same_side,
-                "met": adjusted < ALPHA and same_side,
+                "met": adjusted < SIGNIFICANCE_LEVEL and same_side,
             }
         )
 
@@ -186,14 +188,14 @@ def main() -> None:
     cuts = fifth_cuts(matches_df)
     states_df = trailing_states(matches_df, cuts)
 
-    trailing = int((matches_df["s1_ht_home_goals"] != matches_df["s1_ht_away_goals"]).sum())
+    trailing = int(matches_df["s2_ht_decisive"].astype(bool).sum())
     print(f"fifth cut points (opening win chance): {np.round(cuts, 4).tolist()}")
     print(
         f"trailing states: {len(states_df):,} of {trailing:,} decisive half-times; "
         f"wins {int(states_df['win'].sum()):,} ({states_df['win'].mean():.4f})"
     )
 
-    yardstick_df = yardstick.frame(matches_df, yardstick.build_grid())
+    yardstick_df = yardstick.match_chances(matches_df, yardstick.build_grid())
     tables = {}
     for name, flag in FLAGS:
         flagged_df = flag(states_df)
@@ -201,7 +203,7 @@ def main() -> None:
             f"\n{name}: {len(flagged_df):,} states ({len(states_df) - len(flagged_df):,} left out)"
         )
 
-        tables[name] = mh_table(flagged_df)
+        tables[name] = mantel_haenszel_table(flagged_df)
         report.show(f"{name}: Mantel-Haenszel", tables[name])
         report.show(
             f"{name}: against the odds", against_odds(flagged_df, yardstick_df["m_completion"])

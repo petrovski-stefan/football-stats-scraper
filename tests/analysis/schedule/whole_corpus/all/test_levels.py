@@ -42,10 +42,10 @@ def team_frame(matches_df: pd.DataFrame) -> pd.DataFrame:
 
 
 @pytest.fixture
-def rows(toy_rounds_df: pd.DataFrame) -> dict[str, pd.DataFrame]:
-    """The toy rounds at the match level and at the team level, by level name."""
+def rows(toy_rounds_df: pd.DataFrame) -> runner.LevelRows:
+    """The toy rounds at the match level and at the team level."""
 
-    return {"match": toy_rounds_df, "team": team_frame(toy_rounds_df)}
+    return runner.LevelRows(toy_rounds_df, team_frame(toy_rounds_df))
 
 
 def test_odds_share_is_one_for_a_perfect_fit_and_zero_for_a_flat_one() -> None:
@@ -68,15 +68,15 @@ def test_odds_share_counts_only_the_rows_with_a_denominator() -> None:
     assert runner.odds_share(level_rows_df, "won", "behind", "chance") == pytest.approx(1.0)
 
 
-def test_odds_shares_cover_both_cards(rows: dict[str, pd.DataFrame]) -> None:
+def test_odds_shares_cover_both_cards(rows: runner.LevelRows) -> None:
     odds_shares_df = runner.odds_shares(rows)
     assert len(odds_shares_df) == len(card.ODDS_CARD) + len(runner.TEAM_QUANTITIES)
     link_2_df = odds_shares_df[odds_shares_df["quantity"] == card.ODDS_CARD[2].label]
-    assert float(link_2_df["counted"].iloc[0]) == rows["match"]["ht_decisive"].sum()
+    assert float(link_2_df["counted"].iloc[0]) == rows.match_rows_df["ht_decisive"].sum()
 
 
 def test_level_tests_give_one_row_per_level_quantity_and_reading(
-    rows: dict[str, pd.DataFrame],
+    rows: runner.LevelRows,
 ) -> None:
     every = tuple(level.name for level in runner.LEVELS)
     level_tests_df = runner.level_tests(rows, every, draws=2)
@@ -92,7 +92,7 @@ def test_level_tests_give_one_row_per_level_quantity_and_reading(
 
 
 def test_level_tests_in_a_cohort_read_the_odds_of_the_chosen_levels(
-    rows: dict[str, pd.DataFrame],
+    rows: runner.LevelRows,
 ) -> None:
     level_tests_df = runner.level_tests(rows, runner.COHORT_LEVELS, readings=("odds",), draws=2)
     assert set(level_tests_df["level"]) == set(runner.COHORT_LEVELS)

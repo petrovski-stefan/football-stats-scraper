@@ -11,12 +11,13 @@ machine learning (`analysis/CLAUDE.md` §1).
 Run: `uv run python -m analysis.schedule.whole_corpus.all.prematch_screen`
 """
 
+from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
-from scipy import stats as sps
+from scipy import stats as scipy_stats
 
 from analysis import card, corpus, report, stats
 from analysis.methods import shin, yardstick
@@ -79,15 +80,26 @@ LAST_SEASON = {"prev_T_cb_rate", "prev_O_blown", "prev_league_oe"}
 # Left out of the joint model: tb_gd_diff is the sum of the four half fields, so the fit
 # with all of them has no unique solution.
 JOINT_LEFT_OUT = {"tb_gd_diff"}
-# target -> (outcome column, yardstick column of the baseline, rows: all, or behind only)
+
+
+@dataclass(frozen=True)
+class Target:
+    """What a field is tested against: the outcome column, the yardstick column of the
+    baseline, and whether only the rows of a team behind count."""
+
+    outcome: str
+    baseline_chance: str
+    is_behind_only: bool
+
+
 TARGETS = {
-    "comeback": ("comes_back", "m_cb", False),
-    "link 1": ("behind", "m_trail", False),
-    "link 2": ("comes_back", "m_compl", True),
+    "comeback": Target("comes_back", "m_cb", is_behind_only=False),
+    "link 1": Target("behind", "m_trail", is_behind_only=False),
+    "link 2": Target("comes_back", "m_compl", is_behind_only=True),
 }
 
 
-def stat(
+def standings_value(
     matches_df: pd.DataFrame, who: str, half: str, venue: str, name: str
 ) -> "pd.Series[float]":
     """One stage-3 standings value of a side (S3.03), as floats."""
@@ -95,10 +107,10 @@ def stat(
     return matches_df[f"s3_{who}_pre_{half}_{venue}_{name}"].astype(float)
 
 
-def htft(matches_df: pd.DataFrame, who: str, ht: str, ft: str) -> "pd.Series[float]":
+def htft(matches_df: pd.DataFrame, who: str, ht_result: str, ft_result: str) -> "pd.Series[float]":
     """One HT/FT count of a side over its whole season so far (S3.08), as floats."""
 
-    return matches_df[f"s3_{who}_pre_htft_total_{ht}_{ft}"].astype(float)
+    return matches_df[f"s3_{who}_pre_htft_total_{ht_result}_{ft_result}"].astype(float)
 
 
 def odds_columns(yardstick_df: pd.DataFrame, side: str) -> pd.DataFrame:
@@ -129,11 +141,11 @@ def market(matches_df: pd.DataFrame, yardstick_df: pd.DataFrame, side: str) -> p
     sign = 1.0 if side == "home" else -1.0
     own_odds_df = odds_columns(yardstick_df, side)
     ah_home = matches_df["s2_implied_ah_home"]
-    fit_draw = sps.skellam.pmf(0, yardstick_df["lam_home"], yardstick_df["lam_away"])
+    fit_draw = scipy_stats.skellam.pmf(0, yardstick_df["lam_home"], yardstick_df["lam_away"])
 
     return pd.DataFrame(
         {
-            "mk_margin": (1.0 / matches_df[shin.ODDS]).sum(axis=1),
+            "mk_margin": shin.margin(matches_df[shin.ODDS]),
             "mk_ah_resid": sign * matches_df[corpus.AH[0]]
             - (own_odds_df["lam_T"] - own_odds_df["lam_O"]),
             "mk_ah_tilt": (ah_home if side == "home" else 1.0 - ah_home) - 0.5,
@@ -148,13 +160,13 @@ def table(matches_df: pd.DataFrame, side: str, other: str) -> pd.DataFrame:
     """The table family, per match played: the points and goal difference against the
     opponent's, and the goals for and against of both teams."""
 
-    team_played = stat(matches_df, side, "ft", "total", "played")
-    opponent_played = stat(matches_df, other, "ft", "total", "played")
+    team_played = standings_value(matches_df, side, "ft", "total", "played")
+    opponent_played = standings_value(matches_df, other, "ft", "total", "played")
 
     def per_game(who: str, name: str, played: "pd.Series[float]") -> "pd.Series[float]":
         """The full-time total `name` of side `who`, per match played."""
 
-        return stat(matches_df, who, "ft", "total", name) / played
+        return standings_value(matches_df, who, "ft", "total", name) / played
 
     team_goals = 2 * per_game(side, "goals_for", team_played) - per_game(
         side, "goal_diff", team_played
@@ -184,28 +196,28 @@ def halves(matches_df: pd.DataFrame, side: str, other: str) -> pd.DataFrame:
 
     halves_df = pd.DataFrame(index=matches_df.index)
     for who, tag in ((side, "T"), (other, "O")):
-        played = stat(matches_df, who, "ft", "total", "played")
+        played = standings_value(matches_df, who, "ft", "total", "played")
         ft_goal_diff, ht_goal_diff = (
-            stat(matches_df, who, half, "total", "goal_diff") for half in ("ft", "ht")
+            standings_value(matches_df, who, half, "total", "goal_diff") for half in ("ft", "ht")
         )
         halves_df[f"hp_{tag}_1h_gd"] = ht_goal_diff / played
         halves_df[f"hp_{tag}_2h_gd"] = (ft_goal_diff - ht_goal_diff) / played
 
         # A side's venue in this match is its side: the home team plays at home.
-        venue_played = stat(matches_df, who, "ft", who, "played").replace(0, np.nan)
-        venue_2h_goal_diff = stat(matches_df, who, "ft", who, "goal_diff") - stat(
-            matches_df, who, "ht", who, "goal_diff"
-        )
+        venue_played = standings_value(matches_df, who, "ft", who, "played").replace(0, np.nan)
+        venue_2h_goal_diff = standings_value(
+            matches_df, who, "ft", who, "goal_diff"
+        ) - standings_value(matches_df, who, "ht", who, "goal_diff")
         halves_df[f"hp_{tag}_2h_gd_venue"] = venue_2h_goal_diff / venue_played
 
-    goals_for = stat(matches_df, side, "ft", "total", "goals_for")
-    ht_for = stat(matches_df, side, "ht", "total", "goals_for")
+    goals_for = standings_value(matches_df, side, "ft", "total", "goals_for")
+    ht_for = standings_value(matches_df, side, "ht", "total", "goals_for")
     halves_df["hp_T_2h_share_for"] = (goals_for - ht_for) / goals_for.replace(0, np.nan)
 
-    against = stat(matches_df, other, "ft", "total", "goals_for") - stat(
+    against = standings_value(matches_df, other, "ft", "total", "goals_for") - standings_value(
         matches_df, other, "ft", "total", "goal_diff"
     )
-    ht_against = stat(matches_df, other, "ht", "total", "goals_for") - stat(
+    ht_against = standings_value(matches_df, other, "ht", "total", "goals_for") - standings_value(
         matches_df, other, "ht", "total", "goal_diff"
     )
     halves_df["hp_O_2h_share_against"] = (against - ht_against) / against.replace(0, np.nan)
@@ -217,12 +229,12 @@ def record(matches_df: pd.DataFrame, side: str, other: str) -> pd.DataFrame:
     """The HT/FT record family: how often the team was behind at half-time and came back,
     its shrunk completion, and how often the opponent led at half-time and did not win."""
 
-    team_played = stat(matches_df, side, "ft", "total", "played")
-    opponent_played = stat(matches_df, other, "ft", "total", "played")
+    team_played = standings_value(matches_df, side, "ft", "total", "played")
+    opponent_played = standings_value(matches_df, other, "ft", "total", "played")
 
-    behind = sum(htft(matches_df, side, "l", ft) for ft in "wdl")
+    behind = sum(htft(matches_df, side, "l", ft_result) for ft_result in "wdl")
     came_back = htft(matches_df, side, "l", "w")
-    led = sum(htft(matches_df, other, "w", ft) for ft in "wdl")
+    led = sum(htft(matches_df, other, "w", ft_result) for ft_result in "wdl")
     lost, drew = htft(matches_df, other, "w", "l"), htft(matches_df, other, "w", "d")
 
     return pd.DataFrame(
@@ -242,7 +254,7 @@ def season(matches_df: pd.DataFrame, side: str, other: str) -> pd.DataFrame:
     """The season family: the share of the team's stage played (S3.11 gives the matches
     left), and a dead rubber: late in the stage with both teams in mid-table."""
 
-    played = stat(matches_df, side, "ft", "total", "played")
+    played = standings_value(matches_df, side, "ft", "total", "played")
     progress = played / (played + matches_df[f"s3_{side}_pre_matches_left"].astype(float))
 
     keys = [matches_df["s1_league_id"], matches_df["s1_season"], matches_df["s1_stage"]]
@@ -250,7 +262,7 @@ def season(matches_df: pd.DataFrame, side: str, other: str) -> pd.DataFrame:
 
     low, high = MID_TABLE
     in_mid_table = [
-        stat(matches_df, who, "ft", "total", "rank").div(teams).between(low, high)
+        standings_value(matches_df, who, "ft", "total", "rank").div(teams).between(low, high)
         for who in (side, other)
     ]
     dead = (progress >= LATE_SEASON) & in_mid_table[0] & in_mid_table[1]
@@ -409,9 +421,11 @@ def baseline(screen_rows_df: pd.DataFrame, key: str) -> np.ndarray:
 def standardized(values: "pd.Series[float]", *, is_binary: bool) -> np.ndarray:
     """A field as one column: a 0/1 field as it is, any other in standard deviations."""
 
-    numbers = values.to_numpy(dtype=float)
+    field_values: np.ndarray = values.to_numpy(dtype=float)
+    if is_binary:
+        return field_values
 
-    return numbers if is_binary else (numbers - numbers.mean()) / numbers.std()
+    return np.asarray((field_values - field_values.mean()) / field_values.std())
 
 
 def fit_logit(outcomes: np.ndarray, design: np.ndarray, clusters: "pd.Series[Any]") -> Any:
@@ -428,18 +442,18 @@ def field_test(screen_rows_df: pd.DataFrame, field: str, target: str) -> dict[st
     deviation (per 1 for a 0/1 field), its 95% interval and the Wald p, both clustered by
     league-season."""
 
-    outcome, key, behind_only = TARGETS[target]
+    chosen = TARGETS[target]
     field_rows_df = screen_rows_df[screen_rows_df[field].notna()]
-    if behind_only:
+    if chosen.is_behind_only:
         field_rows_df = field_rows_df[field_rows_df["behind"] == 1.0]
 
     design = np.column_stack(
         [
-            baseline(field_rows_df, key),
+            baseline(field_rows_df, chosen.baseline_chance),
             standardized(field_rows_df[field], is_binary=field in BINARY),
         ]
     )
-    outcomes = field_rows_df[outcome].to_numpy(dtype=float)
+    outcomes = field_rows_df[chosen.outcome].to_numpy(dtype=float)
     fit = fit_logit(outcomes, design, field_rows_df["cluster"])
     coefficient, standard_error = float(fit.params[-1]), float(fit.bse[-1])
 
@@ -447,8 +461,8 @@ def field_test(screen_rows_df: pd.DataFrame, field: str, target: str) -> dict[st
         "n": float(len(field_rows_df)),
         "events": float(outcomes.sum()),
         "OR": float(np.exp(coefficient)),
-        "low": float(np.exp(coefficient - stats.Z95 * standard_error)),
-        "high": float(np.exp(coefficient + stats.Z95 * standard_error)),
+        "low": float(np.exp(coefficient - stats.NORMAL_QUANTILE_95 * standard_error)),
+        "high": float(np.exp(coefficient + stats.NORMAL_QUANTILE_95 * standard_error)),
         "p": float(fit.pvalues[-1]),
     }
 
@@ -543,14 +557,16 @@ def log_loss(outcomes: np.ndarray, chances: np.ndarray) -> float:
     return float(-np.mean(outcomes * np.log(clipped) + (1 - outcomes) * np.log(1 - clipped)))
 
 
-def auc(outcomes: np.ndarray, score: np.ndarray) -> float:
+def area_under_roc(outcomes: np.ndarray, score: np.ndarray) -> float:
     """The area under the ROC curve, as the Mann-Whitney statistic of the scores."""
 
-    ranks = sps.rankdata(score)
+    ranks = scipy_stats.rankdata(score)
     events = outcomes == 1
-    n_events, n_rest = int(events.sum()), int((~events).sum())
+    event_count, rest_count = int(events.sum()), int((~events).sum())
 
-    return float((ranks[events].sum() - n_events * (n_events + 1) / 2) / (n_events * n_rest))
+    return float(
+        (ranks[events].sum() - event_count * (event_count + 1) / 2) / (event_count * rest_count)
+    )
 
 
 def top_hits(outcomes: np.ndarray, score: np.ndarray, top_count: int) -> int:
@@ -570,18 +586,15 @@ def score_table(outcomes: np.ndarray, scores: dict[str, np.ndarray]) -> pd.DataF
         row: dict[str, object] = {
             "model": name,
             "log loss": log_loss(outcomes, score),
-            "AUC": auc(outcomes, score),
+            "AUC": area_under_roc(outcomes, score),
         }
 
         flat = bool(np.ptp(score) == 0)
-        row.update(
-            {
-                f"top {top_count}": top_count * float(outcomes.mean())
-                if flat
-                else top_hits(outcomes, score, top_count)
-                for top_count in TOP_N
-            }
-        )
+        for top_count in TOP_N:
+            expected_hits = top_count * float(outcomes.mean())
+            row[f"top {top_count}"] = (
+                expected_hits if flat else top_hits(outcomes, score, top_count)
+            )
 
         rows.append(row)
 
@@ -598,7 +611,7 @@ def split_rows(
     train_df = matches_df[matches_df["season_cohort"] == train_cohort]
     share = yardstick.first_half_share(yardstick.priced(train_df))
     screen_rows_df = eligible(
-        screen_rows(matches_df, yardstick.frame(matches_df, grid, share=share))
+        screen_rows(matches_df, yardstick.match_chances(matches_df, grid, share=share))
     )
 
     return screen_rows_df, share
@@ -611,7 +624,7 @@ def main() -> None:
     print(corpus.corpus_line(matches_df))
 
     grid = yardstick.build_grid()
-    yardstick_df = yardstick.frame(matches_df, grid)
+    yardstick_df = yardstick.match_chances(matches_df, grid)
 
     screen_rows_df = screen_rows(matches_df, yardstick_df)
     eligible_df = eligible(screen_rows_df)

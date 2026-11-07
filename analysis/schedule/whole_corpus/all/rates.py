@@ -76,6 +76,12 @@ def by_deficit(card_df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def goal_total_label(total: int) -> str:
+    """A row's label in the goal totals: the total, with a + on the row of `MANY_GOALS`."""
+
+    return f"{total}+" if total == MANY_GOALS else str(total)
+
+
 def goal_totals(card_df: pd.DataFrame) -> pd.DataFrame:
     """How many matches end with each goal total; totals of MANY_GOALS or more share a row."""
 
@@ -84,9 +90,7 @@ def goal_totals(card_df: pd.DataFrame) -> pd.DataFrame:
         totals.value_counts().sort_index().rename_axis("goals").reset_index(name="matches")
     )
     goal_totals_df["share"] = goal_totals_df["matches"] / len(card_df)
-    goal_totals_df["goals"] = [
-        f"{total}+" if total == MANY_GOALS else str(total) for total in goal_totals_df["goals"]
-    ]
+    goal_totals_df["goals"] = [goal_total_label(total) for total in goal_totals_df["goals"]]
 
     return goal_totals_df
 

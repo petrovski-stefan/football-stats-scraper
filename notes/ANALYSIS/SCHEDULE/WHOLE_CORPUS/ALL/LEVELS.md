@@ -5,7 +5,7 @@
 **Written in ASD-STE100 Simplified Technical English.** Short sentences, one idea each.
 
 - **Scope:** `SCHEDULE/WHOLE_CORPUS/ALL`: all matches together, divided into the levels of `notes/ANALYSIS/CLAUDE.md` §2: the league, the league-season, the round and the team.
-- **Sources:** schedule stage 3. Inputs: the opening 1X2 prices (S1.16–18) and the opening O/U line and prices (S1.19–21), through S2.24 and the odds yardstick (`ALL/ODDS_YARDSTICK.md`). Units: the league (S1.02), the season (S1.01), the stage and the round (S1.04–05), and the teams (S1.08–09). The season also gives the season cohort. Outcomes: the half-time and full-time goals (S1.12–15), and S2.01, S2.26 and S2.29.
+- **Sources:** schedule stage 3. Inputs: the opening 1X2 prices (S1.16–18) and the opening O/U line and prices (S1.19–21), through S2.24 and the odds yardstick (`ALL/ODDS_YARDSTICK.md`). Units: the league (S1.02), the season (S1.01), the stage and the round (S1.04–05), and the teams (S1.08–09). The season also gives the season cohort. Outcomes: the half-time and full-time goals (S1.12–15), and S2.01, S2.26, S2.27–28 and S2.29.
 - **Corpus:** 2026-10-19: 144 league-seasons, 36,238 matches. 36,237 have both opening markets: 73 leagues, 144 league-seasons, 4,606 rounds and 2,227 team-seasons (72,474 team-matches).
 - **Code:** `uv run python -m analysis.schedule.whole_corpus.all.levels`, at the commit that adds this doc.
 - **Kind:** empirical.

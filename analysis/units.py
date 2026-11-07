@@ -1,4 +1,4 @@
-"""One quantity per unit (a league, later a team), and one test across the units.
+"""One quantity per unit (a league or a team), and one test across the units.
 
 A unit's value is sum(numerator) / sum(denominator) over its matches: a rate, a mean per
 match, an O/E or a share. Its variance is the one it would have if every unit had the pooled
@@ -80,7 +80,7 @@ def unit_values(
     the `dispersion_factor`.
 
     Args:
-        within: a group column (such as a team's league) whose pooled value each match takes.
+        within: a group column whose pooled value each match takes; None: that of all matches.
     """
 
     observed, expected = quantity.observed, quantity.expected
@@ -151,7 +151,7 @@ def cohort_values(
     """The unit values of each season cohort, one column per cohort, for the units in both.
 
     With `against` (such as the league of a team), each value is taken relative to the value
-    of its `against` group in the same cohort.
+    of its `against` group in the same cohort; None keeps the values as they are.
     """
 
     sums_df = df.groupby([unit, "season_cohort"])[[observed, expected]].sum()
@@ -229,7 +229,7 @@ def summary_row(
         "p": f"{heterogeneity.p_value:.3g}",
         "tau": between_unit_sd,
         "tau/pooled": between_unit_sd / pooled,
-        "found 80%": found,
+        f"found {stats.DETECTION_POWER:.0%}": found,
         "found/pooled": found / pooled,
         "raw min": float(unit_values_df["value"].min()),
         "raw max": float(unit_values_df["value"].max()),
@@ -330,7 +330,7 @@ def within_row(
         "p": f"{tested.p_value:.3g}",
         "tau": tested.tau_squared**0.5,
         "tau/pooled": tested.tau_squared**0.5 / pooled,
-        "found 80%": found,
+        f"found {stats.DETECTION_POWER:.0%}": found,
         "found/pooled": found / pooled,
         "keep median": float(keep.median()),
         "shrunk - league min": float(against.min()),

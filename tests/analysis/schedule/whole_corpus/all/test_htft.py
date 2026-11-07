@@ -11,7 +11,7 @@ SHARE = 0.45
 
 @pytest.fixture
 def toy_yardstick_df() -> pd.DataFrame:
-    """Four matches in the shape `yardstick.frame` gives: HT/FT 1/1, X/X, 2/1 and 1/X."""
+    """Four matches in the shape `yardstick.match_chances` gives: HT/FT 1/1, X/X, 2/1 and 1/X."""
 
     return pd.DataFrame(
         {

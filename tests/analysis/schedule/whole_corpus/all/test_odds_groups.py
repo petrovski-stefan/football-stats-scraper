@@ -50,7 +50,11 @@ def test_group_frame_keeps_the_matches_with_an_ah_market_and_groups_them() -> No
     assert grouped_matches_df.index.tolist() == [0, 1, 2]
     exact_1x2, exact_9, near = (
         grouped_matches_df[name]
-        for name in ("exact 1X2 prices", "exact 9 prices", "1X2 chances to 0.05 and O/U line")
+        for name in (
+            "exact 1X2 prices",
+            "exact 9 prices",
+            f"1X2 chances to {runner.BAND:g} and O/U line",
+        )
     )
     assert exact_1x2.nunique() == 1
     assert exact_9[0] == exact_9[1] != exact_9[2]

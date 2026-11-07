@@ -5,7 +5,7 @@
 **Written in ASD-STE100 Simplified Technical English.** Short sentences, one idea each.
 
 - **Scope:** `SCHEDULE/WHOLE_CORPUS/PER_TEAM`: 1,337 teams, each in one league, with its seasons together. A team in two leagues is two units.
-- **Sources:** schedule stage 3, outcomes only: the half-time and full-time goals (S1.12–15). Units: the teams (S1.08–11), the league (S1.02, S1.03) and the season (S1.01), which also gives the season cohort.
+- **Sources:** schedule stage 3, outcomes only: the half-time and full-time goals (S1.12–15) and the labels S2.27–28. Units: the teams (S1.08–11), the league (S1.02, S1.03) and the season (S1.01), which also gives the season cohort.
 - **Corpus:** 2026-10-19: 144 league-seasons, 36,238 matches: 72,476 team-matches, of 1,337 teams in 73 leagues.
 - **Code:** `uv run python -m analysis.schedule.whole_corpus.per_team.rates`, at the commit that adds this doc.
 - **Kind:** empirical.

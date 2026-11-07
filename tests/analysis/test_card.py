@@ -19,7 +19,7 @@ def test_each_card_row_has_a_known_kind_and_one_label() -> None:
 def test_the_odds_card_reads_columns_of_the_yardstick_frame(
     toy_priced_matches_df: pd.DataFrame,
 ) -> None:
-    yardstick_df = yardstick.frame(toy_priced_matches_df, yardstick.build_grid(COARSE))
+    yardstick_df = yardstick.match_chances(toy_priced_matches_df, yardstick.build_grid(COARSE))
     yardstick_df["one"] = 1.0
 
     for quantity in card.ODDS_CARD:
@@ -94,7 +94,7 @@ def test_team_rows_add_extra_columns_by_side(toy_priced_matches_df: pd.DataFrame
 def team_yardstick(toy_priced_matches_df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """The team rows of the four priced toy matches, and the yardstick frame they come from."""
 
-    yardstick_df = yardstick.frame(toy_priced_matches_df, yardstick.build_grid(COARSE))
+    yardstick_df = yardstick.match_chances(toy_priced_matches_df, yardstick.build_grid(COARSE))
 
     return card.team_yardstick_rows(toy_priced_matches_df, yardstick_df), yardstick_df
 
@@ -157,9 +157,7 @@ def test_top_teams_rank_by_the_distance_from_the_league(round_robin_df: pd.DataF
         team_rows_df,
         within_result.part_values_df,
         top=3,
-        observed_label="observed",
-        expected_label="expected",
-        value_label="O/E",
+        headers=card.TeamValueHeaders("observed", "expected", "O/E"),
     )
     assert "O/E" in renamed_df.columns
 

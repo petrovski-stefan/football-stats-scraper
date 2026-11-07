@@ -18,12 +18,12 @@ from itertools import product
 
 import numpy as np
 import pandas as pd
-from scipy import stats as sps
+from scipy import stats as scipy_stats
 from scipy.spatial import cKDTree
 
-from analysis import stats
+from analysis import corpus, stats
 from analysis.methods import shin
-from domain.stats import SEVEN_PLUS_GOALS
+from domain.stats import SEVEN_PLUS_GOALS, one_x_two
 
 # The grid of goal rates for the fit, chosen on 2026-10-18. The fit error that it gives is in
 # `notes/ANALYSIS/SCHEDULE/WHOLE_CORPUS/ALL/ODDS_YARDSTICK.md`.
@@ -31,11 +31,12 @@ RATE_STEP = 0.02
 MAX_RATE = 6.0
 RATES = np.arange(RATE_STEP, MAX_RATE + stats.FLOAT_TOLERANCE, RATE_STEP)
 MAX_GOALS = 25  # per team, for the grid's win probabilities; the mass beyond is negligible
-MAX_DEFICIT = 11  # half-time deficits summed over for a comeback
+MAX_DEFICIT = 11  # half-time deficits summed over for a comeback, chosen on 2026-10-18
 OU = ["s1_odds_ou_open_line", "s1_odds_ou_open_over", "s1_odds_ou_open_under"]
-MAX_MARGIN = 12  # goal margins summed over in each half for the HT/FT cells
-HTFT = tuple(f"{ht}/{ft}" for ht, ft in product("1X2", repeat=2))
-# Bands of a match's expected goals (the sum of its two rates), for tables by goal level.
+MAX_MARGIN = 12  # goal margins summed over in each half for the HT/FT cells, chosen on 2026-10-19
+HTFT = tuple(f"{ht_result}/{ft_result}" for ht_result, ft_result in product("1X2", repeat=2))
+# Bands of a match's expected goals (the sum of its two rates), for tables by goal level
+# (chosen on 2026-10-18).
 TOTAL_EDGES = (0.0, 2.2, 2.5, 2.8, 3.1, 3.4, 10.0)
 
 
@@ -55,17 +56,23 @@ def build_grid(rates: np.ndarray = RATES) -> Grid:
     home, away = (axis.ravel() for axis in np.meshgrid(rates, rates, indexing="ij"))
 
     goals = np.arange(MAX_GOALS)
-    pmf_home = sps.poisson.pmf(goals[None, :], home[:, None])
-    pmf_away = sps.poisson.pmf(goals[None, :], away[:, None])
+    home_goal_chances = scipy_stats.poisson.pmf(goals[None, :], home[:, None])
+    away_goal_chances = scipy_stats.poisson.pmf(goals[None, :], away[:, None])
 
     # P(the other side scores fewer than k goals), for each k: the cdf one goal behind.
-    fewer_away = np.cumsum(pmf_away, axis=1) - pmf_away
-    fewer_home = np.cumsum(pmf_home, axis=1) - pmf_home
+    fewer_away = np.cumsum(away_goal_chances, axis=1) - away_goal_chances
+    fewer_home = np.cumsum(home_goal_chances, axis=1) - home_goal_chances
 
-    p_home = (pmf_home * fewer_away).sum(axis=1)
-    p_away = (pmf_away * fewer_home).sum(axis=1)
+    p_home = (home_goal_chances * fewer_away).sum(axis=1)
+    p_away = (away_goal_chances * fewer_home).sum(axis=1)
 
     return Grid(home, away, p_home, p_away)
+
+
+def is_quarter_line(lines: np.ndarray) -> np.ndarray:
+    """Whether each Asian line is a quarter line (a .25 or .75 line), which splits the stake."""
+
+    return np.asarray(np.round(lines * 4) % 2 == 1)
 
 
 def fair_over(total: np.ndarray, line: float) -> np.ndarray:
@@ -75,15 +82,15 @@ def fair_over(total: np.ndarray, line: float) -> np.ndarray:
     integer line returns the stake when the total equals it, so the push drops out.
     """
 
-    parts = (line - 0.25, line + 0.25) if round(line * 4) % 2 == 1 else (line,)
+    parts = (line - 0.25, line + 0.25) if is_quarter_line(np.array(line)) else (line,)
 
     win = np.zeros(np.shape(total))
     loss = np.zeros(np.shape(total))
     for part in parts:
         floor = int(np.floor(part + stats.FLOAT_TOLERANCE))
         is_integer = abs(part - round(part)) < stats.FLOAT_TOLERANCE
-        win += sps.poisson.sf(floor, total)
-        loss += sps.poisson.cdf(floor - 1 if is_integer else floor, total)
+        win += scipy_stats.poisson.sf(floor, total)
+        loss += scipy_stats.poisson.cdf(floor - 1 if is_integer else floor, total)
 
     return np.asarray(win / (win + loss))
 
@@ -138,12 +145,12 @@ def implied(
     cb_home = np.zeros(len(lam_home))
     cb_away = np.zeros(len(lam_home))
     for deficit in range(1, MAX_DEFICIT + 1):
-        cb_home += sps.skellam.pmf(-deficit, home_rate_1h, away_rate_1h) * sps.skellam.sf(
-            deficit, home_rate_2h, away_rate_2h
-        )
-        cb_away += sps.skellam.pmf(deficit, home_rate_1h, away_rate_1h) * sps.skellam.cdf(
-            -deficit - 1, home_rate_2h, away_rate_2h
-        )
+        cb_home += scipy_stats.skellam.pmf(
+            -deficit, home_rate_1h, away_rate_1h
+        ) * scipy_stats.skellam.sf(deficit, home_rate_2h, away_rate_2h)
+        cb_away += scipy_stats.skellam.pmf(
+            deficit, home_rate_1h, away_rate_1h
+        ) * scipy_stats.skellam.cdf(-deficit - 1, home_rate_2h, away_rate_2h)
 
     total = lam_home + lam_away
 
@@ -152,10 +159,10 @@ def implied(
             "m_cb_home": cb_home,
             "m_cb_away": cb_away,
             "m_cb": cb_home + cb_away,
-            "m_ht_decisive": 1.0 - sps.skellam.pmf(0, home_rate_1h, away_rate_1h),
-            "m_home_behind": sps.skellam.cdf(-1, home_rate_1h, away_rate_1h),
-            "m_away_behind": sps.skellam.sf(0, home_rate_1h, away_rate_1h),
-            "m_seven": sps.poisson.sf(SEVEN_PLUS_GOALS - 1, total),
+            "m_ht_decisive": 1.0 - scipy_stats.skellam.pmf(0, home_rate_1h, away_rate_1h),
+            "m_home_behind": scipy_stats.skellam.cdf(-1, home_rate_1h, away_rate_1h),
+            "m_away_behind": scipy_stats.skellam.sf(0, home_rate_1h, away_rate_1h),
+            "m_seven": scipy_stats.poisson.sf(SEVEN_PLUS_GOALS - 1, total),
             "m_00": np.exp(-total),
             "m_11": lam_home * lam_away * np.exp(-total),
             "m_goals": total,
@@ -170,8 +177,6 @@ def completion_given_ht(
     lam_away: np.ndarray,
     share: "float | np.ndarray",
     ht_margin: np.ndarray,
-    home_factor: "float | np.ndarray" = 1.0,
-    away_factor: "float | np.ndarray" = 1.0,
 ) -> np.ndarray:
     """The model's chance that the team behind at half-time wins, from that HT score.
 
@@ -180,26 +185,22 @@ def completion_given_ht(
     Args:
         share: one number for every match, or one per match.
         ht_margin: home minus away goals at half-time.
-        home_factor: scales the home side's second-half rate; 1 is the basic model.
-        away_factor: scales the away side's second-half rate; 1 is the basic model.
     """
 
-    home_rate_2h = (1 - share) * lam_home * home_factor
-    away_rate_2h = (1 - share) * lam_away * away_factor
+    home_rate_2h = (1 - share) * lam_home
+    away_rate_2h = (1 - share) * lam_away
 
     deficit = np.abs(ht_margin)
-    home_behind = sps.skellam.sf(deficit, home_rate_2h, away_rate_2h)
-    away_behind = sps.skellam.cdf(-deficit - 1, home_rate_2h, away_rate_2h)
+    home_behind = scipy_stats.skellam.sf(deficit, home_rate_2h, away_rate_2h)
+    away_behind = scipy_stats.skellam.cdf(-deficit - 1, home_rate_2h, away_rate_2h)
 
-    return np.asarray(
-        np.where(ht_margin < 0, home_behind, np.where(ht_margin > 0, away_behind, 0.0))
-    )
+    return np.select([ht_margin < 0, ht_margin > 0], [home_behind, away_behind], 0.0)
 
 
-def result_code(margin: np.ndarray) -> np.ndarray:
-    """The 1X2 code of a goal margin (home minus away): 1 home ahead, X level, 2 away ahead."""
+def result_code(margins: np.ndarray) -> np.ndarray:
+    """The 1X2 code of each goal margin (home minus away), by `domain/stats.py:one_x_two`."""
 
-    return np.asarray(np.where(margin > 0, "1", np.where(margin < 0, "2", "X")))
+    return np.asarray([one_x_two(int(margin), 0) for margin in margins])
 
 
 def htft_cells(lam_home: np.ndarray, lam_away: np.ndarray, share: float) -> pd.DataFrame:
@@ -213,16 +214,15 @@ def htft_cells(lam_home: np.ndarray, lam_away: np.ndarray, share: float) -> pd.D
     home_rate_2h, away_rate_2h = (1 - share) * lam_home, (1 - share) * lam_away
 
     margins = np.arange(-MAX_MARGIN, MAX_MARGIN + 1)
-    second = [sps.skellam.pmf(k, home_rate_2h, away_rate_2h) for k in margins]
+    second = [scipy_stats.skellam.pmf(k, home_rate_2h, away_rate_2h) for k in margins]
 
     cells = {name: np.zeros(len(lam_home)) for name in HTFT}
     for ht_margin in margins:
-        first = sps.skellam.pmf(ht_margin, home_rate_1h, away_rate_1h)
-        ht = str(result_code(np.array(ht_margin)))
+        first = scipy_stats.skellam.pmf(ht_margin, home_rate_1h, away_rate_1h)
+        ht_result = one_x_two(int(ht_margin), 0)
         for second_half_margin, chance in zip(margins, second, strict=True):
-            cells[f"{ht}/{result_code(np.array(ht_margin + second_half_margin))!s}"] += (
-                first * chance
-            )
+            ft_result = one_x_two(int(ht_margin + second_half_margin), 0)
+            cells[f"{ht_result}/{ft_result}"] += first * chance
 
     return pd.DataFrame({f"m_{name}": chance for name, chance in cells.items()})
 
@@ -239,7 +239,7 @@ def priced(matches_df: pd.DataFrame) -> pd.DataFrame:
     return matches_df.dropna(subset=[*shin.ODDS, *OU])
 
 
-def frame(
+def match_chances(
     matches_df: pd.DataFrame,
     grid: Grid,
     share: float | None = None,
@@ -287,9 +287,9 @@ def frame(
     yardstick_df["m_completion"] = completion_given_ht(fit.home, fit.away, share, ht_margin)
 
     yardstick_df = yardstick_df.join(_outcomes(priced_df, ht_margin))
-    yardstick_df["fav_p"] = yardstick_df[["shin_p_home", "shin_p_away"]].max(axis=1)
-    yardstick_df["fav_is_home"] = yardstick_df["shin_p_home"] >= yardstick_df["shin_p_away"]
-    yardstick_df["cluster"] = priced_df["s1_league_id"].astype(str) + " " + priced_df["s1_season"]
+    yardstick_df["favorite_p"] = yardstick_df[["shin_p_home", "shin_p_away"]].max(axis=1)
+    yardstick_df["favorite_is_home"] = yardstick_df["shin_p_home"] >= yardstick_df["shin_p_away"]
+    yardstick_df["cluster"] = corpus.league_season_key(priced_df)
 
     return yardstick_df
 
