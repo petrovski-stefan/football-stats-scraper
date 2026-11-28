@@ -25,7 +25,7 @@ from analysis.methods import yardstick
 from ml import boosting, rows, score
 
 SPLITS = ((2024, 2025), (2025, 2024))  # (training cohort, test cohort), chosen on 2026-10-19
-TOP_N = (100, 250, 500, 1000)  # the N of `notes/WORKING/PLAN_2026-10-19_ML_TEST.md` step 5
+TOP_N = (100, 250, 500, 1000)  # the N of `notes/WORKING/PLAN_2026-10-19_ML_TEST.md` decision 5
 SHAP_TOP = 25  # the fields listed by their SHAP values, chosen on 2026-10-19
 YARDSTICK = "m_comes_back"  # the yardstick's comeback chance of the side
 
@@ -65,7 +65,7 @@ def models(fields_b: list[str]) -> dict[str, list[str]]:
 
 def yardstick_chance(train_df: pd.DataFrame, test_df: pd.DataFrame) -> np.ndarray:
     """The yardstick's chance in the test rows, times its O/E in the training rows, so that
-    it is calibrated as a whole, like the two models."""
+    it is calibrated as a whole, like the models."""
 
     scale = train_df[rows.TARGET].sum() / train_df[YARDSTICK].sum()
 
@@ -186,7 +186,7 @@ def run_split(
 def split_rows(matches_df: pd.DataFrame, grid: yardstick.Grid, train_cohort: int) -> SplitRows:
     """The side rows of every priced match for one split, and model B's fields. The
     yardstick's chances use the first-half share of the training cohort only, so no goal of
-    the test cohort reaches a field."""
+    the test cohort reaches a yardstick field."""
 
     train_df = matches_df[matches_df["season_cohort"] == train_cohort]
     first_half_share = yardstick.first_half_share(yardstick.priced(train_df))

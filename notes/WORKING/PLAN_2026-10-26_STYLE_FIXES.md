@@ -36,13 +36,14 @@ The scan finds its own breaches again on each run, so only the breaches of the r
   - **Decision for the user:** are the names of the page's own attributes (`matchid`, `data-t`, `data-o`, `data-st-sub`, `stage`, `round`, `score`) selectors, so that they go to `scrapers/constants.py` (10 sites)? Are plain HTML names (`td`, `tr`, `a`, `span`, `class`, `alt`, `title`, `onclick`, `textContent`) an exception kind of §9 (18 sites)? This also answers the `"span"` item of group 16.
 - [x] `features/` (2026-11-07): read and fixed. The scan passes all 120 items of `features/` (`notes/LOG/MIGRATIONS.md`, 2026-11-07).
 - [x] `analysis/` (2026-11-07): read and fixed. The scan passes all items of `analysis/` (`notes/LOG/MIGRATIONS.md`, 2026-11-07).
-- [x] `ml/` (2026-11-07): read and fixed. The scan passes all items of `ml/` (`notes/LOG/MIGRATIONS.md`, 2026-11-07).
+- [x] `ml/` (2026-11-07): read and fixed. The scan passes all items of `ml/` (`notes/LOG/MIGRATIONS.md`, 2026-11-07). A second read on 2026-11-07 found one open item:
+  - `ml/rows.py:table_fields` and `record_fields` (§3.1): `_pg` in the field names that they make is a short form that is not on the list. The fix is `_per_game`. It changes the names in the printed SHAP tables and in `notes/ML/SCHEDULE/WHOLE_CORPUS/ALL/BEYOND_ODDS.md`.
 - [x] `qa/` (2026-11-07): read and fixed. The scan passes all items of `qa/` (`notes/LOG/MIGRATIONS.md`, 2026-11-07).
 - [x] `tests/` (2026-11-07): read and fixed. The scan passes all 709 items of the tests (`notes/LOG/MIGRATIONS.md`, 2026-11-07).
 
 ---
 
-**The state on 2026-11-07:** the scan gives 100.0 % of 1,498 code items and 79 Markdown files, and every package has had its read pass. One question can still add breaches: the decision on page attribute names under `scrapers/` above (28 sites). The items that the gate does not count (`§10` and "a failure raises") stay open below.
+**The state on 2026-11-07:** the scan gives 100.0 % of 1,498 code items and 79 Markdown files, and every package has had its read pass. One question can still add breaches: the decision on page attribute names under `scrapers/` above (28 sites). The `_pg` item under `ml/` above is a breach that the scan does not find. The items that the gate does not count (`§10` and "a failure raises") stay open below.
 
 ## Method and measurements
 
@@ -100,4 +101,5 @@ The strict check of 2026-10-25 found the `_resolve_stages`, `_save`, `parse_fina
 1. Group 10, after the user's decision.
 2. Group 15. An item without a decision does not wait for the decisions.
 3. The `"span"` item of group 16, with the decision on page attribute names.
-4. The other open item is in the old pipeline: group 2. Fix it with P4–P5, or in a clean-up pass of its own.
+4. The `_pg` item under `ml/`, when the user gives the go.
+5. The other open item is in the old pipeline: group 2. Fix it with P4–P5, or in a clean-up pass of its own.

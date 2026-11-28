@@ -3,7 +3,7 @@
 A row asks: is this team (T) behind at half-time, and does it win (`comes_back`)? Its fields
 belong to T, to its opponent (O) or to the match. Each one is known before kickoff: they come
 from the fields of `notes/FIELDS/` with the timing `before` and the role `input`. Model A
-reads the odds fields only (`ODDS`); model B reads them and every field of `schedule_fields`.
+reads the odds fields only (`ODDS`); model B reads them and every field of `side_fields`.
 The team ids are not fields (`notes/WORKING/PLAN_2026-10-19_ML_TEST.md` §2, decision 6).
 """
 

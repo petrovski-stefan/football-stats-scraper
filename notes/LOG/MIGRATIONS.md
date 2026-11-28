@@ -527,3 +527,8 @@ If code or a note cites a module, path or column that doesn't exist, it predates
   - **New test:** `MIN_GAP_BETWEEN_MATCHES` at its cut-off and one minute under it (`tests/qa/test_schedule.py`).
   - **Renames:** 16 tests now have names that are sentences. `test_schedule_multi.py`: `_frame` → `_schedule`, and `_match` takes `_Place`, with 5 parameters; `_scrambled` replaces two comprehensions. `_X12` → `_ONE_X_TWO`, `prob` → `probability`, `_mh` → `_mantel_haenszel_of`, `GOALS_OE` → `GOALS_AGAINST_EXPECTED`.
   - §7: `tests/scrapers/test_parsers.py` no longer cites IDEAS idea 11, which is dropped. Two out-of-date comments are correct now.
+- **A second read pass of `ml/` found 6 breaches, and 4 are fixed** (`CODING_STYLE.md` §7; the user). The fixes change only a docstring or a comment. The eight gates pass; 653 tests pass.
+  - `ml/rows.py`: the module docstring cites `side_fields`. It cited `schedule_fields`, which does not exist.
+  - `ml/schedule/whole_corpus/all/beyond_odds.py`: `TOP_N` cites decision 5 of `notes/WORKING/PLAN_2026-10-19_ML_TEST.md`, not step 5. `yardstick_chance` says "the models", not "the two models", because the runner fits three.
+  - `beyond_odds.py:split_rows` says "a yardstick field", not "a field". The table fields of a test row hold earlier goals of the test cohort, and these goals are known before kickoff.
+  - The other 2 breaches are one open item: `_pg` in `ml/rows.py` (§3.1). It is in `notes/WORKING/PLAN_2026-10-26_STYLE_FIXES.md`.
